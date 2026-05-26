@@ -5,3 +5,5 @@ export { createBodyVisual, updateBodyVisual } from './body-sprite';
 export type { BodyVisual } from './body-sprite';
 export { createParticleVisual, updateParticleVisual, setParticleSelected } from './particle-sprite';
 export type { ParticleVisual } from './particle-sprite';
+export { createInterpolationState, pushSnapshot, setAlpha, getBodyPosition, getParticlePosition } from './interpolation';
+export type { InterpolationState } from './interpolation';
