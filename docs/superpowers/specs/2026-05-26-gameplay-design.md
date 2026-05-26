@@ -51,9 +51,123 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 
 ## Tech Tree
 
-**Structure:** Branching per faction. Cannot unlock everything in one match — forces specialization.
+**Research mechanic:** Costs resources (Drift and/or minerals) AND takes time. Can research unlimited items in parallel if you can afford them.
 
-**Details TBD.** To be designed in a follow-up session.
+**Upgrade application (faction-specific):**
+
+| Faction | Upgrade Model | Analogy |
+|---------|--------------|---------|
+| **Collective** | No upgrades to launched units. New builds use latest modules. Old units frozen. | Compile once, deploy, no patches. |
+| **Hegemony** | Research = instant OTA update to ALL existing units | iOS update pushed fleet-wide |
+| **Dominion** | New mods can be applied to existing units in the field (stacking risk) | Hot-plugging hardware while running |
+
+**Branching constraint:** Later-tier nodes cost exponentially more. You cannot research everything in a single match — forces specialization.
+
+---
+
+### Hegemony Corp Tech Tree
+
+4 unit upgrade tracks + 1 general track. Each track has 3 tiers. All upgrades apply to existing units immediately.
+
+**Monolith Track:**
+- T1: Reinforced Hull — +30% HP
+- T2: Integrated PD — gains point defense capability
+- T3: Overcharge Protocol — can temporarily double fire rate (drains energy 3x faster while active)
+
+**Prism Track:**
+- T1: Extended Beam — +50% recharge range
+- T2: Split Beam — can recharge 2 units simultaneously (at reduced rate each)
+- T3: Weaponized Prism — damage beam mode deals 2x damage
+
+**Obelisk Track:**
+- T1: Deep Scan — +50% sensor range
+- T2: Hardened Comms — relay signal can't be jammed
+- T3: Targeting Uplink — all friendly units in Obelisk range gain +20% accuracy
+
+**Lance Track:**
+- T1: Rapid Cycling — cooldown reduced by 30%
+- T2: Piercing Shot — ignores energy bubble shields
+- T3: Orbital Cannon — can target enemy colony directly from extreme range
+
+**General Track:**
+- T1: Efficient Cells — all units gain +20% energy capacity
+- T2: Regenerative Shielding — shields passively regen 1% energy/sec
+- T3: Unity Protocol — all units within Obelisk range share energy pools
+
+---
+
+### Collective Tech Tree
+
+Web/graph structure. Organized into module families. Cross-links between families unlock powerful combo modules. Prerequisites can come from multiple paths.
+
+**Propulsion family:**
+- Chemical Rockets (starter) → High-Thrust Motors → Cluster Engines
+- Ion Drives (starter) → Hall Thrusters → Magnetoplasma Drive
+- Cross-link: High-Thrust Motors + Ion Drives → Hybrid Propulsion (switchable high/low thrust mode)
+
+**Weapons family:**
+- Light Cannon (starter) → Rotary Cannon → Mass Driver (railgun, extreme velocity-damage)
+- Flak Battery (starter) → Proximity Mines → Minefield Deployer
+- Missile Rack → Guided Missiles → Swarm Missiles (many small, overwhelm PD)
+- Cross-link: Rotary Cannon + Flak Battery → Point Defense Array
+
+**Defense family:**
+- Light Shield (starter, -15% dmg) → Medium Shield (-25%) → Heavy Shield (-35%)
+- Armor Plating (flat HP) → Reactive Armor (extra vs kinetic) → Composite Hull (HP + reduction)
+- Cross-link: Heavy Shield + Composite Hull → Fortress Module (massive HP/reduction, very heavy)
+
+**Comms/Sensor family:**
+- Basic Antenna (starter) → Relay Array (longer range) → Network Hub (extends comms to all nearby)
+- Short Sensor (starter) → Deep Radar → Stealth Detector
+- Cross-link: Relay Array + Deep Radar → AWACS Module (massive sensor + target sharing)
+
+**Utility family:**
+- Fuel Port (starter) → Fast Transfer (quicker refueling) → Fuel Synthesis (generates fuel, heavy)
+- Repair Drone → Repair Swarm → Nanite Cloud (area repair)
+- Cross-link: Fast Transfer + Repair Swarm → Logistics Hub (refuel + repair simultaneously)
+
+---
+
+### Dominion Tech Tree
+
+Shallow and wide. Organized into mod groups (compatibility families). Researching within a group makes other mods in that group cheaper. Each group has a gateway research to unlock.
+
+**Speed Group** (gateway: Thruster Fundamentals)
+- Turbo Thruster — 2x speed, engine blowout risk
+- Afterburner — 3x speed burst (5 sec), massive fuel drain + overheat
+- Lightweight Frame — -30% mass, -20% HP
+- Drift Stabilizer — improved turning, minor fuel efficiency, low risk
+
+**Firepower Group** (gateway: Weapons Calibration)
+- Overcharged Cannon — 3x kinetic damage, heat → explosion risk
+- Rapid Fire — 2x fire rate, -40% accuracy
+- Heavy Warhead — 2x missile damage, -30% missile speed
+- Targeting Computer — +50% accuracy, small chance of locking friendlies
+
+**Durability Group** (gateway: Hull Reinforcement)
+- Doubled Hull — 2x HP, +50% mass
+- Self-Repair — slow HP regen, repair failure chance
+- Ablative Coating — first 3 hits deal 0 damage, then gone
+- Emergency Vent — below 25% HP, jettisons mods to flee faster
+
+**Fuel Group** (gateway: Fuel Systems)
+- Doubled Fuel Tank — 2x delta-v, leak chance
+- Fuel Injector — 50% more efficient burns, catastrophic failure risk
+- Reserve Tank — hidden secondary tank when primary empty
+- Tanker Upgrade — Frame-E refuels 2x faster, half capacity
+
+**Wildcard Group** (gateway: Experimental Tech)
+- RGB Cooling — reduces malfunction chance of all mods by 30%
+- Overclocked Overclock — +50% all mod effects, 2x malfunction rate
+- Dead Man's Switch — massive area damage on destruction
+- Stealth Plating — invisible until firing, -25% HP
+
+**Chassis Research** (base upgrades to frames):
+- Frame-A+: HP and speed buff
+- Frame-B+: HP buff, one free mod slot (no malfunction)
+- Frame-C+: Gains a basic weapon mount
+- Frame-D+: Missiles gain partial guidance
+- Frame-E+: Light armor and speed buff
 
 ## Factions
 
@@ -221,7 +335,7 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 
 ## Still To Be Designed
 
-- [ ] Tech tree structure (branches, unlocks, progression per faction)
+- [x] Tech tree structure (branches, unlocks, progression per faction)
 - [ ] Economy pacing (mining rates, unit costs, resource scaling over time)
 - [ ] AI opponent behavior (difficulty levels, faction-specific AI strategies)
 - [ ] Match pacing (early/mid/late game phases, expected match duration)
