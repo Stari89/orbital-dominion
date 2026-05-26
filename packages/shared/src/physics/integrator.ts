@@ -1,4 +1,3 @@
-import { DT } from './constants';
 import { SimState } from './types';
 import { computeBodyAccelerations, computeParticleAccelerations } from './gravity';
 

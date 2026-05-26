@@ -13,11 +13,13 @@ export const G = 1.0;
 export const MIN_DIST_SQ = 0.01;
 
 /**
- * Simulation tick rate (ticks per second).
+ * Server simulation tick rate (ticks per second).
+ * Deliberately slow — orbital mechanics don't need high frequency.
+ * Client interpolates between server ticks at its own refresh rate.
  */
-export const TICK_RATE = 60;
+export const TICK_RATE = 10;
 
 /**
- * Fixed timestep in seconds.
+ * Fixed timestep in seconds (server tick interval).
  */
 export const DT = 1 / TICK_RATE;
