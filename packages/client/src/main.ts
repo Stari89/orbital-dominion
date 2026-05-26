@@ -9,6 +9,7 @@ import {
   createInterpolationState, pushSnapshot, setAlpha,
   getBodyPosition, getParticlePosition,
   screenToWorld,
+  applyBloom,
 } from './renderer';
 import type { BodyVisual, ParticleVisual } from './renderer';
 import { createInputState, bindInputHandlers } from './input';
@@ -87,6 +88,9 @@ async function boot(): Promise<void> {
     worldContainer.addChild(vis.container);
     particleVisuals.push(vis);
   }
+
+  // Apply CRT glow effect
+  applyBloom(worldContainer);
 
   // 4. Interpolation
   const interp = createInterpolationState(sim);
