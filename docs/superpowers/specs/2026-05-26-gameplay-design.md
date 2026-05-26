@@ -26,6 +26,13 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 
 **Delta-v:** Every unit has a fuel budget. Orbital maneuvers consume delta-v. No fuel = drifting on current trajectory until refueled or destroyed.
 
+**Determinism:** The simulation is fully deterministic — given identical inputs, the output is bit-for-bit identical across runs and machines. Rules:
+- No `Math.random()` in simulation code; all randomness uses a seeded PRNG carried in game state.
+- Fixed iteration order over all entities (array-index order).
+- No dependency on `Map`/`Set` iteration order in simulation paths.
+- Floating-point operations are ordered consistently (no parallel reductions that reorder additions).
+- Fixed timestep (never variable dt in simulation).
+
 ## View & UI
 
 - **Primary view:** Orbital radar / command screen — shows the full system (all bodies, all visible units)

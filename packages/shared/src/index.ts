@@ -1,2 +1,1 @@
-// Barrel export — will re-export physics module once created
-export {};
+export * from './physics/index';
