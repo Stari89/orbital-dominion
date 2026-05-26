@@ -402,12 +402,32 @@ AI has faction-influenced preferences but adapts away from them when countered:
 - No announcements, no hints — pure information warfare
 - Player must scout to know what AI is doing
 
+## Match Pacing
+
+**Target match duration:** 45-60 minutes. Front-loaded buildup, fast resolution once combat begins.
+
+### Phases
+
+| Phase | Duration | Focus | Transition trigger |
+|-------|----------|-------|--------------------|
+| **Early** | ~20 min | Scouting, economy, relay networks, research. No combat. | First fleet contact |
+| **Mid** | ~15 min | Fleet clashes, relay warfare, contested mine sites, tech advantages. | One side gains fleet superiority |
+| **Late** | ~10-15 min | Siege. Grind through orbital + colony defenses. Outcome usually clear. | Colony destroyed / victory condition met |
+
+### Anti-Stall
+
+No artificial timer. Finite mine deposits → forces expansion → forces contact → forces combat. The economy design inherently prevents turtling.
+
+### Pacing Feel
+
+Long strategic buildup with meaningful scouting/expansion decisions, then accelerating conflict once fleets meet. Endgame siege is inevitable and relatively quick once the tipping point is reached.
+
 ## Still To Be Designed
 
 - [x] Tech tree structure (branches, unlocks, progression per faction)
 - [x] Economy pacing (mining rates, unit costs, resource scaling over time)
 - [x] AI opponent behavior (difficulty levels, faction-specific AI strategies)
-- [ ] Match pacing (early/mid/late game phases, expected match duration)
+- [x] Match pacing (early/mid/late game phases, expected match duration)
 - [ ] Victory condition details (economic and territorial win conditions)
 - [ ] Specific module stats and balance numbers
 - [ ] Biome effects on gameplay
