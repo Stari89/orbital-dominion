@@ -1,16 +1,10 @@
-import { BlurFilter, ColorMatrixFilter, Container } from 'pixi.js';
+import { ColorMatrixFilter, Container } from 'pixi.js';
 
 /**
- * Apply a CRT-style bloom/glow effect to a container.
- * Uses a blur filter with reduced alpha to simulate glow.
+ * Apply a CRT-style color tint to reinforce the phosphor green aesthetic.
+ * No blur — the CRT feel comes from the color palette and grid.
  */
 export function applyBloom(container: Container): void {
-  const bloom = new BlurFilter({
-    strength: 1.5,
-    quality: 2,
-  });
-  bloom.resolution = 0.5; // lower res for performance (glow doesn't need sharpness)
-
   // Slight green tint to reinforce the CRT phosphor look
   const tint = new ColorMatrixFilter();
   tint.matrix = [
@@ -20,5 +14,5 @@ export function applyBloom(container: Container): void {
     0, 0, 0, 1, 0,
   ];
 
-  container.filters = [bloom, tint];
+  container.filters = [tint];
 }
