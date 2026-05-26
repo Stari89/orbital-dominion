@@ -11,8 +11,8 @@ export function createGrid(): Graphics {
 }
 
 /**
- * Redraw polar grid (concentric circles + radial lines) based on camera state.
- * Adapts ring spacing to zoom level for readability.
+ * Redraw rectangular grid based on camera state.
+ * Adapts line spacing to zoom level for readability.
  */
 export function updateGrid(
   grid: Graphics,
@@ -22,8 +22,7 @@ export function updateGrid(
 ): void {
   grid.clear();
 
-  // Determine ring spacing based on zoom level
-  // At high zoom, show fine rings; at low zoom, show coarse rings
+  // Determine spacing based on zoom level
   const pixelsPerUnit = camera.zoom;
   let spacing: number;
   if (pixelsPerUnit > 50) spacing = 5;
@@ -32,42 +31,43 @@ export function updateGrid(
   else if (pixelsPerUnit > 1) spacing = 50;
   else spacing = 100;
 
-  // Determine how many rings we need to cover the screen
-  const maxScreenDist = Math.sqrt(screenW * screenW + screenH * screenH) / 2;
-  const maxWorldDist = maxScreenDist / camera.zoom;
-  const ringCount = Math.ceil(maxWorldDist / spacing) + 2;
+  // Calculate visible world bounds
+  const halfW = screenW / (2 * camera.zoom);
+  const halfH = screenH / (2 * camera.zoom);
+  const left = camera.x - halfW;
+  const right = camera.x + halfW;
+  const top = camera.y + halfH;
+  const bottom = camera.y - halfH;
 
-  // Get center in screen coords
-  const center = worldToScreen(camera, 0, 0, screenW, screenH);
+  // Snap to grid lines
+  const startX = Math.floor(left / spacing) * spacing;
+  const endX = Math.ceil(right / spacing) * spacing;
+  const startY = Math.floor(bottom / spacing) * spacing;
+  const endY = Math.ceil(top / spacing) * spacing;
 
-  // Draw concentric circles
-  for (let i = 1; i <= ringCount; i++) {
-    const worldRadius = i * spacing;
-    const screenRadius = worldRadius * camera.zoom;
-
-    // Skip if entirely off-screen
-    if (center.sx + screenRadius < 0 || center.sx - screenRadius > screenW) continue;
-    if (center.sy + screenRadius < 0 || center.sy - screenRadius > screenH) continue;
-
-    const isBright = i % 5 === 0;
+  // Draw vertical lines
+  for (let wx = startX; wx <= endX; wx += spacing) {
+    const isBright = Math.abs(wx) % (spacing * 5) === 0;
     const color = isBright ? COLORS.gridBright : COLORS.grid;
-    const alpha = isBright ? 0.6 : 0.3;
+    const alpha = isBright ? 0.5 : 0.25;
 
-    grid.circle(center.sx, center.sy, screenRadius);
+    const p1 = worldToScreen(camera, wx, bottom, screenW, screenH);
+    const p2 = worldToScreen(camera, wx, top, screenW, screenH);
+    grid.moveTo(p1.sx, p1.sy);
+    grid.lineTo(p2.sx, p2.sy);
     grid.stroke({ color, alpha, width: 1 });
   }
 
-  // Draw radial lines (every 45 degrees)
-  const radialCount = 8;
-  const outerRadius = (ringCount + 1) * spacing * camera.zoom;
+  // Draw horizontal lines
+  for (let wy = startY; wy <= endY; wy += spacing) {
+    const isBright = Math.abs(wy) % (spacing * 5) === 0;
+    const color = isBright ? COLORS.gridBright : COLORS.grid;
+    const alpha = isBright ? 0.5 : 0.25;
 
-  for (let i = 0; i < radialCount; i++) {
-    const angle = (i * Math.PI * 2) / radialCount;
-    const endX = center.sx + Math.cos(angle) * outerRadius;
-    const endY = center.sy + Math.sin(angle) * outerRadius;
-
-    grid.moveTo(center.sx, center.sy);
-    grid.lineTo(endX, endY);
-    grid.stroke({ color: COLORS.grid, alpha: 0.2, width: 1 });
+    const p1 = worldToScreen(camera, left, wy, screenW, screenH);
+    const p2 = worldToScreen(camera, right, wy, screenW, screenH);
+    grid.moveTo(p1.sx, p1.sy);
+    grid.lineTo(p2.sx, p2.sy);
+    grid.stroke({ color, alpha, width: 1 });
   }
 }
