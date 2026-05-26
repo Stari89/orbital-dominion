@@ -8,11 +8,11 @@ Faction-based 1v1 RTS with realistic orbital mechanics. Player vs AI (networked 
 
 ## Match Flow
 
-1. **Pre-match setup:** Pick faction, configure system (celestial bodies, starting positions), set victory condition (destruction / economic / territorial)
+1. **Pre-match setup:** Pick faction, configure system (celestial bodies, starting positions)
 2. **Game start:** Colony on a celestial body (planet, moon, asteroid). Begin mining.
 3. **Build phase (continuous):** Launch orbital assets, establish relay network, scout
 4. **Combat (continuous):** Contest orbital space, protect infrastructure, attack opponent
-5. **Victory:** Achieve selected win condition
+5. **Victory:** Total annihilation — destroy all enemy outposts and main colony. Player can surrender at any time.
 
 Building and combat happen simultaneously — no discrete phases. Pause available for issuing orders.
 
@@ -422,13 +422,65 @@ No artificial timer. Finite mine deposits → forces expansion → forces contac
 
 Long strategic buildup with meaningful scouting/expansion decisions, then accelerating conflict once fleets meet. Endgame siege is inevitable and relatively quick once the tipping point is reached.
 
+## Biomes
+
+Each celestial body has a biome type that affects resource distribution, colony defenses, and orbital conditions.
+
+### Rocky Planets
+
+| Biome | Resource Bias | Colony Defense Effect | Orbital Effect |
+|-------|--------------|----------------------|----------------|
+| **Volcanic** | High minerals, low Drift | Lava vents power turrets (stronger defenses) | Ash clouds in low orbit — reduced sensor range |
+| **Tundra** | Balanced | Standard defenses | Clear orbits — no penalties |
+| **Jungle** | High Drift, low minerals | Overgrowth weakens base sensors | Dense atmosphere — energy weapons -20% in low orbit |
+| **Desert** | Low per-site, many sites | Solar-powered defenses (high fire rate) | No atmosphere — clean orbits, kinetic more effective |
+| **Ocean** | Moderate both | Aquatic base — -25% incoming bombardment damage | Periodic storms disrupt low-orbit comms |
+
+### Moons
+
+| Biome | Resource Bias | Colony Defense Effect | Orbital Effect |
+|-------|--------------|----------------------|----------------|
+| **Cratered** | High minerals (exposed veins) | Underground bunkers — colony -50% bombardment damage | Low gravity — less delta-v for orbit changes near surface |
+| **Tidally Locked** | Split: Drift on hot side, minerals on cold side | Strong on one hemisphere, weak on the other | Permanent shadow on dark side — stealth zone |
+| **Icy** | High Drift (frozen under surface) | Weak ground defenses (unstable surface) | Ice geysers — minor random debris hazard in low orbit |
+
+### Asteroids
+
+| Biome | Resource Bias | Colony Defense Effect | Orbital Effect |
+|-------|--------------|----------------------|----------------|
+| **Metallic** | Very high minerals, zero Drift | Minimal defenses (tiny surface) | Negligible gravity — units hover freely, easy to approach |
+| **Carbonaceous** | Moderate Drift, low minerals | No meaningful defenses | Microgravity — fuel-cheap maneuvers, easy to attack |
+| **Captured Comet** | Moderate both, depletes very fast | No defenses | Outgassing trail — partial concealment in one direction |
+
 ## Still To Be Designed
 
 - [x] Tech tree structure (branches, unlocks, progression per faction)
 - [x] Economy pacing (mining rates, unit costs, resource scaling over time)
 - [x] AI opponent behavior (difficulty levels, faction-specific AI strategies)
 - [x] Match pacing (early/mid/late game phases, expected match duration)
-- [ ] Victory condition details (economic and territorial win conditions)
+- [x] Victory condition details (total annihilation + surrender)
 - [ ] Specific module stats and balance numbers
-- [ ] Biome effects on gameplay
-- [ ] Colony ground defense details (types, upgradeable?)
+- [x] Biome effects on gameplay
+- [x] Colony ground defense details (types, upgradeable?)
+
+## Colony & Outpost Infrastructure
+
+Ground-based systems follow faction identity. Each outpost has **defenses** and **communications**.
+
+### Hegemony Corp
+
+- **Defenses:** Fixed package per outpost (AA laser battery + shield projector). Upgraded via tech tree — updates apply to ALL outposts instantly (OTA).
+- **Comms:** Integrated suite in every outpost (radar + relay). Same tier across all bases. Clean and uniform.
+- **Philosophy:** Every base is equally defended/connected at your current upgrade tier. No per-base decisions.
+
+### The Collective
+
+- **Defenses:** Modular — choose which modules to install at each outpost (missile turret, flak cannon, sensor array, shield module). Each outpost can have a unique loadout. Must be individually built and paid for.
+- **Comms:** Separate module installs — choose antenna size (range vs cost), radar sensitivity, jammer capability. An outpost can be a pure relay node, a radar station, or a comms-silent stealth outpost.
+- **Philosophy:** Maximum flexibility, maximum management overhead.
+
+### The Dominion
+
+- **Defenses:** Standard turret package (cheap, basic) included with every outpost. Can apply overclock mods (higher fire rate + malfunction, bigger blast + overheat, etc.). Each outpost can be differently modded.
+- **Comms:** Basic comms included in standard package. Can be overclocked for extended range (signal instability risk) or modded with jammers (disrupts own sensors too, sometimes).
+- **Philosophy:** Cheap baseline, gamble for more.
