@@ -1,10 +1,9 @@
 /**
  * Gravitational constant scaled for game units.
- * Real G = 6.674e-11 m³/(kg·s²)
- * We use game units where 1 unit = ~1000 km, mass in arbitrary units.
- * Tuned so that a planet-moon system produces reasonable orbital periods.
+ * Tuned so that a planet at r=100 from a star of mass 50000
+ * has an orbital period of ~90 seconds (1.5 minutes).
  */
-export const G = 1.0;
+export const G = 0.1;
 
 /**
  * Minimum distance squared to prevent division by zero in gravity calculations.
