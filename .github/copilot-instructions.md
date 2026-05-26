@@ -30,7 +30,8 @@ the-game/
 - **Shared simulation code**: Physics and game logic in `packages/shared/` runs identically on server and client (prediction).
 - **Authoritative server**: Server processes commands, advances sim, sends state. Client predicts for responsiveness, reconciles with server.
 - **Restricted n-body physics**: Few massive bodies (star, planet, moons) orbit each other. All player units are massless, affected by gravity but don't exert it.
-- **Fixed timestep game loop**: Physics/logic at fixed tick rate. Deterministic within floating-point precision.
+- **Fixed timestep game loop**: Physics/logic at fixed tick rate.
+- **Deterministic simulation**: The simulation MUST be fully deterministic — same inputs produce identical outputs on every run, every machine. This means: no `Math.random()` in sim code (use seeded PRNG), fixed iteration order over entities, no dependency on Map/Set iteration order, no floating-point non-determinism from parallel reduction. All randomness uses an explicit seed passed through game state.
 
 ## Conventions
 
