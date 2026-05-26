@@ -44,10 +44,35 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 ## Economy
 
 - **Two resources:**
-  - **Drift** — crystallized dark energy. Powers advanced tech. Mined from colony body.
-  - **Minerals** — conventional materials. Powers basic structures and units. Mined from colony body.
-- **Ground base:** Abstracted. No spatial management on the surface. Colony generates resources and serves as comms/radar hub.
-- **Fuel distribution** costs resources (faction-specific, see below).
+  - **Drift** — crystallized dark energy. Powers advanced tech and high-tier modules/units.
+  - **Minerals** — conventional materials. Powers basic structures, low-tier units, and outpost construction.
+
+### Mines & Outposts
+
+- Celestial bodies (asteroids, moons, rocky planets) have multiple **mine sites** with finite deposits.
+- Each mine has a specific amount of Drift and minerals (varies by body type and biome).
+- Mine locations are hidden — requires scouting to discover. Exception: starting mine is known and pre-built.
+- To extract from a mine, build an **outpost** on it. One outpost per mine.
+- Outpost = expensive one-time investment, then produces until the mine depletes.
+- Extraction speed is upgradeable via tech tree.
+- Depleted outposts still function as mini-colonies (radar, comms hub, refuel point, fallback base).
+
+### Resource Flow
+
+- Resources from outposts flow instantly to player's global pool — IF the outpost is in comms range (relay chain to main colony).
+- Outposts out of radio contact go to "autopilot" — resources accumulate locally but are unavailable to the player until contact is re-established.
+- If the main colony is destroyed, an outpost in contact becomes the new main colony.
+
+### Expansion Pressure
+
+- Starting mine WILL deplete. Expansion to new mines is mandatory for sustained income.
+- Expanding means: scouting bodies for deposits, establishing transfer orbits to reach them, building outposts, and defending/connecting them via relay network.
+- Each outpost is a strategic commitment (expensive, needs defending, needs comms link).
+
+### Costs
+
+- Unit and structure costs are faction-specific (Hegemony expensive, Dominion cheap, Collective varies by module composition).
+- Fuel distribution costs resources (faction-specific rates).
 
 ## Tech Tree
 
@@ -336,7 +361,7 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 ## Still To Be Designed
 
 - [x] Tech tree structure (branches, unlocks, progression per faction)
-- [ ] Economy pacing (mining rates, unit costs, resource scaling over time)
+- [x] Economy pacing (mining rates, unit costs, resource scaling over time)
 - [ ] AI opponent behavior (difficulty levels, faction-specific AI strategies)
 - [ ] Match pacing (early/mid/late game phases, expected match duration)
 - [ ] Victory condition details (economic and territorial win conditions)
