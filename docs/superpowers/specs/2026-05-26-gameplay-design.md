@@ -358,11 +358,55 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 | **Collective** | Damage reduction modules (stackable, diminishing returns) | Passive (always active) |
 | **Dominion** | No shields. High HP + self-repair overclock mod (risky) | Self-repair mod |
 
+## AI Opponent
+
+### Architecture
+
+Two-layer hybrid (inspired by StarCraft 2):
+
+**Strategic layer (goal-oriented):**
+- Sets macro goals: expand, research, attack, defend, harass
+- Adapts goals based on scouting info (only what it can legitimately see — plays by same fog of war rules)
+- Difficulty controls prioritization quality and planning depth
+
+**Tactical layer (behavior trees):**
+- Controls individual units: engagement, retreat, maneuvering, fuel management
+- Difficulty controls reaction speed and micro quality
+
+### Adaptation
+
+- Tracks player investments (heavy PD → AI shifts away from missiles)
+- Identifies weak points in player's relay coverage → targets gaps
+- Adjusts aggression level based on relative fleet strength
+- No cheating: AI uses only information available through its own sensor coverage
+
+### Difficulty Levels (3)
+
+| Level | Strategic Planning | Reaction Speed | Early Game | Adaptation |
+|-------|-------------------|----------------|------------|------------|
+| **Easy** | Short-term, sometimes suboptimal choices | Slow | Passive, gives player breathing room | Slow to adapt |
+| **Medium** | Competent, mirrors player pace | Moderate | Responds proportionally to player's aggression | Adapts within 1-2 waves |
+| **Hard** | Optimal prioritization, plans ahead | Fast | Immediate pressure, early scouting/harassment | Adapts quickly, exploits openings |
+
+### Faction Tendencies
+
+AI has faction-influenced preferences but adapts away from them when countered:
+
+- **Collective AI:** Prefers swarming, distributed attacks, relay disruption
+- **Hegemony AI:** Prefers precise strikes on high-value targets, turtling behind Obelisk coverage
+- **Dominion AI:** Prefers overwhelming rushes, expendable probes, quantity over quality
+
+### Information
+
+- AI telegraphs nothing beyond visible unit movements
+- No announcements, no hints — pure information warfare
+- Player must scout to know what AI is doing
+
 ## Still To Be Designed
 
 - [x] Tech tree structure (branches, unlocks, progression per faction)
 - [x] Economy pacing (mining rates, unit costs, resource scaling over time)
-- [ ] AI opponent behavior (difficulty levels, faction-specific AI strategies)
+- [x] AI opponent behavior (difficulty levels, faction-specific AI strategies)
 - [ ] Match pacing (early/mid/late game phases, expected match duration)
 - [ ] Victory condition details (economic and territorial win conditions)
 - [ ] Specific module stats and balance numbers
