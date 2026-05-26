@@ -4,3 +4,4 @@ export { computeBodyAccelerations, computeParticleAccelerations } from './gravit
 export { stepBodies, stepParticles, stepSimulation } from './integrator';
 export { createSimState, addBody, addParticle } from './simulation';
 export type { SimConfig } from './simulation';
+export { applyThrust } from './delta-v';
