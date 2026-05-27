@@ -1,6 +1,7 @@
 import { addParticle } from '../physics/simulation';
 import type { GameState, UnitType } from './types';
 import { getUnitStats } from './units';
+import { getWeaponStats } from './combat/weapons';
 
 export interface SpawnParams {
   owner: number;
@@ -43,6 +44,13 @@ export function spawnEntity(state: GameState, params: SpawnParams): number {
   state.maxHp[idx] = stats.hp;
   state.energy[idx] = stats.maxEnergy;
   state.maxEnergy[idx] = stats.maxEnergy;
+
+  const weapon = getWeaponStats(params.unitType);
+  if (weapon) {
+    state.weaponType[idx] = weapon.type;
+  }
+  state.target[idx] = -1;
+  state.cooldown[idx] = 0;
 
   return idx;
 }

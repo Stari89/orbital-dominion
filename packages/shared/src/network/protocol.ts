@@ -36,6 +36,9 @@ export interface SerializedSimState {
   maxHp: number[];
   energy: number[];
   maxEnergy: number[];
+  target: number[];
+  cooldown: number[];
+  weaponType: number[];
   time: number;
   tick: number;
   players: SerializedPlayerState[];

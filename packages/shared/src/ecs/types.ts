@@ -42,6 +42,10 @@ export interface GameState {
   maxHp: Float64Array;
   energy: Float64Array;
   maxEnergy: Float64Array;
+  // Combat components
+  readonly target: Int32Array;        // target entity index (-1 = no target)
+  readonly cooldown: Float64Array;    // weapon cooldown remaining (seconds)
+  readonly weaponType: Uint8Array;    // WeaponType value per entity
   tick: number;
   players: PlayerState[];
 }

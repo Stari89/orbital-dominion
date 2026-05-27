@@ -39,6 +39,9 @@ export function deserializeState(data: SerializedSimState): GameState {
     maxHp: Float64Array.from(data.maxHp),
     energy: Float64Array.from(data.energy),
     maxEnergy: Float64Array.from(data.maxEnergy),
+    target: Int32Array.from(data.target),
+    cooldown: Float64Array.from(data.cooldown),
+    weaponType: Uint8Array.from(data.weaponType),
     tick: data.tick,
     players: data.players.map((player) => ({
       id: player.id,

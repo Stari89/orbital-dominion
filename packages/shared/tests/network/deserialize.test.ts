@@ -30,6 +30,9 @@ const serializedState: SerializedSimState = {
   maxHp: [100, 200],
   energy: [25, 40],
   maxEnergy: [50, 60],
+  target: [-1, -1],
+  cooldown: [0, 0],
+  weaponType: [0, 0],
   time: 12,
   tick: 34,
   players: [
