@@ -30,6 +30,8 @@ export const UnitType = {
   FrameC: 152,
   FrameD: 153,
   FrameE: 154,
+  Projectile: 200,   // kinetic round
+  Missile: 201,      // guided missile
 } as const;
 export type UnitType = (typeof UnitType)[keyof typeof UnitType];
 
@@ -46,6 +48,11 @@ export interface GameState {
   readonly target: Int32Array;        // target entity index (-1 = no target)
   readonly cooldown: Float64Array;    // weapon cooldown remaining (seconds)
   readonly weaponType: Uint8Array;    // WeaponType value per entity
+  // Projectile components
+  readonly projectileSource: Int32Array;    // owner player of the projectile (for friendly fire check)
+  readonly projectileDamage: Float64Array;  // damage on hit
+  readonly projectileLifetime: Float64Array; // seconds remaining before despawn
+  readonly projectileTarget: Int32Array;    // target entity index (for missile guidance, -1 for dumb kinetic)
   tick: number;
   players: PlayerState[];
 }

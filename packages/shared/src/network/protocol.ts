@@ -39,6 +39,10 @@ export interface SerializedSimState {
   target: number[];
   cooldown: number[];
   weaponType: number[];
+  projectileSource: number[];
+  projectileDamage: number[];
+  projectileLifetime: number[];
+  projectileTarget: number[];
   time: number;
   tick: number;
   players: SerializedPlayerState[];

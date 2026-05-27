@@ -42,6 +42,10 @@ export function deserializeState(data: SerializedSimState): GameState {
     target: Int32Array.from(data.target),
     cooldown: Float64Array.from(data.cooldown),
     weaponType: Uint8Array.from(data.weaponType),
+    projectileSource: Int32Array.from(data.projectileSource),
+    projectileDamage: Float64Array.from(data.projectileDamage),
+    projectileLifetime: Float64Array.from(data.projectileLifetime),
+    projectileTarget: Int32Array.from(data.projectileTarget),
     tick: data.tick,
     players: data.players.map((player) => ({
       id: player.id,

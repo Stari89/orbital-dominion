@@ -123,6 +123,10 @@ export function serializeState(match: Match): SerializedSimState {
     target: Array.from(state.target.subarray(0, particleCount)),
     cooldown: Array.from(state.cooldown.subarray(0, particleCount)),
     weaponType: Array.from(state.weaponType.subarray(0, particleCount)),
+    projectileSource: Array.from(state.projectileSource.subarray(0, particleCount)),
+    projectileDamage: Array.from(state.projectileDamage.subarray(0, particleCount)),
+    projectileLifetime: Array.from(state.projectileLifetime.subarray(0, particleCount)),
+    projectileTarget: Array.from(state.projectileTarget.subarray(0, particleCount)),
     time: sim.time,
     tick: state.tick,
     players: state.players.map((player) => ({

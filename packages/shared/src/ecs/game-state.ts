@@ -22,6 +22,10 @@ export function createGameState(config: GameConfig): GameState {
     target: new Int32Array(maxP).fill(-1),
     cooldown: new Float64Array(maxP),
     weaponType: new Uint8Array(maxP),
+    projectileSource: new Int32Array(maxP).fill(-1),
+    projectileDamage: new Float64Array(maxP),
+    projectileLifetime: new Float64Array(maxP),
+    projectileTarget: new Int32Array(maxP).fill(-1),
     tick: 0,
     players: [
       { id: 1, faction: Faction.Collective, minerals: 500, drift: 100, alive: true },

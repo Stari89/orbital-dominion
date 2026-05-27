@@ -33,6 +33,10 @@ const serializedState: SerializedSimState = {
   target: [-1, -1],
   cooldown: [0, 0],
   weaponType: [0, 0],
+  projectileSource: [-1, -1],
+  projectileDamage: [0, 0],
+  projectileLifetime: [0, 0],
+  projectileTarget: [-1, -1],
   time: 12,
   tick: 34,
   players: [
