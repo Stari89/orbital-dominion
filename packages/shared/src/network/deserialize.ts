@@ -1,11 +1,12 @@
+import type { GameState } from '../ecs/types';
 import type { SimState } from '../physics/types';
 import type { SerializedSimState } from './protocol';
 
 /**
- * Convert a network-serialized state back into a SimState with typed arrays.
+ * Convert a network-serialized state back into a GameState with typed arrays.
  */
-export function deserializeState(data: SerializedSimState): SimState {
-  return {
+export function deserializeState(data: SerializedSimState): GameState {
+  const sim: SimState = {
     bodies: {
       count: data.bodies.count,
       id: Float64Array.from(data.bodies.id),
@@ -28,5 +29,23 @@ export function deserializeState(data: SerializedSimState): SimState {
       active: Uint8Array.from(data.particles.active),
     },
     time: data.time,
+  };
+
+  return {
+    sim,
+    owner: Uint8Array.from(data.owner),
+    unitType: Uint8Array.from(data.unitType),
+    hp: Float64Array.from(data.hp),
+    maxHp: Float64Array.from(data.maxHp),
+    energy: Float64Array.from(data.energy),
+    maxEnergy: Float64Array.from(data.maxEnergy),
+    tick: data.tick,
+    players: data.players.map((player) => ({
+      id: player.id,
+      faction: player.faction as GameState['players'][number]['faction'],
+      minerals: player.minerals,
+      drift: player.drift,
+      alive: player.alive,
+    })),
   };
 }

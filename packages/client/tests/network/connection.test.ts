@@ -60,8 +60,17 @@ const sampleState: SerializedSimState = {
     maxFuel: [50],
     active: [1],
   },
+  owner: [1],
+  unitType: [1],
+  hp: [100],
+  maxHp: [100],
+  energy: [50],
+  maxEnergy: [50],
   time: 12,
   tick: 120,
+  players: [
+    { id: 1, faction: 0, minerals: 500, drift: 100, alive: true },
+  ],
 };
 
 describe('network connection', () => {

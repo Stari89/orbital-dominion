@@ -1,6 +1,8 @@
 import { Application, Container } from 'pixi.js';
 import { deserializeState, TICK_RATE } from '@the-game/shared';
 import type { SimState } from '@the-game/shared';
+
+type GameState = ReturnType<typeof deserializeState>;
 import {
   createCamera, createGrid, updateGrid,
   createBodyVisual, updateBodyVisual,
@@ -43,7 +45,7 @@ async function boot(): Promise<void> {
   const bodyVisuals: BodyVisual[] = [];
   const particleVisuals: ParticleVisual[] = [];
 
-  const rebuildVisuals = (state: SimState): void => {
+  const rebuildVisuals = (sim: SimState): void => {
     for (const visual of bodyVisuals) {
       worldContainer.removeChild(visual.container);
     }
@@ -53,16 +55,16 @@ async function boot(): Promise<void> {
     bodyVisuals.length = 0;
     particleVisuals.length = 0;
 
-    for (let i = 0; i < state.bodies.count; i++) {
-      const id = state.bodies.id[i]!;
-      const mass = state.bodies.mass[i]!;
+    for (let i = 0; i < sim.bodies.count; i++) {
+      const id = sim.bodies.id[i]!;
+      const mass = sim.bodies.mass[i]!;
       const vis = createBodyVisual(id, mass, BODY_NAMES[i] ?? `Body ${id}`);
       worldContainer.addChild(vis.container);
       bodyVisuals.push(vis);
     }
 
-    for (let i = 0; i < state.particles.count; i++) {
-      const vis = createParticleVisual(state.particles.id[i]!);
+    for (let i = 0; i < sim.particles.count; i++) {
+      const vis = createParticleVisual(sim.particles.id[i]!);
       worldContainer.addChild(vis.container);
       particleVisuals.push(vis);
     }
@@ -74,7 +76,7 @@ async function boot(): Promise<void> {
 
   const conn = connect('ws://localhost:4000');
 
-  let currentState: SimState | null = null;
+  let currentState: GameState | null = null;
   let interp: InterpolationState | null = null;
   let lastSnapshotTime = performance.now();
 
@@ -86,18 +88,18 @@ async function boot(): Promise<void> {
     inputState.selectedParticle = null;
   };
 
-  const applyState = (state: SimState, initial: boolean): void => {
+  const applyState = (state: GameState, initial: boolean): void => {
     currentState = state;
     if (initial || interp === null) {
-      rebuildVisuals(state);
-      interp = createInterpolationState(state);
+      rebuildVisuals(state.sim);
+      interp = createInterpolationState(state.sim);
     } else {
-      pushSnapshot(interp, state);
+      pushSnapshot(interp, state.sim);
     }
 
     if (
       inputState.selectedParticle !== null
-      && inputState.selectedParticle >= state.particles.count
+      && inputState.selectedParticle >= state.sim.particles.count
     ) {
       clearSelection();
     }
@@ -145,10 +147,10 @@ async function boot(): Promise<void> {
     let bestDist = 5 / camera.zoom;
     let bestIdx: number | null = null;
 
-    for (let i = 0; i < currentState.particles.count; i++) {
-      if (currentState.particles.active[i] !== 1) continue;
-      const dx = currentState.particles.x[i]! - world.wx;
-      const dy = currentState.particles.y[i]! - world.wy;
+    for (let i = 0; i < currentState.sim.particles.count; i++) {
+      if (currentState.sim.particles.active[i] !== 1) continue;
+      const dx = currentState.sim.particles.x[i]! - world.wx;
+      const dy = currentState.sim.particles.y[i]! - world.wy;
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist < bestDist) {
         bestDist = dist;
@@ -192,30 +194,30 @@ async function boot(): Promise<void> {
     if (interp !== null && currentState !== null) {
       setAlpha(interp, (now - lastSnapshotTime) / TICK_INTERVAL_MS);
 
-      for (let i = 0; i < currentState.bodies.count; i++) {
+      for (let i = 0; i < currentState.sim.bodies.count; i++) {
         const pos = getBodyPosition(interp, i);
         updateBodyVisual(bodyVisuals[i]!, pos.x, pos.y, camera, screenW, screenH);
       }
 
-      for (let i = 0; i < currentState.particles.count; i++) {
+      for (let i = 0; i < currentState.sim.particles.count; i++) {
         const pos = getParticlePosition(interp, i);
-        const active = currentState.particles.active[i]! === 1;
+        const active = currentState.sim.particles.active[i]! === 1;
         updateParticleVisual(particleVisuals[i]!, pos.x, pos.y, active, camera, screenW, screenH);
       }
     }
 
     const selected = currentState !== null
       && inputState.selectedParticle !== null
-      && inputState.selectedParticle < currentState.particles.count
+      && inputState.selectedParticle < currentState.sim.particles.count
       ? inputState.selectedParticle
       : null;
 
     updateHud(hudRoot, {
-      time: currentState?.time ?? 0,
+      time: currentState?.sim.time ?? 0,
       paused: inputState.paused,
-      selectedId: selected !== null ? currentState!.particles.id[selected]! : null,
-      selectedFuel: selected !== null ? currentState!.particles.fuel[selected]! : null,
-      selectedMaxFuel: selected !== null ? currentState!.particles.maxFuel[selected]! : null,
+      selectedId: selected !== null ? currentState!.sim.particles.id[selected]! : null,
+      selectedFuel: selected !== null ? currentState!.sim.particles.fuel[selected]! : null,
+      selectedMaxFuel: selected !== null ? currentState!.sim.particles.maxFuel[selected]! : null,
       fps: currentFps,
     });
   });

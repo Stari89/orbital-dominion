@@ -1,4 +1,13 @@
-/** Serialized sim state for network transport (plain arrays, not typed) */
+/** Serialized player state for network transport. */
+export interface SerializedPlayerState {
+  id: number;
+  faction: number;
+  minerals: number;
+  drift: number;
+  alive: boolean;
+}
+
+/** Serialized sim state for network transport (plain arrays, not typed). */
 export interface SerializedSimState {
   bodies: {
     count: number;
@@ -21,8 +30,15 @@ export interface SerializedSimState {
     maxFuel: number[];
     active: number[];
   };
+  owner: number[];
+  unitType: number[];
+  hp: number[];
+  maxHp: number[];
+  energy: number[];
+  maxEnergy: number[];
   time: number;
   tick: number;
+  players: SerializedPlayerState[];
 }
 
 // Client → Server messages

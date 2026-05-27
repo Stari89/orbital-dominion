@@ -1,2 +1,2 @@
-export type { SerializedSimState, ClientMessage, ServerMessage } from './protocol';
+export type { SerializedSimState, SerializedPlayerState, ClientMessage, ServerMessage } from './protocol';
 export { deserializeState } from './deserialize';
