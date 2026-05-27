@@ -3,9 +3,10 @@ import { createGameState } from '@the-game/shared/src/ecs/game-state';
 import { spawnEntity } from '@the-game/shared/src/ecs/spawn';
 import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType, Faction } from '@the-game/shared/src/ecs/types';
 import type { ThrustCommand } from '@the-game/shared';
+import { updateTargeting, processAttacks, spawnProjectiles, tickProjectiles } from '@the-game/shared';
 
 type MatchState = ReturnType<typeof createGameState>;
-import type { SerializedSimState } from './network/protocol';
+import type { SerializedSimState } from '@the-game/shared';
 
 export interface Match {
   state: MatchState;
@@ -40,43 +41,21 @@ export function createMatch(): Match {
   // Obelisk: stable orbit slightly further out
   spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Obelisk, x: planetR + 15, y: 0, vx: 0, vy: planetV });
 
-  // Dominion fleet at r~130 from star, spread around
-  const domR = 130;
-  const domV = Math.sqrt(G * 50000 / domR);
+  // Dominion fleet — positioned close to Hegemony for immediate combat testing
+  // Frame-A positioned within Monolith range (50 units)
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 40, y: 10, vx: 0, vy: planetV });
 
-  // 4 Frame-A spread at angles
-  for (let i = 0; i < 4; i++) {
-    const angle = (i / 4) * Math.PI * 0.3; // spread over ~54 degrees
-    const x = domR * Math.cos(angle);
-    const y = domR * Math.sin(angle);
-    const vx = -domV * Math.sin(angle);
-    const vy = domV * Math.cos(angle);
-    spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x, y, vx, vy });
-  }
+  // More Frame-A spread nearby
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 35, y: -5, vx: 0, vy: planetV });
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 20, y: 15, vx: 0, vy: planetV });
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 25, y: -10, vx: 0, vy: planetV });
 
-  // 2 Frame-B
-  const fb1Angle = 0.4;
-  spawnEntity(state, {
-    owner: OWNER_PLAYER2,
-    unitType: UnitType.FrameB,
-    x: domR * Math.cos(fb1Angle),
-    y: domR * Math.sin(fb1Angle),
-    vx: -domV * Math.sin(fb1Angle),
-    vy: domV * Math.cos(fb1Angle),
-  });
+  // 2 Frame-B close by
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameB, x: planetR + 30, y: 5, vx: 0, vy: planetV });
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameB, x: planetR + 28, y: -8, vx: 0, vy: planetV });
 
-  const fb2Angle = 0.7;
-  spawnEntity(state, {
-    owner: OWNER_PLAYER2,
-    unitType: UnitType.FrameB,
-    x: domR * Math.cos(fb2Angle),
-    y: domR * Math.sin(fb2Angle),
-    vx: -domV * Math.sin(fb2Angle),
-    vy: domV * Math.cos(fb2Angle),
-  });
-
-  // 1 Frame-E tanker
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameE, x: domR + 5, y: 0, vx: 0, vy: domV });
+  // 1 Frame-E tanker further back
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameE, x: planetR + 50, y: 0, vx: 0, vy: planetV });
 
   // Set up players
   state.players = [
@@ -148,6 +127,15 @@ export function tickMatch(match: Match): void {
   match.pendingCommands.length = 0;
 
   stepSimulation(match.state.sim, DT);
+
+  // Combat systems
+  updateTargeting(match.state);
+  const spawns = processAttacks(match.state, DT);
+  if (spawns.length > 0) {
+    spawnProjectiles(match.state, spawns);
+  }
+  tickProjectiles(match.state, DT);
+
   match.state.tick++;
 
   if (match.onSnapshot) {
