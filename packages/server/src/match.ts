@@ -1,7 +1,7 @@
 import { addBody, applyThrust, DT, G, stepSimulation, TICK_RATE } from '@the-game/shared';
 import { createGameState } from '@the-game/shared/src/ecs/game-state';
 import { spawnEntity } from '@the-game/shared/src/ecs/spawn';
-import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '@the-game/shared/src/ecs/types';
+import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType, Faction } from '@the-game/shared/src/ecs/types';
 import type { ThrustCommand } from '@the-game/shared';
 
 type MatchState = ReturnType<typeof createGameState>;
@@ -27,17 +27,62 @@ export function createMatch(): Match {
   const moonV = Math.sqrt(G * 1000 / moonR);
   addBody(state.sim, { id: 2, mass: 10, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV });
 
-  const sat1R = 40;
-  const sat1V = Math.sqrt(G * 50000 / sat1R);
-  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Probe, x: sat1R, y: 0, vx: 0, vy: sat1V });
+  // Hegemony fleet near planet (r ~ 90-110 from star)
+  // Monolith 1: slightly ahead of planet in orbit
+  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Monolith, x: planetR + 5, y: 3, vx: 0, vy: planetV });
 
-  const sat2R = 60;
-  const sat2V = Math.sqrt(G * 50000 / sat2R);
-  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Probe, x: 0, y: sat2R, vx: -sat2V, vy: 0 });
+  // Monolith 2: slightly behind planet
+  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Monolith, x: planetR - 5, y: -3, vx: 0, vy: planetV });
 
-  const sat3R = 130;
-  const sat3V = Math.sqrt(G * 50000 / sat3R);
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.Probe, x: -sat3R, y: 0, vx: 0, vy: -sat3V });
+  // Prism: near planet
+  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Prism, x: planetR, y: 8, vx: 0, vy: planetV });
+
+  // Obelisk: stable orbit slightly further out
+  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Obelisk, x: planetR + 15, y: 0, vx: 0, vy: planetV });
+
+  // Dominion fleet at r~130 from star, spread around
+  const domR = 130;
+  const domV = Math.sqrt(G * 50000 / domR);
+
+  // 4 Frame-A spread at angles
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 0.3; // spread over ~54 degrees
+    const x = domR * Math.cos(angle);
+    const y = domR * Math.sin(angle);
+    const vx = -domV * Math.sin(angle);
+    const vy = domV * Math.cos(angle);
+    spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x, y, vx, vy });
+  }
+
+  // 2 Frame-B
+  const fb1Angle = 0.4;
+  spawnEntity(state, {
+    owner: OWNER_PLAYER2,
+    unitType: UnitType.FrameB,
+    x: domR * Math.cos(fb1Angle),
+    y: domR * Math.sin(fb1Angle),
+    vx: -domV * Math.sin(fb1Angle),
+    vy: domV * Math.cos(fb1Angle),
+  });
+
+  const fb2Angle = 0.7;
+  spawnEntity(state, {
+    owner: OWNER_PLAYER2,
+    unitType: UnitType.FrameB,
+    x: domR * Math.cos(fb2Angle),
+    y: domR * Math.sin(fb2Angle),
+    vx: -domV * Math.sin(fb2Angle),
+    vy: domV * Math.cos(fb2Angle),
+  });
+
+  // 1 Frame-E tanker
+  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameE, x: domR + 5, y: 0, vx: 0, vy: domV });
+
+  // Set up players
+  state.players = [
+    { id: 1, faction: Faction.Hegemony, minerals: 500, drift: 200, alive: true },
+    { id: 2, faction: Faction.Dominion, minerals: 800, drift: 50, alive: true },
+  ];
 
   return { state, paused: false, pendingCommands: [], onSnapshot: null };
 }
