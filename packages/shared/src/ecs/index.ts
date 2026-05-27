@@ -4,3 +4,5 @@ export { createGameState } from './game-state';
 export type { GameConfig } from './game-state';
 export type { UnitStats } from './units';
 export { getUnitStats } from './units';
+export type { SpawnParams } from './spawn';
+export { spawnEntity } from './spawn';
