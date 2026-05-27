@@ -2,3 +2,5 @@ export { OWNER_NEUTRAL, OWNER_PLAYER1, OWNER_PLAYER2, Faction, UnitType } from '
 export type { GameState, PlayerState } from './types';
 export { createGameState } from './game-state';
 export type { GameConfig } from './game-state';
+export type { UnitStats } from './units';
+export { getUnitStats } from './units';
