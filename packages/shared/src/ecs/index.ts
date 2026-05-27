@@ -7,3 +7,4 @@ export { getUnitStats } from './units';
 export type { SpawnParams } from './spawn';
 export { spawnEntity } from './spawn';
 export { applyDamage, heal, isAlive } from './health';
+export * from './combat/index';
