@@ -2,18 +2,18 @@ import { SimState } from './types';
 import { computeBodyAccelerations, computeParticleAccelerations } from './gravity';
 
 // Module-level temporary arrays for body accelerations
-let bodyAx = new Float64Array(256);
-let bodyAy = new Float64Array(256);
-let tempAx = new Float64Array(256);
-let tempAy = new Float64Array(256);
+let bodyAx: Float64Array<ArrayBuffer> = new Float64Array(256);
+let bodyAy: Float64Array<ArrayBuffer> = new Float64Array(256);
+let tempAx: Float64Array<ArrayBuffer> = new Float64Array(256);
+let tempAy: Float64Array<ArrayBuffer> = new Float64Array(256);
 
 // Module-level temporary arrays for particle accelerations
-let particleAx = new Float64Array(256);
-let particleAy = new Float64Array(256);
-let tempParticleAx = new Float64Array(256);
-let tempParticleAy = new Float64Array(256);
+let particleAx: Float64Array<ArrayBuffer> = new Float64Array(256);
+let particleAy: Float64Array<ArrayBuffer> = new Float64Array(256);
+let tempParticleAx: Float64Array<ArrayBuffer> = new Float64Array(256);
+let tempParticleAy: Float64Array<ArrayBuffer> = new Float64Array(256);
 
-function ensureCapacity(arr: Float64Array, required: number): Float64Array {
+function ensureCapacity(arr: Float64Array<ArrayBuffer>, required: number): Float64Array<ArrayBuffer> {
   if (arr.length < required) {
     return new Float64Array(Math.max(required, arr.length * 2));
   }
@@ -48,12 +48,12 @@ export function stepBodies(state: SimState, dt: number): void {
     const ay = bodyAy[i]!;
 
     // Update position
-    x[i] += vx[i]! * dt + 0.5 * ax * dtSq;
-    y[i] += vy[i]! * dt + 0.5 * ay * dtSq;
+    x[i]! += vx[i]! * dt + 0.5 * ax * dtSq;
+    y[i]! += vy[i]! * dt + 0.5 * ay * dtSq;
 
     // Half-step velocity for later use
-    vx[i] += halfDt * ax;
-    vy[i] += halfDt * ay;
+    vx[i]! += halfDt * ax;
+    vy[i]! += halfDt * ay;
   }
 
   // Step 3: Compute accelerations at new positions a(t+dt)
@@ -62,8 +62,8 @@ export function stepBodies(state: SimState, dt: number): void {
   // Step 4: Final velocity update
   // v(t+dt) = v(t+0.5*dt) + 0.5*a(t+dt)*dt
   for (let i = 0; i < count; i++) {
-    vx[i] += halfDt * tempAx[i]!;
-    vy[i] += halfDt * tempAy[i]!;
+    vx[i]! += halfDt * tempAx[i]!;
+    vy[i]! += halfDt * tempAy[i]!;
   }
 }
 
@@ -109,12 +109,12 @@ export function stepParticles(state: SimState, dt: number): void {
     const ay = particleAy[i]!;
 
     // Update position
-    px[i] += pvx[i]! * dt + 0.5 * ax * dtSq;
-    py[i] += pvy[i]! * dt + 0.5 * ay * dtSq;
+    px[i]! += pvx[i]! * dt + 0.5 * ax * dtSq;
+    py[i]! += pvy[i]! * dt + 0.5 * ay * dtSq;
 
     // Half-step velocity for later use
-    pvx[i] += halfDt * ax;
-    pvy[i] += halfDt * ay;
+    pvx[i]! += halfDt * ax;
+    pvy[i]! += halfDt * ay;
   }
 
   // Step 3: Compute accelerations at new positions a(t+dt)
@@ -136,8 +136,8 @@ export function stepParticles(state: SimState, dt: number): void {
   for (let i = 0; i < particleCount; i++) {
     if (!active[i]) continue;
 
-    pvx[i] += halfDt * tempParticleAx[i]!;
-    pvy[i] += halfDt * tempParticleAy[i]!;
+    pvx[i]! += halfDt * tempParticleAx[i]!;
+    pvy[i]! += halfDt * tempParticleAy[i]!;
   }
 }
 

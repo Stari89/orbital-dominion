@@ -23,8 +23,8 @@ export function applyThrust(state: SimState, cmd: ThrustCommand): boolean {
   const dvx = cmd.dvx * scale;
   const dvy = cmd.dvy * scale;
 
-  particles.vx[i] += dvx;
-  particles.vy[i] += dvy;
+  particles.vx[i]! += dvx;
+  particles.vy[i]! += dvy;
   particles.fuel[i] = fuel - actualMag;
 
   return true;

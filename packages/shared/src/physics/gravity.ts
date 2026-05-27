@@ -26,11 +26,11 @@ export function computeBodyAccelerations(
       const ux = dx / dist;
       const uy = dy / dist;
 
-      ax[i] += forceMag * mass[j]! * ux;
-      ay[i] += forceMag * mass[j]! * uy;
+      ax[i]! += forceMag * mass[j]! * ux;
+      ay[i]! += forceMag * mass[j]! * uy;
 
-      ax[j] -= forceMag * mass[i]! * ux;
-      ay[j] -= forceMag * mass[i]! * uy;
+      ax[j]! -= forceMag * mass[i]! * ux;
+      ay[j]! -= forceMag * mass[i]! * uy;
     }
   }
 }
@@ -65,8 +65,8 @@ export function computeParticleAccelerations(
       const dist = Math.sqrt(distSq);
       const accelMag = G * bodyMass[b]! / distSq;
 
-      ax[i] += accelMag * (dx / dist);
-      ay[i] += accelMag * (dy / dist);
+      ax[i]! += accelMag * (dx / dist);
+      ay[i]! += accelMag * (dy / dist);
     }
   }
 }
