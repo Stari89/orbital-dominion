@@ -104,6 +104,8 @@ export function serializeState(match: Match): SerializedSimState {
       y: Array.from(sim.bodies.y.subarray(0, sim.bodies.count)),
       vx: Array.from(sim.bodies.vx.subarray(0, sim.bodies.count)),
       vy: Array.from(sim.bodies.vy.subarray(0, sim.bodies.count)),
+      radius: Array.from(sim.bodies.radius.subarray(0, sim.bodies.count)),
+      kind: Array.from(sim.bodies.kind.subarray(0, sim.bodies.count)),
     },
     particles: {
       count: particleCount,

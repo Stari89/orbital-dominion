@@ -1,4 +1,5 @@
 import type { SimState, Body, Particle } from './types';
+import { BODY_KIND } from './types';
 
 export interface SimConfig {
   maxBodies: number;
@@ -18,6 +19,8 @@ export function createSimState(config: SimConfig): SimState {
       y: new Float64Array(config.maxBodies),
       vx: new Float64Array(config.maxBodies),
       vy: new Float64Array(config.maxBodies),
+      radius: new Float64Array(config.maxBodies),
+      kind: new Uint8Array(config.maxBodies),
     },
     particles: {
       count: 0,
@@ -50,6 +53,8 @@ export function addBody(state: SimState, body: Body): number {
   state.bodies.y[idx] = body.y;
   state.bodies.vx[idx] = body.vx;
   state.bodies.vy[idx] = body.vy;
+  state.bodies.radius[idx] = body.radius ?? 1;
+  state.bodies.kind[idx] = body.kind ?? BODY_KIND.Planet;
   state.bodies.count++;
   return idx;
 }

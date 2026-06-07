@@ -15,6 +15,8 @@ export function deserializeState(data: SerializedSimState): GameState {
       y: Float64Array.from(data.bodies.y),
       vx: Float64Array.from(data.bodies.vx),
       vy: Float64Array.from(data.bodies.vy),
+      radius: Float64Array.from(data.bodies.radius),
+      kind: Uint8Array.from(data.bodies.kind),
     },
     particles: {
       count: data.particles.count,

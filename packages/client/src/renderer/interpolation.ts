@@ -20,6 +20,8 @@ function cloneSimState(state: SimState): SimState {
       y: state.bodies.y.slice(),
       vx: state.bodies.vx.slice(),
       vy: state.bodies.vy.slice(),
+      radius: state.bodies.radius.slice(),
+      kind: state.bodies.kind.slice(),
     },
     particles: {
       count: state.particles.count,

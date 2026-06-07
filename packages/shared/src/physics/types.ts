@@ -1,3 +1,6 @@
+/** Body kind ids — visual/gameplay classification, independent of physics mass. */
+export const BODY_KIND = { Star: 0, Planet: 1, Moon: 2 } as const;
+
 /**
  * A massive body that exerts gravitational force (star, planet, moon).
  * Stored in typed arrays for performance, but this interface defines the logical shape.
@@ -9,6 +12,10 @@ export interface Body {
   y: number;
   vx: number;
   vy: number;
+  /** Visual radius in world units (cosmetic; defaults to 1 if omitted). */
+  radius?: number;
+  /** BODY_KIND id (0=star,1=planet,2=moon; defaults to planet if omitted). */
+  kind?: number;
 }
 
 /**
@@ -37,6 +44,8 @@ export interface SimState {
     y: Float64Array;
     vx: Float64Array;
     vy: Float64Array;
+    radius: Float64Array;
+    kind: Uint8Array;
   };
   particles: {
     count: number;

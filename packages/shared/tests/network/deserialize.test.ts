@@ -11,6 +11,8 @@ const serializedState: SerializedSimState = {
     y: [200],
     vx: [3],
     vy: [4],
+    radius: [90],
+    kind: [0],
   },
   particles: {
     count: 2,

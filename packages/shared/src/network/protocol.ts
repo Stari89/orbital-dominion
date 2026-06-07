@@ -17,6 +17,8 @@ export interface SerializedSimState {
     y: number[];
     vx: number[];
     vy: number[];
+    radius: number[];
+    kind: number[];
   };
   particles: {
     count: number;
