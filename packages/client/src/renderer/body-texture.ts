@@ -6,6 +6,7 @@ import {
 
 interface Entry {
   canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
   source: CanvasSource;
   texture: Texture;
   lastKey: string;
@@ -33,9 +34,11 @@ export class BodyTextureCache {
       const canvas = document.createElement('canvas');
       canvas.width = tier;
       canvas.height = tier;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('2D canvas context unavailable for body texture');
       const source = new CanvasSource({ resource: canvas });
       source.scaleMode = 'nearest';
-      e = { canvas, source, texture: new Texture({ source }), lastKey: '' };
+      e = { canvas, ctx, source, texture: new Texture({ source }), lastKey: '' };
       this.entries.set(ek, e);
     }
 
@@ -44,8 +47,9 @@ export class BodyTextureCache {
       const pixels = renderBodyPixels({
         res: tier, kind, seed, light, features: featuresForTier(tier), cloudPhase,
       });
-      const ctx = e.canvas.getContext('2d')!;
-      ctx.putImageData(new ImageData(pixels as unknown as Uint8ClampedArray<ArrayBuffer>, tier, tier), 0, 0);
+      // renderBodyPixels always allocates a plain ArrayBuffer-backed array; the cast
+      // only bridges lib.dom's stricter generic on the ImageData constructor.
+      e.ctx.putImageData(new ImageData(pixels as unknown as Uint8ClampedArray<ArrayBuffer>, tier, tier), 0, 0);
       e.source.update();
       e.lastKey = key;
     }
