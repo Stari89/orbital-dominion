@@ -90,3 +90,141 @@ export function valueNoise(x: number, y: number, seed: number): number {
   const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
   return lerp(lerp(tl, tr, u), lerp(bl, br, u), v);
 }
+
+type Rgb = [number, number, number];
+
+/** Color ramps, dark -> light (5 stops each). */
+export const RAMPS = {
+  ocean: ['#08203c', '#0e3a66', '#1a5e9c', '#2f88c6', '#6fb6e6'],
+  land:  ['#143f20', '#236a30', '#3f9a3c', '#73c452', '#aee27e'],
+  moon:  ['#2a2d31', '#4c5054', '#74787c', '#9aa0a4', '#cdd2d6'],
+  star:  ['#7a2a00', '#c25400', '#ff8c10', '#ffc23a', '#fff0b0'],
+} as const;
+
+/** Polar ice (caps), atmosphere rim, cloud, and night-side city-light colors. */
+export const ICE: Rgb = [220, 235, 245];
+export const ATMO: Rgb = [150, 210, 255];
+export const CLOUD: Rgb = [235, 240, 245];
+export const CITY_LIGHT: Rgb = [255, 216, 107];
+
+function hexToRgb(hex: string): Rgb {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const RAMP_RGB: Record<keyof typeof RAMPS, Rgb[]> = {
+  ocean: RAMPS.ocean.map(hexToRgb),
+  land: RAMPS.land.map(hexToRgb),
+  moon: RAMPS.moon.map(hexToRgb),
+  star: RAMPS.star.map(hexToRgb),
+};
+function rampColor(name: keyof typeof RAMPS, idx: number): Rgb {
+  const ramp = RAMP_RGB[name];
+  const i = idx < 0 ? 0 : idx > ramp.length - 1 ? ramp.length - 1 : idx;
+  return ramp[i]!;
+}
+function quantize(b: number, n: number): number {
+  const k = Math.floor(b * n);
+  return k < 0 ? 0 : k > n - 1 ? n - 1 : k;
+}
+function mix(a: Rgb, b: Rgb, t: number): Rgb {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+export interface SurfaceFeatures {
+  caps: boolean;
+  atmosphere: boolean;
+  clouds: boolean;
+  cityLights: boolean;
+}
+
+/** Which surface features are visible at a given sprite tier. */
+export function featuresForTier(tier: number): SurfaceFeatures {
+  return {
+    caps: tier >= 64,
+    atmosphere: tier >= 64,
+    clouds: tier >= 64,
+    cityLights: tier >= 128,
+  };
+}
+
+const NO_FEATURES: SurfaceFeatures = { caps: false, atmosphere: false, clouds: false, cityLights: false };
+
+export interface RenderOptions {
+  res: number;
+  kind: BodyKind;
+  seed: number;
+  light: Vec3;          // image-space unit vector (ignored for stars)
+  features?: SurfaceFeatures;
+  cloudPhase?: number;  // drift offset for the cloud layer (default 0 = static)
+}
+
+/**
+ * Rasterize a body to an RGBA buffer (length res*res*4). Transparent outside
+ * the disc. Pure: identical inputs always yield identical output.
+ */
+export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
+  const { res, kind, seed, light } = opts;
+  const features = opts.features ?? NO_FEATURES;
+  const cloudPhase = opts.cloudPhase ?? 0;
+  const out = new Uint8ClampedArray(res * res * 4);
+  const c = (res - 1) / 2;
+  const r = res / 2 - 0.5;
+  const f1 = res * 0.19, f2 = res * 0.092;
+
+  for (let py = 0; py < res; py++) {
+    for (let px = 0; px < res; px++) {
+      const dx = (px - c) / r, dy = (py - c) / r;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > 1) continue;
+      const dz = Math.sqrt(1 - d2);
+      let rgb: Rgb;
+
+      if (kind === 'star') {
+        const br = 1 - Math.sqrt(d2);
+        const nn = valueNoise(px / (res * 0.115) + seed, py / (res * 0.115) + seed, seed);
+        rgb = rampColor('star', quantize(br * 0.9 + nn * 0.15, 5));
+      } else {
+        const rawLam = dx * light.x + dy * light.y + dz * light.z;
+        const lam = rawLam < 0 ? 0 : rawLam;
+        const b = Math.pow(lam, 0.85);
+        const shade = quantize(b, 5);
+        const nz = valueNoise(px / f1 + seed * 3.7, py / f1 + seed * 1.3, seed) * 0.65
+                 + valueNoise(px / f2 + seed, py / f2, seed) * 0.35;
+
+        if (kind === 'planet') {
+          const land = nz > 0.52;
+          let idx = shade;
+          if (b > 0.92 && !land) idx = 4;
+          rgb = rampColor(land ? 'land' : 'ocean', idx);
+
+          // polar ice caps (by latitude)
+          if (features.caps && Math.abs(dy) > 0.72) {
+            rgb = mix(rgb, ICE, 0.6 * b + 0.2);
+          }
+          // atmosphere rim on the lit limb
+          if (features.atmosphere && d2 > 0.86 && rawLam > 0.15) {
+            rgb = mix(rgb, ATMO, 0.5);
+          }
+          // cloud layer (only on the lit side, scaled by brightness)
+          if (features.clouds && rawLam > 0) {
+            const cloud = valueNoise(px / (res * 0.14) + cloudPhase, py / (res * 0.14), seed + 99);
+            if (cloud > 0.62) rgb = mix(rgb, CLOUD, Math.min(0.7, (cloud - 0.62) * 3) * b);
+          }
+          // night-side city lights on land
+          if (features.cityLights && rawLam < -0.05 && land && hash2(px, py, seed + 7) > 0.93) {
+            rgb = CITY_LIGHT;
+          }
+        } else {
+          // moon: grey ramp with darker craters
+          let idx = shade;
+          if (nz > 0.78) idx = Math.max(0, idx - 2);
+          rgb = rampColor('moon', idx);
+        }
+      }
+
+      const o = (py * res + px) * 4;
+      out[o] = rgb[0]; out[o + 1] = rgb[1]; out[o + 2] = rgb[2]; out[o + 3] = 255;
+    }
+  }
+  return out;
+}
