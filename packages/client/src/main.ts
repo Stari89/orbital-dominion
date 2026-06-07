@@ -10,7 +10,6 @@ import {
   createInterpolationState, pushSnapshot, setAlpha,
   getBodyPosition, getParticlePosition,
   screenToWorld,
-  applyBloom,
 } from './renderer';
 import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
 import { createInputState, bindInputHandlers } from './input';
@@ -20,6 +19,16 @@ import { connect, send } from './network';
 
 const BODY_NAMES = ['Sol', 'Varek-7', 'Kael'];
 const TICK_INTERVAL_MS = 1000 / TICK_RATE;
+
+function findStarIndex(sim: SimState): number {
+  let best = 0;
+  let bestMass = -Infinity;
+  for (let i = 0; i < sim.bodies.count; i++) {
+    const m = sim.bodies.mass[i]!;
+    if (m > bestMass) { bestMass = m; best = i; }
+  }
+  return best;
+}
 
 async function boot(): Promise<void> {
   const app = new Application();
@@ -40,7 +49,6 @@ async function boot(): Promise<void> {
 
   const grid = createGrid();
   worldContainer.addChild(grid);
-  applyBloom(worldContainer);
 
   const bodyVisuals: BodyVisual[] = [];
   const particleVisuals: ParticleVisual[] = [];
@@ -194,9 +202,11 @@ async function boot(): Promise<void> {
     if (interp !== null && currentState !== null) {
       setAlpha(interp, (now - lastSnapshotTime) / TICK_INTERVAL_MS);
 
+      const starIndex = findStarIndex(currentState.sim);
+      const starPos = getBodyPosition(interp, starIndex);
       for (let i = 0; i < currentState.sim.bodies.count; i++) {
         const pos = getBodyPosition(interp, i);
-        updateBodyVisual(bodyVisuals[i]!, pos.x, pos.y, camera, screenW, screenH);
+        updateBodyVisual(bodyVisuals[i]!, pos.x, pos.y, starPos.x, starPos.y, camera, screenW, screenH);
       }
 
       for (let i = 0; i < currentState.sim.particles.count; i++) {
