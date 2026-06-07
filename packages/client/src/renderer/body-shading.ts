@@ -101,9 +101,7 @@ export const RAMPS = {
   star:  ['#7a2a00', '#c25400', '#ff8c10', '#ffc23a', '#fff0b0'],
 } as const;
 
-/** Polar ice (caps), atmosphere rim, cloud, and night-side city-light colors. */
-export const ICE: Rgb = [220, 235, 245];
-export const ATMO: Rgb = [150, 210, 255];
+/** Cloud and night-side city-light colors. */
 export const CLOUD: Rgb = [235, 240, 245];
 export const CITY_LIGHT: Rgb = [255, 216, 107];
 
@@ -131,8 +129,6 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
 }
 
 export interface SurfaceFeatures {
-  caps: boolean;
-  atmosphere: boolean;
   clouds: boolean;
   cityLights: boolean;
 }
@@ -140,14 +136,12 @@ export interface SurfaceFeatures {
 /** Which surface features are visible at a given sprite tier. */
 export function featuresForTier(tier: number): SurfaceFeatures {
   return {
-    caps: tier >= 64,
-    atmosphere: tier >= 64,
     clouds: tier >= 64,
     cityLights: tier >= 128,
   };
 }
 
-const NO_FEATURES: SurfaceFeatures = { caps: false, atmosphere: false, clouds: false, cityLights: false };
+const NO_FEATURES: SurfaceFeatures = { clouds: false, cityLights: false };
 
 export interface RenderOptions {
   res: number;
@@ -197,14 +191,6 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
           if (b > 0.92 && !land) idx = 4;
           rgb = rampColor(land ? 'land' : 'ocean', idx);
 
-          // polar ice caps (by latitude)
-          if (features.caps && Math.abs(dy) > 0.72) {
-            rgb = mix(rgb, ICE, 0.6 * b + 0.2);
-          }
-          // atmosphere rim on the lit limb
-          if (features.atmosphere && d2 > 0.86 && rawLam > 0.15) {
-            rgb = mix(rgb, ATMO, 0.5);
-          }
           // cloud layer (only on the lit side, scaled by brightness)
           if (features.clouds && rawLam > 0) {
             const cloud = valueNoise(px / (res * 0.14) + cloudPhase, py / (res * 0.14), seed + 99);

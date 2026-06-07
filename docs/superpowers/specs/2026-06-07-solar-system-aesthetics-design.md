@@ -81,10 +81,10 @@ Higher tiers enable extra surface features (lower tiers omit them — they would
 
 | Feature | Appears at tier ≥ | Notes |
 |---|---|---|
-| Polar ice caps | 64 | lighter band near the top/bottom latitudes (planet) |
-| Atmosphere rim | 64 | 1px brighter blue rim on the **lit** limb (planet) |
 | Cloud layer | 64 | second value-noise layer, semi-transparent white; rotates with a deterministic phase derived from sim tick |
 | Night-side city lights | 128 | warm-yellow pixels sprinkled on **land** in the **shadowed** hemisphere (`lam < 0`); ties to the rotating terminator |
+
+> Polar ice caps and an atmosphere rim were prototyped at tier ≥64 but **removed after review** — they read as "weird" against the flat pixel-art shading. The two feature flags (`caps`, `atmosphere`) and their colors (`ICE`, `ATMO`) are gone from `body-shading.ts`.
 
 ## Caching & re-render policy
 
