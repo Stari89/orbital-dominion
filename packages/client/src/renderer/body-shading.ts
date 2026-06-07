@@ -73,3 +73,20 @@ export function cloudBucket(cloudPhase: number, steps = 64): number {
 export function bodyTextureKey(bodyId: number, tier: number, lb: number, cb: number): string {
   return `${bodyId}:${tier}:${lb}:${cb}`;
 }
+
+/** Deterministic hash in [0,1) from two coords + a seed. */
+export function hash2(x: number, y: number, seed: number): number {
+  const s = Math.sin(x * 127.1 + y * 311.7 + seed * 53.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+/** Smoothed value noise in [0,1] from grid-interpolated hashes. */
+export function valueNoise(x: number, y: number, seed: number): number {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = x - xi, yf = y - yi;
+  const tl = hash2(xi, yi, seed), tr = hash2(xi + 1, yi, seed);
+  const bl = hash2(xi, yi + 1, seed), br = hash2(xi + 1, yi + 1, seed);
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+  return lerp(lerp(tl, tr, u), lerp(bl, br, u), v);
+}
