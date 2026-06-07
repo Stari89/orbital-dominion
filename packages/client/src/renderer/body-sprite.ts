@@ -23,9 +23,14 @@ const cache = new BodyTextureCache();
 const STAR_LIGHT: Vec3 = { x: 1, y: 0, z: 0 }; // stars are self-lit; any constant works
 
 function kindColor(kind: BodyKind): number {
-  if (kind === 'star') return COLORS.star;
-  if (kind === 'planet') return COLORS.planet;
-  return COLORS.moon;
+  switch (kind) {
+    case 'star': return COLORS.star;
+    case 'planet': return COLORS.planet;
+    case 'gasgiant': return 0xd9b87a;
+    case 'desert': return 0xb5663a;
+    case 'ice': return 0xb9c2c8;
+    default: return COLORS.moon; // moon
+  }
 }
 
 /** Create a visual for a celestial body. The texture is assigned on first update. */

@@ -1,5 +1,5 @@
 /** Body kind ids — visual/gameplay classification, independent of physics mass. */
-export const BODY_KIND = { Star: 0, Planet: 1, Moon: 2 } as const;
+export const BODY_KIND = { Star: 0, Planet: 1, Moon: 2, GasGiant: 3, Desert: 4, Ice: 5 } as const;
 
 /**
  * A massive body that exerts gravitational force (star, planet, moon).

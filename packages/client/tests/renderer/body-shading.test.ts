@@ -6,6 +6,9 @@ describe('bodyKindFromId', () => {
     expect(bodyKindFromId(0)).toBe('star');
     expect(bodyKindFromId(1)).toBe('planet');
     expect(bodyKindFromId(2)).toBe('moon');
+    expect(bodyKindFromId(3)).toBe('gasgiant');
+    expect(bodyKindFromId(4)).toBe('desert');
+    expect(bodyKindFromId(5)).toBe('ice');
   });
 });
 

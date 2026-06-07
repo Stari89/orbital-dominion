@@ -1,4 +1,4 @@
-export type BodyKind = 'star' | 'planet' | 'moon';
+export type BodyKind = 'star' | 'planet' | 'moon' | 'gasgiant' | 'desert' | 'ice';
 
 /** Classify a body by mass (matches the existing massToColor thresholds). */
 export function bodyKind(mass: number): BodyKind {
@@ -7,11 +7,16 @@ export function bodyKind(mass: number): BodyKind {
   return 'moon';
 }
 
-/** Map a numeric BODY_KIND id (0=star,1=planet,2=moon) to the kind string. */
+/** Map a numeric BODY_KIND id to the kind string. */
 export function bodyKindFromId(kind: number): BodyKind {
-  if (kind === 0) return 'star';
-  if (kind === 2) return 'moon';
-  return 'planet';
+  switch (kind) {
+    case 0: return 'star';
+    case 2: return 'moon';
+    case 3: return 'gasgiant';
+    case 4: return 'desert';
+    case 5: return 'ice';
+    default: return 'planet'; // 1
+  }
 }
 
 /** Visual world-space radius from mass (log scale, clamped). */
@@ -117,6 +122,9 @@ export const RAMPS = {
   land:  ['#143f20', '#236a30', '#3f9a3c', '#73c452', '#aee27e'],
   moon:  ['#2a2d31', '#4c5054', '#74787c', '#9aa0a4', '#cdd2d6'],
   star:  ['#7a2a00', '#c25400', '#ff8c10', '#ffc23a', '#fff0b0'],
+  gas:  ['#5a3a1a', '#8a5a2a', '#c79a5a', '#e8c98a', '#f5e7c0'],
+  rust: ['#3a1505', '#6a2e10', '#a0552a', '#c8824a', '#e0a877'],
+  ice:  ['#2b3340', '#4a5666', '#74879c', '#a6c0d4', '#e0eef6'],
 } as const;
 
 /** Cloud and night-side city-light colors. */
@@ -132,6 +140,9 @@ const RAMP_RGB: Record<keyof typeof RAMPS, Rgb[]> = {
   land: RAMPS.land.map(hexToRgb),
   moon: RAMPS.moon.map(hexToRgb),
   star: RAMPS.star.map(hexToRgb),
+  gas: RAMPS.gas.map(hexToRgb),
+  rust: RAMPS.rust.map(hexToRgb),
+  ice: RAMPS.ice.map(hexToRgb),
 };
 function rampColor(name: keyof typeof RAMPS, idx: number): Rgb {
   const ramp = RAMP_RGB[name];
@@ -225,11 +236,17 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
           if (features.cityLights && rawLam < -0.05 && land && hash2(px, py, seed + 7) > 0.93) {
             rgb = CITY_LIGHT;
           }
+        } else if (kind === 'gasgiant') {
+          // horizontal latitude bands (no continents)
+          const band = Math.floor(((Math.sin(dy * 7 + nz * 3) + 1) / 2) * 3) - 1; // -1..+1
+          rgb = rampColor('gas', Math.max(0, Math.min(4, shade + band)));
         } else {
-          // moon: grey ramp with darker craters
+          // rocky: moon / desert / ice. Craters darken; highlands brighten (not moon).
           let idx = shade;
           if (nz > 0.78) idx = Math.max(0, idx - 2);
-          rgb = rampColor('moon', idx);
+          else if (nz < 0.40 && kind !== 'moon') idx = Math.min(4, idx + 1);
+          const ramp = kind === 'desert' ? 'rust' : kind === 'ice' ? 'ice' : 'moon';
+          rgb = rampColor(ramp, idx);
         }
       }
 

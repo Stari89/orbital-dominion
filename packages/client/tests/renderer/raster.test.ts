@@ -50,6 +50,38 @@ describe('featuresForTier', () => {
   });
 });
 
+describe('new body kinds', () => {
+  const light = lightDirection(0, 0, -100, 0); // lit on +x
+  function centerRGB(buf: Uint8ClampedArray, res: number) {
+    const o = (res * Math.floor(res / 2) + Math.floor(res / 2)) * 4;
+    return [buf[o]!, buf[o + 1]!, buf[o + 2]!];
+  }
+  it('renders gas giant / desert / ice with the right size and opacity', () => {
+    for (const kind of ['gasgiant', 'desert', 'ice'] as const) {
+      const buf = renderBodyPixels({ res: 32, kind, seed: 2, light });
+      expect(buf.length).toBe(32 * 32 * 4);
+      const o = (32 * 16 + 16) * 4;
+      expect(buf[o + 3]).toBe(255); // center opaque
+    }
+  });
+  it('desert reads warm (r > b), ice reads cool (b >= r)', () => {
+    const d = centerRGB(renderBodyPixels({ res: 32, kind: 'desert', seed: 2, light }), 32);
+    expect(d[0]).toBeGreaterThan(d[2]);
+    const i = centerRGB(renderBodyPixels({ res: 32, kind: 'ice', seed: 2, light }), 32);
+    expect(i[2]).toBeGreaterThanOrEqual(i[0]);
+  });
+  it('gas giant is banded (rows differ)', () => {
+    const res = 48;
+    const buf = renderBodyPixels({ res, kind: 'gasgiant', seed: 2, light });
+    const rowAvg = (ry: number) => {
+      let sum = 0, n = 0;
+      for (let px = 0; px < res; px++) { const o = (ry * res + px) * 4; if (buf[o + 3]! > 0) { sum += buf[o]!; n++; } }
+      return n ? sum / n : 0;
+    };
+    expect(Math.abs(rowAvg(18) - rowAvg(30))).toBeGreaterThan(4);
+  });
+});
+
 describe('night-side city lights', () => {
   it('appear only on the shadowed side at tier >= 128, and never below it', () => {
     let litCountHigh = 0;
