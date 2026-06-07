@@ -1,7 +1,6 @@
 /**
- * Gravitational constant scaled for game units.
- * Tuned so that a planet at r=100 from a star of mass 50000
- * has an orbital period of ~90 seconds (1.5 minutes).
+ * Gravitational constant scaled for game units. Orbital periods are tuned via
+ * each body's mass + orbit radius (see createMatch), not via G.
  */
 export const G = 0.1;
 

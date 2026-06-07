@@ -1,6 +1,6 @@
 import {
   addBody, applyThrust, DT, G, stepSimulation, TICK_RATE,
-  createGameState, spawnEntity,
+  createGameState, spawnEntity, BODY_KIND,
   OWNER_PLAYER1, OWNER_PLAYER2, UnitType, Faction,
   updateTargeting, processAttacks, spawnProjectiles, tickProjectiles,
 } from '@the-game/shared';
@@ -18,15 +18,17 @@ export interface Match {
 export function createMatch(): Match {
   const state = createGameState({ maxBodies: 10, maxParticles: 200 });
 
-  addBody(state.sim, { id: 0, mass: 50000, x: 0, y: 0, vx: 0, vy: 0 });
+  const STAR_MASS = 3_900_000;
+  const PLANET_MASS = 66_600;
+  addBody(state.sim, { id: 0, mass: STAR_MASS, x: 0, y: 0, vx: 0, vy: 0, radius: 90, kind: BODY_KIND.Star });
 
-  const planetR = 100;
-  const planetV = Math.sqrt(G * 50000 / planetR);
-  addBody(state.sim, { id: 1, mass: 1000, x: planetR, y: 0, vx: 0, vy: planetV });
+  const planetR = 900;
+  const planetV = Math.sqrt(G * STAR_MASS / planetR);
+  addBody(state.sim, { id: 1, mass: PLANET_MASS, x: planetR, y: 0, vx: 0, vy: planetV, radius: 18, kind: BODY_KIND.Planet });
 
-  const moonR = 20;
-  const moonV = Math.sqrt(G * 1000 / moonR);
-  addBody(state.sim, { id: 2, mass: 10, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV });
+  const moonR = 70;
+  const moonV = Math.sqrt(G * PLANET_MASS / moonR);
+  addBody(state.sim, { id: 2, mass: 50, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV, radius: 6.25, kind: BODY_KIND.Moon });
 
   // Hegemony fleet near planet (r ~ 90-110 from star)
   // Monolith 1: slightly ahead of planet in orbit
