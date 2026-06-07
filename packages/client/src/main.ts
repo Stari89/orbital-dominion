@@ -78,6 +78,25 @@ async function boot(): Promise<void> {
     }
   };
 
+  // Keep the particle-visual pool sized to the live particle count. The count
+  // grows when projectiles spawn and shrinks when they despawn; the render loop
+  // iterates [0, count), so the pool must always have at least `count` entries
+  // (otherwise it indexes past the end -> crash). Grow on demand and hide any
+  // surplus (resetting their trails) so reused slots start clean.
+  const reconcileParticleVisuals = (count: number): void => {
+    while (particleVisuals.length < count) {
+      const vis = createParticleVisual(particleVisuals.length);
+      worldContainer.addChild(vis.container);
+      particleVisuals.push(vis);
+    }
+    for (let i = count; i < particleVisuals.length; i++) {
+      const vis = particleVisuals[i]!;
+      vis.container.visible = false;
+      vis.positions.length = 0;
+      vis.trailHead = 0;
+    }
+  };
+
   const inputState = createInputState();
   const getScreenSize = () => ({ w: app.screen.width, h: app.screen.height });
   bindInputHandlers(app.canvas as HTMLCanvasElement, camera, inputState, getScreenSize);
@@ -104,6 +123,9 @@ async function boot(): Promise<void> {
     } else {
       pushSnapshot(interp, state.sim);
     }
+
+    // Particle count changes as projectiles spawn/despawn — keep the pool in sync.
+    reconcileParticleVisuals(state.sim.particles.count);
 
     if (
       inputState.selectedParticle !== null
