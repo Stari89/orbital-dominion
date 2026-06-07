@@ -3,7 +3,7 @@ import type { Camera } from './camera';
 import { worldToScreen } from './camera';
 import { COLORS, FONTS } from '../style/theme';
 import type { BodyKind, Vec3 } from './body-shading';
-import { bodyKind, massToRadius, selectTier, lightDirection } from './body-shading';
+import { selectTier, lightDirection } from './body-shading';
 import { BodyTextureCache, getGlowTexture } from './body-texture';
 
 export interface BodyVisual {
@@ -15,7 +15,6 @@ export interface BodyVisual {
   worldX: number;
   worldY: number;
   seed: number;        // == body id; seeds the surface
-  mass: number;
   kind: BodyKind;
   worldRadius: number;
 }
@@ -30,9 +29,8 @@ function kindColor(kind: BodyKind): number {
 }
 
 /** Create a visual for a celestial body. The texture is assigned on first update. */
-export function createBodyVisual(id: number, mass: number, name?: string): BodyVisual {
+export function createBodyVisual(id: number, kind: BodyKind, radius: number, name?: string): BodyVisual {
   const container = new Container();
-  const kind = bodyKind(mass);
   const color = kindColor(kind);
 
   const glow = new Sprite(getGlowTexture(color));
@@ -58,7 +56,7 @@ export function createBodyVisual(id: number, mass: number, name?: string): BodyV
 
   return {
     container, glow, sprite, blip, label,
-    worldX: 0, worldY: 0, seed: id, mass, kind, worldRadius: massToRadius(mass),
+    worldX: 0, worldY: 0, seed: id, kind, worldRadius: radius,
   };
 }
 

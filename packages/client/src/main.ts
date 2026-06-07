@@ -9,7 +9,7 @@ import {
   createParticleVisual, updateParticleVisual, setParticleSelected,
   createInterpolationState, pushSnapshot, setAlpha,
   getBodyPosition, getParticlePosition,
-  screenToWorld,
+  screenToWorld, bodyKindFromId,
 } from './renderer';
 import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
 import { createInputState, bindInputHandlers } from './input';
@@ -21,13 +21,10 @@ const BODY_NAMES = ['Sol', 'Varek-7', 'Kael'];
 const TICK_INTERVAL_MS = 1000 / TICK_RATE;
 
 function findStarIndex(sim: SimState): number {
-  let best = 0;
-  let bestMass = -Infinity;
   for (let i = 0; i < sim.bodies.count; i++) {
-    const m = sim.bodies.mass[i]!;
-    if (m > bestMass) { bestMass = m; best = i; }
+    if (sim.bodies.kind[i] === 0) return i; // 0 = star
   }
-  return best;
+  return 0;
 }
 
 async function boot(): Promise<void> {
@@ -65,8 +62,9 @@ async function boot(): Promise<void> {
 
     for (let i = 0; i < sim.bodies.count; i++) {
       const id = sim.bodies.id[i]!;
-      const mass = sim.bodies.mass[i]!;
-      const vis = createBodyVisual(id, mass, BODY_NAMES[i] ?? `Body ${id}`);
+      const kind = bodyKindFromId(sim.bodies.kind[i]!);
+      const radius = sim.bodies.radius[i]!;
+      const vis = createBodyVisual(id, kind, radius, BODY_NAMES[i] ?? `Body ${id}`);
       worldContainer.addChild(vis.container);
       bodyVisuals.push(vis);
     }

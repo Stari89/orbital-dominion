@@ -7,6 +7,13 @@ export function bodyKind(mass: number): BodyKind {
   return 'moon';
 }
 
+/** Map a numeric BODY_KIND id (0=star,1=planet,2=moon) to the kind string. */
+export function bodyKindFromId(kind: number): BodyKind {
+  if (kind === 0) return 'star';
+  if (kind === 2) return 'moon';
+  return 'planet';
+}
+
 /** Visual world-space radius from mass (log scale, clamped). */
 export function massToRadius(mass: number): number {
   return Math.max(3, Math.min(30, Math.log10(mass + 1) * 6));

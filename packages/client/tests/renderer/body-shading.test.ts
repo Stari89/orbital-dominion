@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { bodyKind, massToRadius, nextPow2, selectTier, maxTier } from '../../src/renderer/body-shading';
+import { bodyKind, bodyKindFromId, massToRadius, nextPow2, selectTier, maxTier } from '../../src/renderer/body-shading';
+
+describe('bodyKindFromId', () => {
+  it('maps numeric kind ids to kind strings', () => {
+    expect(bodyKindFromId(0)).toBe('star');
+    expect(bodyKindFromId(1)).toBe('planet');
+    expect(bodyKindFromId(2)).toBe('moon');
+  });
+});
 
 describe('bodyKind', () => {
   it('classifies by mass thresholds', () => {
