@@ -1,12 +1,12 @@
-import { addBody, applyThrust, DT, G, stepSimulation, TICK_RATE } from '@the-game/shared';
-import { createGameState } from '@the-game/shared/src/ecs/game-state';
-import { spawnEntity } from '@the-game/shared/src/ecs/spawn';
-import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType, Faction } from '@the-game/shared/src/ecs/types';
-import type { ThrustCommand } from '@the-game/shared';
-import { updateTargeting, processAttacks, spawnProjectiles, tickProjectiles } from '@the-game/shared';
+import {
+  addBody, applyThrust, DT, G, stepSimulation, TICK_RATE,
+  createGameState, spawnEntity,
+  OWNER_PLAYER1, OWNER_PLAYER2, UnitType, Faction,
+  updateTargeting, processAttacks, spawnProjectiles, tickProjectiles,
+} from '@the-game/shared';
+import type { ThrustCommand, SerializedSimState } from '@the-game/shared';
 
 type MatchState = ReturnType<typeof createGameState>;
-import type { SerializedSimState } from '@the-game/shared';
 
 export interface Match {
   state: MatchState;
@@ -62,6 +62,30 @@ export function createMatch(): Match {
     { id: 1, faction: Faction.Hegemony, minerals: 500, drift: 200, alive: true },
     { id: 2, faction: Faction.Dominion, minerals: 800, drift: 50, alive: true },
   ];
+
+  // Pin the system: cancel the net momentum of the massive bodies so the
+  // barycenter stays put. Without this the star/planet/moon have non-zero
+  // total momentum and the whole system slowly drifts off-screen. Shift the
+  // (massless) units by the same velocity so they keep co-moving with the planet.
+  const { bodies, particles } = state.sim;
+  let momX = 0;
+  let momY = 0;
+  let totalMass = 0;
+  for (let i = 0; i < bodies.count; i++) {
+    momX += bodies.mass[i]! * bodies.vx[i]!;
+    momY += bodies.mass[i]! * bodies.vy[i]!;
+    totalMass += bodies.mass[i]!;
+  }
+  const vcx = momX / totalMass;
+  const vcy = momY / totalMass;
+  for (let i = 0; i < bodies.count; i++) {
+    bodies.vx[i] = bodies.vx[i]! - vcx;
+    bodies.vy[i] = bodies.vy[i]! - vcy;
+  }
+  for (let i = 0; i < particles.count; i++) {
+    particles.vx[i] = particles.vx[i]! - vcx;
+    particles.vy[i] = particles.vy[i]! - vcy;
+  }
 
   return { state, paused: false, pendingCommands: [], onSnapshot: null };
 }
