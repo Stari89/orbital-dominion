@@ -1,71 +1,77 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import type { Camera } from './camera';
 import { worldToScreen } from './camera';
 import { COLORS, FONTS } from '../style/theme';
+import type { BodyKind, Vec3 } from './body-shading';
+import { bodyKind, massToRadius, selectTier, lightDirection } from './body-shading';
+import { BodyTextureCache, getGlowTexture } from './body-texture';
 
 export interface BodyVisual {
   container: Container;
-  graphic: Graphics;
+  glow: Sprite;
+  sprite: Sprite;
+  blip: Graphics;
   label: Text;
   worldX: number;
   worldY: number;
-  radius: number;
+  seed: number;        // == body id; seeds the surface
+  mass: number;
+  kind: BodyKind;
+  worldRadius: number;
 }
 
-/**
- * Determine visual radius from mass (log scale, clamped).
- */
-function massToRadius(mass: number): number {
-  return Math.max(3, Math.min(30, Math.log10(mass + 1) * 6));
-}
+const cache = new BodyTextureCache();
+const STAR_LIGHT: Vec3 = { x: 1, y: 0, z: 0 }; // stars are self-lit; any constant works
 
-/**
- * Determine color from mass range.
- */
-function massToColor(mass: number): number {
-  if (mass >= 10000) return COLORS.star;
-  if (mass >= 100) return COLORS.planet;
+function kindColor(kind: BodyKind): number {
+  if (kind === 'star') return COLORS.star;
+  if (kind === 'planet') return COLORS.planet;
   return COLORS.moon;
 }
 
-/**
- * Create a visual representation for a celestial body.
- */
+/** Create a visual for a celestial body. The texture is assigned on first update. */
 export function createBodyVisual(id: number, mass: number, name?: string): BodyVisual {
   const container = new Container();
-  const graphic = new Graphics();
-  const radius = massToRadius(mass);
-  const color = massToColor(mass);
+  const kind = bodyKind(mass);
+  const color = kindColor(kind);
 
-  graphic.circle(0, 0, radius);
-  graphic.fill({ color, alpha: 0.9 });
-  graphic.circle(0, 0, radius);
-  graphic.stroke({ color, alpha: 0.4, width: 2 });
+  const glow = new Sprite(getGlowTexture(color));
+  glow.anchor.set(0.5);
+  glow.alpha = 0.5;
+  glow.visible = false;
+
+  const sprite = new Sprite();
+  sprite.anchor.set(0.5);
+  sprite.visible = false;
+
+  const blip = new Graphics();
+  blip.circle(0, 0, 3).fill({ color });
+  blip.visible = false;
 
   const label = new Text({
     text: name ?? `B${id}`,
-    style: {
-      fontFamily: FONTS.mono,
-      fontSize: FONTS.size,
-      fill: COLORS.textDim,
-    },
+    style: { fontFamily: FONTS.mono, fontSize: FONTS.size, fill: COLORS.textDim },
   });
   label.anchor.set(0.5, 0);
-  label.y = radius + 4;
 
-  container.addChild(graphic);
-  container.addChild(label);
+  container.addChild(glow, sprite, blip, label);
 
-  return { container, graphic, label, worldX: 0, worldY: 0, radius };
+  return {
+    container, glow, sprite, blip, label,
+    worldX: 0, worldY: 0, seed: id, mass, kind, worldRadius: massToRadius(mass),
+  };
 }
 
 /**
- * Update body visual position from world coordinates.
+ * Update a body's position and level-of-detail.
+ * @param starX/@param starY world position of the dominant star (light source).
  */
 export function updateBodyVisual(
   vis: BodyVisual,
   worldX: number,
   worldY: number,
+  starX: number,
+  starY: number,
   camera: Camera,
   screenW: number,
   screenH: number,
@@ -76,9 +82,32 @@ export function updateBodyVisual(
   vis.container.x = pos.sx;
   vis.container.y = pos.sy;
 
-  // Hide if off-screen (with margin)
   const margin = 50;
   vis.container.visible =
     pos.sx > -margin && pos.sx < screenW + margin &&
     pos.sy > -margin && pos.sy < screenH + margin;
+
+  const diameter = 2 * vis.worldRadius * camera.zoom;
+  const tier = selectTier(diameter, vis.kind);
+
+  if (tier === 0) {
+    vis.blip.visible = true;
+    vis.sprite.visible = false;
+    vis.glow.visible = false;
+    vis.label.y = 6;
+    return;
+  }
+
+  const light = vis.kind === 'star' ? STAR_LIGHT : lightDirection(starX, starY, worldX, worldY);
+  vis.sprite.texture = cache.get(vis.seed, vis.kind, vis.seed, tier, light, 0);
+  vis.sprite.width = diameter;
+  vis.sprite.height = diameter;
+  vis.sprite.visible = true;
+
+  vis.glow.width = diameter * 1.9;
+  vis.glow.height = diameter * 1.9;
+  vis.glow.visible = true;
+
+  vis.blip.visible = false;
+  vis.label.y = diameter / 2 + 4;
 }
