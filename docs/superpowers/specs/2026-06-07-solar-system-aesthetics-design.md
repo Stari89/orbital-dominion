@@ -40,9 +40,9 @@ renderBody(res, kind, seed, lightDir, featureFlags) -> ImageData (res × res)
 For each pixel `(px, py)` inside the disc of radius `res/2`:
 
 1. **Sphere normal.** `dx, dy` = normalized offset from center; skip if `dx²+dy² > 1`. `dz = sqrt(1 - dx² - dy²)` (points at viewer). Normal `N = (dx, dy, dz)`.
-2. **Lambert term.** `lam = max(0, N · lightDir)`; brightness `b = lam^0.85`. (Star: `b = 1 - dist_from_center`, plus radial noise — no light direction.)
+2. **Lambert term.** `rawLam = N · lightDir`. (Star: brightness `= 1 - dist_from_center`, plus radial noise — no light direction.)
 3. **Surface class.** Value-noise sampled at a frequency proportional to `res` decides ocean vs. land (planet) or smooth vs. crater (moon). Noise is seeded per body (see below).
-4. **Quantize.** `shade = floor(b · 5)` clamped to 0–4 → index into the appropriate color ramp (banding).
+4. **Sharp terminator + banding.** Brightness ramps from 0 to full over a narrow window: `t = clamp(rawLam / TERMINATOR_WIDTH, 0, 1)` (`TERMINATOR_WIDTH = 0.12`), quantized into `SHADE_BANDS = 4` steps and mapped across the 5-stop ramp. Small width = sharp day/night transition; few bands = minimal banding across the lit face. (Tuned after review — earlier `lam^0.85` × 5 bands spread too wide.)
 5. Write the ramp color to the pixel.
 
 Color ramps (5 stops each, dark→light) for ocean, land, grey/moon, corona are defined as constants and tuned during implementation; the brainstorm palette is the starting point.

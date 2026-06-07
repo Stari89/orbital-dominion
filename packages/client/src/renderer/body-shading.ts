@@ -143,6 +143,14 @@ export function featuresForTier(tier: number): SurfaceFeatures {
 
 const NO_FEATURES: SurfaceFeatures = { clouds: false, cityLights: false };
 
+/**
+ * Day/night shading. Brightness ramps from 0 to full over TERMINATOR_WIDTH of
+ * the normal·light dot product (smaller = sharper terminator), then quantizes
+ * into SHADE_BANDS steps mapped across the 5-stop ramp.
+ */
+const SHADE_BANDS = 4;
+const TERMINATOR_WIDTH = 0.12;
+
 export interface RenderOptions {
   res: number;
   kind: BodyKind;
@@ -179,22 +187,21 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
         rgb = rampColor('star', quantize(br * 0.9 + nn * 0.15, 5));
       } else {
         const rawLam = dx * light.x + dy * light.y + dz * light.z;
-        const lam = rawLam < 0 ? 0 : rawLam;
-        const b = Math.pow(lam, 0.85);
-        const shade = quantize(b, 5);
+        // Sharp terminator: ramp to full brightness over a narrow window, then band it.
+        const t = rawLam <= 0 ? 0 : Math.min(1, rawLam / TERMINATOR_WIDTH);
+        const level = Math.round(t * (SHADE_BANDS - 1));
+        const shade = Math.round((level / (SHADE_BANDS - 1)) * 4);
         const nz = valueNoise(px / f1 + seed * 3.7, py / f1 + seed * 1.3, seed) * 0.65
                  + valueNoise(px / f2 + seed, py / f2, seed) * 0.35;
 
         if (kind === 'planet') {
           const land = nz > 0.52;
-          let idx = shade;
-          if (b > 0.92 && !land) idx = 4;
-          rgb = rampColor(land ? 'land' : 'ocean', idx);
+          rgb = rampColor(land ? 'land' : 'ocean', shade);
 
           // cloud layer (only on the lit side, scaled by brightness)
           if (features.clouds && rawLam > 0) {
             const cloud = valueNoise(px / (res * 0.14) + cloudPhase, py / (res * 0.14), seed + 99);
-            if (cloud > 0.62) rgb = mix(rgb, CLOUD, Math.min(0.7, (cloud - 0.62) * 3) * b);
+            if (cloud > 0.62) rgb = mix(rgb, CLOUD, Math.min(0.7, (cloud - 0.62) * 3) * t);
           }
           // night-side city lights on land
           if (features.cityLights && rawLam < -0.05 && land && hash2(px, py, seed + 7) > 0.93) {
