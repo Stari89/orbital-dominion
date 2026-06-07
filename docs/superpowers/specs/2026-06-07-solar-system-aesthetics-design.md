@@ -67,13 +67,12 @@ diameter = 2 · worldRadius · camera.zoom
 ```
 
 - **Blip** (`diameter < 10px`): draw a simple filled disc (2–4px) — no sphere detail is resolvable. Tinted by body kind. This covers the far-out / `minZoom 0.1` end where a moon is ~1px.
-- **Sphere tiers** — rasterize at the power-of-two ≥ diameter, clamped:
-  - Planet / Star: tiers **16, 32, 64, 128, 256**
-  - Moon: tiers **16, 32, 64, 128** (cap 128 — moons never warrant 256)
-  - `tier = clamp(nextPow2(diameter), 16, maxTierForKind)`
-- **Beyond the top tier** (`diameter > 256`, reachable up to `maxZoom 200` where a planet is ~7200px): keep the top-tier texture and let Pixi scale it up with nearest-neighbor. Pixels become large blocks — the intended pixel-art payoff at extreme zoom.
+- **Sphere tiers** — the texture is rendered ~`PIXEL_SCALE` (=4) times **smaller** than the on-screen size and nearest-neighbor **upscaled**, so each source texel is ~4 screen pixels — consistent chunky pixel-art at every zoom (a texture matched to the display size would downsample to a smooth sphere). Resolution snaps to a power of two, clamped:
+  - Planet / Star: up to **256**; Moon: up to **128** (cap — moons never warrant 256); floor **8**.
+  - `tier = clamp(nextPow2(ceil(diameter / PIXEL_SCALE)), 8, maxTierForKind)`
+- **Beyond the top tier** (`diameter / PIXEL_SCALE > 256`): keep the top-tier texture and let Pixi scale it up further — pixels just get chunkier, which suits the aesthetic.
 
-The Pixi `Sprite` for each body is sized to exactly `diameter` px regardless of which texture tier backs it, so apparent size tracks zoom continuously while texture detail steps.
+The Pixi `Sprite` for each body is sized to exactly `diameter` px regardless of which texture tier backs it, so apparent size tracks zoom continuously while texture detail steps. Because the texture is always smaller than the display size, bodies stay pixelated at all zoom levels (gaining more texels — detail — as they grow).
 
 ### Progressive detail (reward for zooming in)
 

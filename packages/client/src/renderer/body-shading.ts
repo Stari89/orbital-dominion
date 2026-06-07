@@ -22,19 +22,30 @@ export function nextPow2(n: number): number {
 /** Below this on-screen diameter (px) a body is drawn as a simple blip. */
 export const BLIP_MAX_DIAMETER = 10;
 
+/**
+ * Target on-screen pixels per source texel. The texture is rendered ~this many
+ * times SMALLER than the body's on-screen size, so nearest-neighbor upscaling
+ * gives consistent chunky pixel-art at every zoom (instead of a texture matched
+ * to the display size, which downsamples to a smooth sphere).
+ */
+export const PIXEL_SCALE = 4;
+/** Smallest texture resolution (a very small but still shaded sphere). */
+export const MIN_TIER = 8;
+
 /** Highest sprite resolution for a body kind. */
 export function maxTier(kind: BodyKind): number {
   return kind === 'moon' ? 128 : 256;
 }
 
 /**
- * Choose a sprite resolution from the body's on-screen pixel diameter.
- * Returns 0 to mean "blip" (too small for a shaded sphere).
+ * Choose a sprite texture resolution from the body's on-screen pixel diameter.
+ * The texture is ~PIXEL_SCALE times smaller than the display size so pixels stay
+ * chunky. Returns 0 to mean "blip" (too small for a shaded sphere).
  */
 export function selectTier(diameter: number, kind: BodyKind): number {
   if (diameter < BLIP_MAX_DIAMETER) return 0;
-  const t = nextPow2(Math.ceil(diameter));
-  return Math.max(16, Math.min(maxTier(kind), t));
+  const t = nextPow2(Math.ceil(diameter / PIXEL_SCALE));
+  return Math.max(MIN_TIER, Math.min(maxTier(kind), t));
 }
 
 export interface Vec3 { x: number; y: number; z: number; }

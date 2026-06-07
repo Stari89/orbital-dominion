@@ -29,11 +29,17 @@ describe('selectTier', () => {
     expect(selectTier(5, 'planet')).toBe(0);
     expect(selectTier(9.9, 'moon')).toBe(0);
   });
-  it('snaps to a power-of-two tier, clamped to [16, maxTier]', () => {
-    expect(selectTier(12, 'planet')).toBe(16);
-    expect(selectTier(40, 'planet')).toBe(64);
-    expect(selectTier(300, 'planet')).toBe(256); // nextPow2(300)=512 clamps to 256
-    expect(selectTier(300, 'moon')).toBe(128);    // moon cap
+  it('picks a texture ~PIXEL_SCALE(4)x smaller than display, snapped to a power of two', () => {
+    expect(selectTier(12, 'planet')).toBe(8);     // 12/4=3 -> nextPow2 4 -> clamp to 8
+    expect(selectTier(40, 'planet')).toBe(16);    // 40/4=10 -> 16
+    expect(selectTier(200, 'planet')).toBe(64);   // 200/4=50 -> 64
+    expect(selectTier(2000, 'planet')).toBe(256); // 2000/4=500 -> 512 clamps to 256
+    expect(selectTier(2000, 'moon')).toBe(128);   // moon cap
+  });
+  it('always picks a texture smaller than the display size (upscaled = chunky pixels)', () => {
+    for (const d of [40, 120, 400, 1000]) {
+      expect(selectTier(d, 'planet')).toBeLessThan(d);
+    }
   });
   it('exposes per-kind caps', () => {
     expect(maxTier('planet')).toBe(256);
