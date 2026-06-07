@@ -7,4 +7,3 @@ export { createParticleVisual, updateParticleVisual, setParticleSelected } from 
 export type { ParticleVisual } from './particle-sprite';
 export { createInterpolationState, pushSnapshot, setAlpha, getBodyPosition, getParticlePosition } from './interpolation';
 export type { InterpolationState } from './interpolation';
-export { applyBloom } from './effects';
