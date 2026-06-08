@@ -18,7 +18,7 @@ export interface ProjectileSpawn {
  * Returns array of projectiles to spawn.
  */
 export function processAttacks(state: GameState, dt: number): ProjectileSpawn[] {
-  const { target, cooldown, weaponType, unitType, hp, energy, owner } = state;
+  const { target, cooldown, weaponType, unitType, hp, energy } = state;
   const { active } = state.sim.particles;
   const count = state.sim.particles.count;
   const spawns: ProjectileSpawn[] = [];

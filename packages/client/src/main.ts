@@ -255,7 +255,8 @@ async function boot(): Promise<void> {
 
       for (let i = 0; i < currentState.sim.particles.count; i++) {
         const pos = getParticlePosition(interp, i);
-        const active = currentState.sim.particles.active[i]! === 1;
+        const activeFlag = currentState.sim.particles.active[i]!;
+        const active = activeFlag === 1;
         updateParticleVisual(particleVisuals[i]!, pos.x, pos.y, active, camera, screenW, screenH);
       }
     }
@@ -278,4 +279,4 @@ async function boot(): Promise<void> {
   });
 }
 
-boot();
+void boot();
