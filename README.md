@@ -69,7 +69,7 @@ The simulation is intended to be **fully deterministic**: no `Math.random()`, no
 
 ### Known gaps (vs. the design intent)
 
-The simulation is single-threaded (no Workers / SharedArrayBuffer yet), networking is whole-state snapshots (no delta compression or client-side prediction yet), and auth/ownership is stubbed (every client is told it's `player1`). See [`docs/`](docs/) and `.github/copilot-instructions.md` for the full design intent and decision log.
+The simulation is single-threaded (no Workers / SharedArrayBuffer yet), networking is whole-state snapshots (no delta compression or client-side prediction yet), and auth/ownership is stubbed (every client is told it's `player1`). See [`docs/`](docs/), and the **Design intent** and **Decision log** sections of [`CLAUDE.md`](CLAUDE.md), for the full design intent and rationale.
 
 ## Conventions
 

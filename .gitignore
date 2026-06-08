@@ -6,4 +6,5 @@ dist/
 Thumbs.db
 .playwright-mcp/
 .superpowers/
+.claude/
 *.tsbuildinfo

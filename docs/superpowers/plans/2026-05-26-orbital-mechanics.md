@@ -155,9 +155,7 @@ Expected: No errors (empty barrel export is valid).
 
 ```bash
 git add -A
-git commit -m "feat: scaffold monorepo with shared package
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+git commit -m "feat: scaffold monorepo with shared package"
 ```
 
 ---
@@ -282,9 +280,7 @@ Expected: No errors.
 
 ```bash
 git add -A
-git commit -m "feat: add physics types and constants
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+git commit -m "feat: add physics types and constants"
 ```
 
 ---
@@ -521,9 +517,7 @@ Expected: All tests PASS.
 git add -A
 git commit -m "feat: implement gravitational force calculations
 
-Mutual N-body for massive bodies, one-way for massless particles.
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+Mutual N-body for massive bodies, one-way for massless particles."
 ```
 
 ---
@@ -765,9 +759,7 @@ Expected: All tests PASS.
 git add -A
 git commit -m "feat: implement Velocity Verlet integrator
 
-Energy-conserving integration for bodies and particles.
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+Energy-conserving integration for bodies and particles."
 ```
 
 ---
@@ -1002,9 +994,7 @@ Expected: All tests PASS.
 git add -A
 git commit -m "feat: implement simulation state management
 
-createSimState, addBody, addParticle, stepSimulation with typed arrays.
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+createSimState, addBody, addParticle, stepSimulation with typed arrays."
 ```
 
 ---
@@ -1146,9 +1136,7 @@ Expected: All tests PASS.
 git add -A
 git commit -m "feat: implement delta-v thrust system
 
-Fuel-limited thrust application with clamping.
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+Fuel-limited thrust application with clamping."
 ```
 
 ---
@@ -1416,9 +1404,7 @@ Expected: All tests PASS.
 git add -A
 git commit -m "feat: implement Lagrange point computation
 
-L1-L5 for any two-body system. Newton's method for collinear points.
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+L1-L5 for any two-body system. Newton's method for collinear points."
 ```
 
 ---
@@ -1529,9 +1515,7 @@ Expected: All tests PASS.
 git add -A
 git commit -m "test: add integration test for planet-moon-satellite scenario
 
-Verifies orbital stability and delta-v maneuvers in multi-body system.
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+Verifies orbital stability and delta-v maneuvers in multi-body system."
 ```
 
 ---
@@ -1581,9 +1565,7 @@ Expected: All tests PASS.
 git add -A
 git commit -m "chore: remove old scaffold, project is now monorepo
 
-Old src/ was the prototype. Real code lives in packages/.
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+Old src/ was the prototype. Real code lives in packages/."
 ```
 
 ---
