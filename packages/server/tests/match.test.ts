@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { G } from '@the-game/shared';
 import { createMatch } from '../src/match';
 
 describe('createMatch', () => {
@@ -40,5 +41,39 @@ describe('createMatch', () => {
     const hill = aPlanet * Math.cbrt(b.mass[p]! / (3 * b.mass[s]!));
     const moonDist = Math.hypot(b.x[m]! - b.x[p]!, b.y[m]! - b.y[p]!);
     expect(moonDist / hill).toBeLessThan(0.5);
+  });
+
+  it('has 13 bodies', () => {
+    expect(createMatch().state.sim.bodies.count).toBe(13);
+  });
+
+  it('keeps the gas giant\'s 4 moons inside its Hill sphere', () => {
+    const b = createMatch().state.sim.bodies;
+    const s = bodyIndexById(b, 0); // star
+    const g = bodyIndexById(b, 4); // gas giant
+    const aG = Math.hypot(b.x[g]! - b.x[s]!, b.y[g]! - b.y[s]!);
+    const hill = aG * Math.cbrt(b.mass[g]! / (3 * b.mass[s]!));
+    for (let id = 5; id <= 8; id++) {
+      const m = bodyIndexById(b, id);
+      const d = Math.hypot(b.x[m]! - b.x[g]!, b.y[m]! - b.y[g]!);
+      expect(d / hill).toBeLessThan(0.5);
+    }
+  });
+
+  it('puts the 3 comets on eccentric orbits (0.7 < e < 0.97)', () => {
+    const b = createMatch().state.sim.bodies;
+    const s = bodyIndexById(b, 0);
+    const GM = G * b.mass[s]!;
+    for (const id of [10, 11, 12]) {
+      const c = bodyIndexById(b, id);
+      const rx = b.x[c]! - b.x[s]!, ry = b.y[c]! - b.y[s]!;
+      const vx = b.vx[c]! - b.vx[s]!, vy = b.vy[c]! - b.vy[s]!;
+      const r = Math.hypot(rx, ry);
+      const eps = (vx * vx + vy * vy) / 2 - GM / r; // specific orbital energy
+      const h = rx * vy - ry * vx;                  // specific angular momentum
+      const e = Math.sqrt(1 + (2 * eps * h * h) / (GM * GM));
+      expect(e).toBeGreaterThan(0.7);
+      expect(e).toBeLessThan(0.97);
+    }
   });
 });

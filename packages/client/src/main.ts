@@ -17,7 +17,11 @@ import { createHud, updateHud } from './ui';
 import { COLORS } from './style/theme';
 import { connect, send } from './network';
 
-const BODY_NAMES = ['Sol', 'Varek-7', 'Kael'];
+const BODY_NAMES = [
+  'Sol', 'Varek-7', 'Kael', 'Iri', 'Tovak',
+  'Tovak I', 'Tovak II', 'Tovak III', 'Tovak IV', 'Sevrin',
+  'Comet-1', 'Comet-2', 'Comet-3',
+];
 const TICK_INTERVAL_MS = 1000 / TICK_RATE;
 
 function findStarIndex(sim: SimState): number {

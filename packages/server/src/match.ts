@@ -16,7 +16,7 @@ export interface Match {
 }
 
 export function createMatch(): Match {
-  const state = createGameState({ maxBodies: 10, maxParticles: 200 });
+  const state = createGameState({ maxBodies: 18, maxParticles: 200 });
 
   const STAR_MASS = 3_900_000;
   const PLANET_MASS = 66_600;
@@ -29,6 +29,49 @@ export function createMatch(): Match {
   const moonR = 70;
   const moonV = Math.sqrt(G * PLANET_MASS / moonR);
   addBody(state.sim, { id: 2, mass: 50, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV, radius: 6.25, kind: BODY_KIND.Moon });
+
+  // --- Inner rocky world (desert), fast ---
+  const desertR = 450;
+  addBody(state.sim, { id: 3, mass: 500, x: desertR, y: 0, vx: 0, vy: Math.sqrt(G * STAR_MASS / desertR), radius: 11, kind: BODY_KIND.Desert });
+
+  // --- Gas giant (heaviest planet), far out, with 4 moons ---
+  const GAS_GIANT_MASS = 150_000;
+  const ggR = 2400;
+  const ggV = Math.sqrt(G * STAR_MASS / ggR);
+  addBody(state.sim, { id: 4, mass: GAS_GIANT_MASS, x: ggR, y: 0, vx: 0, vy: ggV, radius: 42, kind: BODY_KIND.GasGiant });
+  const ggMoonDist = [65, 125, 185, 245];
+  ggMoonDist.forEach((md, i) => {
+    const ang = (i * Math.PI) / 2;              // stagger at 0/90/180/270 deg around the giant
+    const mv = Math.sqrt(G * GAS_GIANT_MASS / md);
+    addBody(state.sim, {
+      id: 5 + i, mass: 40,
+      x: ggR + md * Math.cos(ang), y: md * Math.sin(ang),
+      vx: -Math.sin(ang) * mv, vy: ggV + Math.cos(ang) * mv,
+      radius: 5, kind: BODY_KIND.Moon,
+    });
+  });
+
+  // --- Cold outer world (icy), slow ---
+  const icyR = 3800;
+  addBody(state.sim, { id: 9, mass: 500, x: icyR, y: 0, vx: 0, vy: Math.sqrt(G * STAR_MASS / icyR), radius: 10, kind: BODY_KIND.Ice });
+
+  // --- 3 comets on eccentric orbits (placed at aphelion, vis-viva tangential velocity, CCW) ---
+  const comets = [
+    { id: 10, peri: 250, aph: 2600, deg: 30 },
+    { id: 11, peri: 500, aph: 4000, deg: 160 },
+    { id: 12, peri: 150, aph: 5200, deg: 255 },
+  ];
+  for (const cm of comets) {
+    const aSemi = (cm.peri + cm.aph) / 2;
+    const vAph = Math.sqrt(G * STAR_MASS * (2 / cm.aph - 1 / aSemi));
+    const th = (cm.deg * Math.PI) / 180;
+    addBody(state.sim, {
+      id: cm.id, mass: 1,
+      x: cm.aph * Math.cos(th), y: cm.aph * Math.sin(th),
+      vx: -Math.sin(th) * vAph, vy: Math.cos(th) * vAph,
+      radius: 2.5, kind: BODY_KIND.Ice,
+    });
+  }
 
   // Hegemony fleet near planet (r ~ 90-110 from star)
   // Monolith 1: slightly ahead of planet in orbit
