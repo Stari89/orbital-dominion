@@ -25,11 +25,13 @@ packages/server/
 ## Protocol
 
 **Client → Server:**
+
 - `{ type: "join", playerId: string }` — join the match
 - `{ type: "thrust", particleIndex: number, dvx: number, dvy: number }` — thrust command
 - `{ type: "pause" }` / `{ type: "resume" }` — pause/resume (single-player only)
 
 **Server → Client:**
+
 - `{ type: "snapshot", state: SerializedSimState, tick: number }` — full state every N ticks
 - `{ type: "joined", playerId: string, config: MatchConfig }` — confirm join + initial state
 - `{ type: "paused" }` / `{ type: "resumed" }` — pause state change
@@ -48,6 +50,7 @@ packages/server/
 ## Task 1: Server Package Scaffold
 
 **Files to create:**
+
 - `packages/server/package.json`
 - `packages/server/tsconfig.json`
 - `packages/server/src/main.ts` (placeholder)
@@ -118,6 +121,7 @@ console.log('[server] starting...');
 ## Task 2: Protocol Types
 
 **Files:**
+
 - Create: `packages/server/src/network/protocol.ts`
 - Create: `packages/server/src/network/index.ts`
 
@@ -180,6 +184,7 @@ export type ServerMessage =
 ## Task 3: Match / Game Loop
 
 **Files:**
+
 - Create: `packages/server/src/match.ts`
 
 ### match.ts
@@ -187,10 +192,7 @@ export type ServerMessage =
 The match manages the simulation lifecycle: creates the demo scenario, runs the fixed-rate game loop, collects commands, and produces snapshots.
 
 ```typescript
-import {
-  createSimState, addBody, addParticle, stepSimulation,
-  applyThrust, G, DT, TICK_RATE,
-} from '@the-game/shared';
+import { createSimState, addBody, addParticle, stepSimulation, applyThrust, G, DT, TICK_RATE } from '@the-game/shared';
 import type { SimState, ThrustCommand } from '@the-game/shared';
 import type { SerializedSimState } from './network/protocol';
 
@@ -209,23 +211,23 @@ export function createMatch(): Match {
   addBody(sim, { id: 0, mass: 50000, x: 0, y: 0, vx: 0, vy: 0 });
 
   const planetR = 100;
-  const planetV = Math.sqrt(G * 50000 / planetR);
+  const planetV = Math.sqrt((G * 50000) / planetR);
   addBody(sim, { id: 1, mass: 1000, x: planetR, y: 0, vx: 0, vy: planetV });
 
   const moonR = 20;
-  const moonV = Math.sqrt(G * 1000 / moonR);
+  const moonV = Math.sqrt((G * 1000) / moonR);
   addBody(sim, { id: 2, mass: 10, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV });
 
   const sat1R = 40;
-  const sat1V = Math.sqrt(G * 50000 / sat1R);
+  const sat1V = Math.sqrt((G * 50000) / sat1R);
   addParticle(sim, { id: 100, x: sat1R, y: 0, vx: 0, vy: sat1V, fuel: 50, maxFuel: 50 });
 
   const sat2R = 60;
-  const sat2V = Math.sqrt(G * 50000 / sat2R);
+  const sat2V = Math.sqrt((G * 50000) / sat2R);
   addParticle(sim, { id: 101, x: 0, y: sat2R, vx: -sat2V, vy: 0, fuel: 30, maxFuel: 30 });
 
   const sat3R = 130;
-  const sat3V = Math.sqrt(G * 50000 / sat3R);
+  const sat3V = Math.sqrt((G * 50000) / sat3R);
   addParticle(sim, { id: 102, x: -sat3R, y: 0, vx: 0, vy: -sat3V, fuel: 80, maxFuel: 80 });
 
   return { sim, tick: 0, paused: false, pendingCommands: [], onSnapshot: null };
@@ -296,6 +298,7 @@ export function startMatchLoop(match: Match): () => void {
 ## Task 4: WebSocket Server
 
 **Files:**
+
 - Create: `packages/server/src/network/ws-server.ts`
 - Modify: `packages/server/src/main.ts`
 
@@ -322,11 +325,7 @@ export function broadcast(server: GameServer, msg: ServerMessage): void {
   }
 }
 
-export function handleMessage(
-  server: GameServer,
-  ws: ServerWebSocket<{ playerId: string }>,
-  msg: ClientMessage,
-): void {
+export function handleMessage(server: GameServer, ws: ServerWebSocket<{ playerId: string }>, msg: ClientMessage): void {
   switch (msg.type) {
     case 'thrust':
       server.match.pendingCommands.push({
@@ -427,6 +426,7 @@ process.on('SIGINT', () => {
 ## Task 5: Client — Connect to Server
 
 **Files:**
+
 - Create: `packages/client/src/network/connection.ts`
 - Create: `packages/client/src/network/index.ts`
 - Modify: `packages/client/src/main.ts`
@@ -495,6 +495,7 @@ export function send(conn: Connection, msg: ClientMessage): void {
 ### Changes to main.ts
 
 The client should:
+
 1. Connect to `ws://localhost:4000`
 2. On `joined` message: initialize visuals from received state
 3. On `snapshot` message: push to interpolation system
@@ -518,6 +519,7 @@ The client still keeps a local copy of state for rendering (from snapshots), but
 ## Task 6: Deserialize Snapshots on Client
 
 **Files:**
+
 - Create: `packages/shared/src/network/deserialize.ts`
 
 Since the server sends plain arrays and the client's interpolation system expects SimState (typed arrays), we need a deserializer:
@@ -568,6 +570,7 @@ export function deserializeState(data: SerializedSimState): SimState {
 ## Summary
 
 6 tasks. After completion:
+
 - Server runs authoritative simulation at 10Hz
 - Client connects via WebSocket, receives snapshots
 - Client interpolates and renders at display refresh rate

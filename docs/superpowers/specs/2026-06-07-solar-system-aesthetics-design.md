@@ -6,7 +6,7 @@
 
 Replace the flat mass-colored circles that currently represent celestial bodies with **procedurally-shaded pixel-art spheres** that look good across the entire zoom range, with **direction-aware lighting** (day side faces the star) and a **level-of-detail (LOD) system** so bodies stay crisp from a 4px blip to a screen-filling planet.
 
-This is a **client-side rendering** concern only. It does not touch the authoritative simulation and is not bound by the sim's determinism rules — but body appearance must be *stable* (see [Seeding](#seeding--determinism)).
+This is a **client-side rendering** concern only. It does not touch the authoritative simulation and is not bound by the sim's determinism rules — but body appearance must be _stable_ (see [Seeding](#seeding--determinism)).
 
 ## Visual identity
 
@@ -19,11 +19,11 @@ This is a **client-side rendering** concern only. It does not touch the authorit
 
 Bodies are classified by mass (matching the current `massToColor` thresholds in `body-sprite.ts`):
 
-| Kind | Mass | Color ramps | Lighting |
-|------|------|-------------|----------|
-| **Star** | ≥ 10000 | corona ramp (deep red → white-hot) | self-lit (radial brightness), no terminator |
-| **Planet** | ≥ 100 | ocean ramp + land ramp | lit by star (terminator) |
-| **Moon** | < 100 | grey ramp + craters | lit by star (terminator) |
+| Kind       | Mass    | Color ramps                        | Lighting                                    |
+| ---------- | ------- | ---------------------------------- | ------------------------------------------- |
+| **Star**   | ≥ 10000 | corona ramp (deep red → white-hot) | self-lit (radial brightness), no terminator |
+| **Planet** | ≥ 100   | ocean ramp + land ramp             | lit by star (terminator)                    |
+| **Moon**   | < 100   | grey ramp + craters                | lit by star (terminator)                    |
 
 The **light source** is the dominant star (the most massive body; in the current system, body index 0 at the origin). All non-star bodies are lit from it.
 
@@ -78,10 +78,10 @@ The Pixi `Sprite` for each body is sized to exactly `diameter` px regardless of 
 
 Higher tiers enable extra surface features (lower tiers omit them — they wouldn't be visible and add cost):
 
-| Feature | Appears at tier ≥ | Notes |
-|---|---|---|
-| Cloud layer | 64 | second value-noise layer, semi-transparent white; rotates with a deterministic phase derived from sim tick |
-| Night-side city lights | 128 | warm-yellow pixels sprinkled on **land** in the **shadowed** hemisphere (`lam < 0`); ties to the rotating terminator |
+| Feature                | Appears at tier ≥ | Notes                                                                                                                |
+| ---------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Cloud layer            | 64                | second value-noise layer, semi-transparent white; rotates with a deterministic phase derived from sim tick           |
+| Night-side city lights | 128               | warm-yellow pixels sprinkled on **land** in the **shadowed** hemisphere (`lam < 0`); ties to the rotating terminator |
 
 > Polar ice caps and an atmosphere rim were prototyped at tier ≥64 but **removed after review** — they read as "weird" against the flat pixel-art shading. The two feature flags (`caps`, `atmosphere`) and their colors (`ICE`, `ATMO`) are gone from `body-shading.ts`.
 
@@ -118,4 +118,7 @@ Re-rasterizing a 256×256 sphere every frame for several bodies is wasteful, and
 - **Unit-test the pure pieces:** `nextPow2`/tier selection across the diameter range (incl. blip threshold and the >256 clamp); `lightDir` computation for known star/body positions (planet left of star → lit on right, etc.); ramp/quantization mapping.
 - **Determinism:** the rasterizer returns identical buffers for identical `(bodyId, res, lightDir, flags)` inputs.
 - **Visual smoke:** drive the running client with the browser, screenshot at representative zooms (≈0.3, 5, 30, 100) and confirm blip → detailed-sphere transitions and that the day side faces Sol.
+
+```
+
 ```

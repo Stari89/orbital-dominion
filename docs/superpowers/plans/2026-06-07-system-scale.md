@@ -19,21 +19,21 @@
 
 ## File structure
 
-| File | Change |
-|------|--------|
-| `packages/shared/src/physics/types.ts` | `BODY_KIND` const; `Body.radius?`/`Body.kind?`; `SimState.bodies` add `radius`/`kind` arrays |
-| `packages/shared/src/physics/simulation.ts` | allocate + write the new arrays (with defaults) |
-| `packages/shared/src/physics/index.ts` | export `BODY_KIND` |
-| `packages/shared/src/network/protocol.ts` | `SerializedSimState.bodies` add `radius`/`kind` |
-| `packages/shared/src/network/deserialize.ts` | deserialize the new arrays |
-| `packages/shared/tests/network/deserialize.test.ts` | fixture gains `radius`/`kind` |
-| `packages/client/src/renderer/interpolation.ts` | `cloneSimState` clones the new arrays |
-| `packages/server/src/match.ts` | `serializeState` includes them; `createMatch` sets new scale values |
-| `packages/shared/src/physics/constants.ts` | update stale `G` comment |
-| `packages/server/tests/match.test.ts` | add period + Hill-sphere assertions |
-| `packages/client/src/renderer/body-shading.ts` | add `bodyKindFromId` |
-| `packages/client/src/renderer/body-sprite.ts` | `createBodyVisual(id, kind, radius, name)` |
-| `packages/client/src/main.ts` | pass kind/radius; kind-based `findStarIndex` |
+| File                                                | Change                                                                                       |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `packages/shared/src/physics/types.ts`              | `BODY_KIND` const; `Body.radius?`/`Body.kind?`; `SimState.bodies` add `radius`/`kind` arrays |
+| `packages/shared/src/physics/simulation.ts`         | allocate + write the new arrays (with defaults)                                              |
+| `packages/shared/src/physics/index.ts`              | export `BODY_KIND`                                                                           |
+| `packages/shared/src/network/protocol.ts`           | `SerializedSimState.bodies` add `radius`/`kind`                                              |
+| `packages/shared/src/network/deserialize.ts`        | deserialize the new arrays                                                                   |
+| `packages/shared/tests/network/deserialize.test.ts` | fixture gains `radius`/`kind`                                                                |
+| `packages/client/src/renderer/interpolation.ts`     | `cloneSimState` clones the new arrays                                                        |
+| `packages/server/src/match.ts`                      | `serializeState` includes them; `createMatch` sets new scale values                          |
+| `packages/shared/src/physics/constants.ts`          | update stale `G` comment                                                                     |
+| `packages/server/tests/match.test.ts`               | add period + Hill-sphere assertions                                                          |
+| `packages/client/src/renderer/body-shading.ts`      | add `bodyKindFromId`                                                                         |
+| `packages/client/src/renderer/body-sprite.ts`       | `createBodyVisual(id, kind, radius, name)`                                                   |
+| `packages/client/src/main.ts`                       | pass kind/radius; kind-based `findStarIndex`                                                 |
 
 ---
 
@@ -65,9 +65,9 @@ In `interface Body`, add two optional fields after `vy`:
 In `interface SimState`, inside `bodies`, add after `vy`:
 
 ```ts
-    vy: Float64Array;
-    radius: Float64Array;
-    kind: Uint8Array;
+vy: Float64Array;
+radius: Float64Array;
+kind: Uint8Array;
 ```
 
 - [ ] **Step 2: Allocate + write the arrays in `simulation.ts`**
@@ -90,9 +90,9 @@ In `createSimState`, inside the `bodies:` object, add after `vy: new Float64Arra
 In `addBody`, after `state.bodies.vy[idx] = body.vy;`, add:
 
 ```ts
-  state.bodies.vy[idx] = body.vy;
-  state.bodies.radius[idx] = body.radius ?? 1;
-  state.bodies.kind[idx] = body.kind ?? BODY_KIND.Planet;
+state.bodies.vy[idx] = body.vy;
+state.bodies.radius[idx] = body.radius ?? 1;
+state.bodies.kind[idx] = body.kind ?? BODY_KIND.Planet;
 ```
 
 - [ ] **Step 3: Export `BODY_KIND` from the physics barrel**
@@ -154,11 +154,13 @@ In `packages/client/src/renderer/interpolation.ts`, inside `cloneSimState`'s `bo
 - [ ] **Step 8: Typecheck + test all three packages**
 
 Run each; all must pass:
+
 ```
 cd packages/shared && npx tsc --noEmit && npx vitest run
 cd packages/server && npx tsc --noEmit && npx vitest run
 cd packages/client && npx tsc --noEmit && npx vitest run
 ```
+
 Expected: shared, server, client all typecheck clean; all existing tests pass (the deserialize test now carries radius/kind; `addBody` callers are unaffected because the fields are optional).
 
 - [ ] **Step 9: Commit**
@@ -174,6 +176,7 @@ git commit -m "feat: thread per-body radius + kind through the data pipeline"
 ### Task 2: Rescale the system in `createMatch` (TDD via physics asserts)
 
 **Files:**
+
 - Test: `packages/server/tests/match.test.ts`
 - Modify: `packages/server/src/match.ts`, `packages/shared/src/physics/constants.ts`
 
@@ -220,41 +223,72 @@ Expected: FAIL — current period ≈ 90s (not in 240–320) and moon/Hill ≈ 1
 In `packages/server/src/match.ts`, `createMatch` currently adds the three bodies like:
 
 ```ts
-  addBody(state.sim, { id: 0, mass: 50000, x: 0, y: 0, vx: 0, vy: 0 });
+addBody(state.sim, { id: 0, mass: 50000, x: 0, y: 0, vx: 0, vy: 0 });
 
-  const planetR = 100;
-  const planetV = Math.sqrt(G * 50000 / planetR);
-  addBody(state.sim, { id: 1, mass: 1000, x: planetR, y: 0, vx: 0, vy: planetV });
+const planetR = 100;
+const planetV = Math.sqrt((G * 50000) / planetR);
+addBody(state.sim, { id: 1, mass: 1000, x: planetR, y: 0, vx: 0, vy: planetV });
 
-  const moonR = 20;
-  const moonV = Math.sqrt(G * 1000 / moonR);
-  addBody(state.sim, { id: 2, mass: 10, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV });
+const moonR = 20;
+const moonV = Math.sqrt((G * 1000) / moonR);
+addBody(state.sim, { id: 2, mass: 10, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV });
 ```
 
 Replace that block with (also add `BODY_KIND` to the `@the-game/shared` import at the top of the file):
 
 ```ts
-  const STAR_MASS = 3_900_000;
-  const PLANET_MASS = 66_600;
-  addBody(state.sim, { id: 0, mass: STAR_MASS, x: 0, y: 0, vx: 0, vy: 0, radius: 90, kind: BODY_KIND.Star });
+const STAR_MASS = 3_900_000;
+const PLANET_MASS = 66_600;
+addBody(state.sim, { id: 0, mass: STAR_MASS, x: 0, y: 0, vx: 0, vy: 0, radius: 90, kind: BODY_KIND.Star });
 
-  const planetR = 900;
-  const planetV = Math.sqrt(G * STAR_MASS / planetR);
-  addBody(state.sim, { id: 1, mass: PLANET_MASS, x: planetR, y: 0, vx: 0, vy: planetV, radius: 18, kind: BODY_KIND.Planet });
+const planetR = 900;
+const planetV = Math.sqrt((G * STAR_MASS) / planetR);
+addBody(state.sim, {
+  id: 1,
+  mass: PLANET_MASS,
+  x: planetR,
+  y: 0,
+  vx: 0,
+  vy: planetV,
+  radius: 18,
+  kind: BODY_KIND.Planet,
+});
 
-  const moonR = 70;
-  const moonV = Math.sqrt(G * PLANET_MASS / moonR);
-  addBody(state.sim, { id: 2, mass: 50, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV, radius: 6.25, kind: BODY_KIND.Moon });
+const moonR = 70;
+const moonV = Math.sqrt((G * PLANET_MASS) / moonR);
+addBody(state.sim, {
+  id: 2,
+  mass: 50,
+  x: planetR + moonR,
+  y: 0,
+  vx: 0,
+  vy: planetV + moonV,
+  radius: 6.25,
+  kind: BODY_KIND.Moon,
+});
 ```
 
 Add `BODY_KIND` to the existing top-of-file import from `@the-game/shared` (it's a value export, so it goes in the value import list alongside `addBody`, `G`, etc.):
 
 ```ts
 import {
-  addBody, applyThrust, DT, G, stepSimulation, TICK_RATE,
-  createGameState, spawnEntity, BODY_KIND,
-  OWNER_PLAYER1, OWNER_PLAYER2, UnitType, Faction,
-  updateTargeting, processAttacks, spawnProjectiles, tickProjectiles,
+  addBody,
+  applyThrust,
+  DT,
+  G,
+  stepSimulation,
+  TICK_RATE,
+  createGameState,
+  spawnEntity,
+  BODY_KIND,
+  OWNER_PLAYER1,
+  OWNER_PLAYER2,
+  UnitType,
+  Faction,
+  updateTargeting,
+  processAttacks,
+  spawnProjectiles,
+  tickProjectiles,
 } from '@the-game/shared';
 ```
 
@@ -297,6 +331,7 @@ git commit -m "feat: rescale system (wide orbit, heavy planet, big star, separat
 ### Task 3: Render bodies from `kind` + `radius` (client)
 
 **Files:**
+
 - Modify: `packages/client/src/renderer/body-shading.ts`, `packages/client/src/renderer/body-sprite.ts`, `packages/client/src/main.ts`
 - Test: `packages/client/tests/renderer/body-shading.test.ts`
 
@@ -387,14 +422,14 @@ import { ... , bodyKindFromId } from './renderer';
 In `rebuildVisuals`, replace the body-creation loop body:
 
 ```ts
-    for (let i = 0; i < sim.bodies.count; i++) {
-      const id = sim.bodies.id[i]!;
-      const kind = bodyKindFromId(sim.bodies.kind[i]!);
-      const radius = sim.bodies.radius[i]!;
-      const vis = createBodyVisual(id, kind, radius, BODY_NAMES[i] ?? `Body ${id}`);
-      worldContainer.addChild(vis.container);
-      bodyVisuals.push(vis);
-    }
+for (let i = 0; i < sim.bodies.count; i++) {
+  const id = sim.bodies.id[i]!;
+  const kind = bodyKindFromId(sim.bodies.kind[i]!);
+  const radius = sim.bodies.radius[i]!;
+  const vis = createBodyVisual(id, kind, radius, BODY_NAMES[i] ?? `Body ${id}`);
+  worldContainer.addChild(vis.container);
+  bodyVisuals.push(vis);
+}
 ```
 
 Replace `findStarIndex` to use kind instead of max-mass:
@@ -445,6 +480,7 @@ npm --prefix packages/client run dev                              # background
 - [ ] **Step 2: Open and observe**
 
 Open `http://localhost:3000` (or drive with Playwright). At the default zoom, confirm:
+
 - **Sol clearly dwarfs Varek-7** (~5× the radius) and renders as a star, not the planet.
 - The **planet is a small disc** far from the star; **zoom out** to see the whole wide orbit (mostly void).
 - The **moon sits clearly off the planet** (zoom in to the planet to see the gap), not buried in it.
@@ -453,6 +489,7 @@ Open `http://localhost:3000` (or drive with Playwright). At the default zoom, co
 - [ ] **Step 3: Confirm orbit + moon stability over time**
 
 Leave it running ~5 minutes (or watch the `T:` HUD clock). Confirm:
+
 - The **planet visibly travels along its orbit** and completes a lap in ~4–5 minutes.
 - The **moon stays bound** to the planet (does not wander off) over several minutes.
 
@@ -463,6 +500,7 @@ Leave it running ~5 minutes (or watch the `T:` HUD clock). Confirm:
 ## Self-review
 
 **Spec coverage:**
+
 - Part 1 values (orbit 900, star mass 3.9M, planet mass 66.6k, moon at 70, radii 90/18/6.25, kinds) → Task 2. ✓
 - Part 2 decouple radius+kind from mass (Body, SimState, serialize/deserialize, client render) → Tasks 1 + 3. ✓
 - `G` comment update → Task 2 Step 5. ✓

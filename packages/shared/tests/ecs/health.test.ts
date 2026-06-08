@@ -10,7 +10,10 @@ describe('health system', () => {
     const idx = spawnEntity(state, {
       owner: OWNER_PLAYER1,
       unitType: UnitType.Monolith, // HP: 200
-      x: 0, y: 0, vx: 0, vy: 0,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
     });
     return { state, idx };
   }

@@ -28,7 +28,7 @@ pre-commit hooks, and a CI gate — landing a clean, lint-passing tree.
 - No per-package `eslint-config` workspace package (single root config — see Approach A below).
 - No `eslint-plugin-prettier` (running Prettier as a lint rule is slow/noisy; Prettier runs
   standalone, ESLint defers formatting to it via `eslint-config-prettier`).
-- No seeded-PRNG infrastructure — that is separate work. This branch only *bans* nondeterministic
+- No seeded-PRNG infrastructure — that is separate work. This branch only _bans_ nondeterministic
   primitives in sim code; it does not provide a replacement.
 
 ## Approach
@@ -39,6 +39,7 @@ pre-commit hooks, and a CI gate — landing a clean, lint-passing tree.
 arrays, and it handles the per-package environment differences (Bun / browser / Node) cleanly.
 
 Rejected alternatives:
+
 - **Shared `@the-game/eslint-config` package + per-package configs** — maximally modular but adds a
   4th workspace and 3 extra config files for a 3-package repo that shares one ruleset. YAGNI.
 - **Root config without type-awareness** — rejected; we want `strictTypeChecked`.
@@ -47,16 +48,16 @@ Rejected alternatives:
 
 Added to root `devDependencies`:
 
-| Package | Purpose |
-|---|---|
-| `typescript-eslint` | Unified v8 package (parser + plugin + `config()` helper). **Replaces** the existing `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser` deps, which are removed. |
-| `prettier` | Formatter. |
-| `eslint-config-prettier` | Turns off all ESLint formatting rules so Prettier owns formatting. |
-| `eslint-plugin-simple-import-sort` | Deterministic import/export ordering. |
-| `eslint-plugin-unused-imports` | Auto-removes dead imports; provides the unused-vars rule. |
-| `globals` | Bun / browser / node global sets for `languageOptions.globals`. |
-| `husky` | Git hooks. |
-| `lint-staged` | Run fixers on staged files only. |
+| Package                            | Purpose                                                                                                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript-eslint`                | Unified v8 package (parser + plugin + `config()` helper). **Replaces** the existing `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser` deps, which are removed. |
+| `prettier`                         | Formatter.                                                                                                                                                                      |
+| `eslint-config-prettier`           | Turns off all ESLint formatting rules so Prettier owns formatting.                                                                                                              |
+| `eslint-plugin-simple-import-sort` | Deterministic import/export ordering.                                                                                                                                           |
+| `eslint-plugin-unused-imports`     | Auto-removes dead imports; provides the unused-vars rule.                                                                                                                       |
+| `globals`                          | Bun / browser / node global sets for `languageOptions.globals`.                                                                                                                 |
+| `husky`                            | Git hooks.                                                                                                                                                                      |
+| `lint-staged`                      | Run fixers on staged files only.                                                                                                                                                |
 
 ## ESLint config — `eslint.config.js` (root)
 
@@ -108,11 +109,11 @@ exists, the selector is narrowed or a justified inline `eslint-disable` with a c
 
 ## Scripts (root `package.json`)
 
-| Script | Command |
-|---|---|
-| `lint` | `eslint .` |
-| `lint:fix` | `eslint . --fix` |
-| `format` | `prettier --write .` |
+| Script         | Command              |
+| -------------- | -------------------- |
+| `lint`         | `eslint .`           |
+| `lint:fix`     | `eslint . --fix`     |
+| `format`       | `prettier --write .` |
 | `format:check` | `prettier --check .` |
 
 (The existing `lint` value `eslint packages/*/src/` is replaced by `eslint .`; the flat config's

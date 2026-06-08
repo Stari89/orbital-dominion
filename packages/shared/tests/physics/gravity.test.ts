@@ -51,10 +51,7 @@ describe('computeParticleAccelerations', () => {
     const ax = new Float64Array(1);
     const ay = new Float64Array(1);
 
-    computeParticleAccelerations(
-      bodyCount, bodyMass, bodyX, bodyY,
-      particleCount, px, py, active, ax, ay,
-    );
+    computeParticleAccelerations(bodyCount, bodyMass, bodyX, bodyY, particleCount, px, py, active, ax, ay);
 
     expect(ax[0]).toBeCloseTo(-G, 10);
     expect(ay[0]).toBeCloseTo(0, 10);

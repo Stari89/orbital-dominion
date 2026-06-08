@@ -93,7 +93,7 @@ export function stepParticles(state: SimState, dt: number): void {
     py,
     active,
     particleAx,
-    particleAy
+    particleAy,
   );
 
   // Step 2: Update positions and half-update velocities
@@ -128,7 +128,7 @@ export function stepParticles(state: SimState, dt: number): void {
     py,
     active,
     tempParticleAx,
-    tempParticleAy
+    tempParticleAy,
   );
 
   // Step 4: Final velocity update

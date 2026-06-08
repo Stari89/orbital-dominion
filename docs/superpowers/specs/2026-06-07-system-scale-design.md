@@ -1,6 +1,6 @@
 # Star System Scale — Design Spec
 
-> **Status:** Design approved (brainstorm 2026-06-07). Two parts: (1) concrete rescale of the current Sol/Varek-7/Kael system for a more realistic *feel*, and (2) the generation **rules** those values generalize into, for future systems.
+> **Status:** Design approved (brainstorm 2026-06-07). Two parts: (1) concrete rescale of the current Sol/Varek-7/Kael system for a more realistic _feel_, and (2) the generation **rules** those values generalize into, for future systems.
 
 ## Goal
 
@@ -8,7 +8,7 @@ Make the star system feel like real space — small bodies in a large void, a st
 
 ## Decisions (from brainstorm)
 
-- **Spacious:** the planet should appear ~2% of its orbit radius (bodies are specks; lots of void). Achieved by **expanding orbital distances**, not shrinking bodies — so the *spatial* scale near the planet (body sizes, weapon ranges, unit spacing) is untouched. (Gravity *strength* near the planet does change — see the heavier-planet decision below — which is a separate, energetic concern.)
+- **Spacious:** the planet should appear ~2% of its orbit radius (bodies are specks; lots of void). Achieved by **expanding orbital distances**, not shrinking bodies — so the _spatial_ scale near the planet (body sizes, weapon ranges, unit spacing) is untouched. (Gravity _strength_ near the planet does change — see the heavier-planet decision below — which is a separate, energetic concern.)
 - **Fast orbit:** planet orbits the star in ~4.5 min.
 - **Big star:** Sol's visual radius ≈ 5× the planet's.
 - **Separated moon:** the moon orbits clearly off the planet (not hugging it), and stays gravitationally bound.
@@ -18,11 +18,11 @@ Make the star system feel like real space — small bodies in a large void, a st
 
 `G` stays `0.1`. New per-body values:
 
-| Body | kind | mass (was → now) | orbit radius (was → now) | visual radius (was → now) |
-|------|------|------------------|--------------------------|---------------------------|
-| **Sol** | star | 50,000 → **3,900,000** | center (0,0) | ~30 → **90** |
-| **Varek-7** | planet | 1,000 → **66,600** | 100 → **900** (from Sol) | 18 (unchanged) |
-| **Kael** | moon | ~10 → **50** | 20 → **70** (from planet) | 6.25 (unchanged) |
+| Body        | kind   | mass (was → now)       | orbit radius (was → now)  | visual radius (was → now) |
+| ----------- | ------ | ---------------------- | ------------------------- | ------------------------- |
+| **Sol**     | star   | 50,000 → **3,900,000** | center (0,0)              | ~30 → **90**              |
+| **Varek-7** | planet | 1,000 → **66,600**     | 100 → **900** (from Sol)  | 18 (unchanged)            |
+| **Kael**    | moon   | ~10 → **50**           | 20 → **70** (from planet) | 6.25 (unchanged)          |
 
 Derived (circular-orbit) velocities, matching the existing `createMatch` convention (`v = sqrt(G·M_central / r)`, moon velocity added to planet velocity):
 
@@ -32,6 +32,7 @@ Derived (circular-orbit) velocities, matching the existing `createMatch` convent
 The existing **net-momentum pin** in `createMatch` still runs after placement, so the system stays centered.
 
 Sanity checks:
+
 - **Planet period:** `T = 2π·sqrt(900³ / (0.1·(3.9M+66.6k))) ≈ 269 s ≈ 4.5 min.` ✓
 - **Spaciousness:** planet visual radius 18 / orbit 900 = **2%**. ✓
 - **Moon stability:** planet Hill radius `r_H = 900·(66,600 / (3·3.9M))^(1/3) ≈ 161`. Moon at 70 = **0.44·r_H** → bound (rule: keep < ~0.4–0.45·r_H). ✓
@@ -42,12 +43,14 @@ Sanity checks:
 ## Part 2 — The architectural change: decouple visual size & kind from mass
 
 Today a body's **kind** (`bodyKind(mass)`) and **visual radius** (`massToRadius(mass)`) are both derived from physics mass. The new values break that:
-- A 66,600-mass planet would classify as a *star* (mass ≥ 10,000 threshold) and render as one.
+
+- A 66,600-mass planet would classify as a _star_ (mass ≥ 10,000 threshold) and render as one.
 - The log-scale size formula clamps at 30, so a 3.9M-mass star and a 66.6k-mass planet would render nearly the same size — Sol could not be 5× the planet.
 
 **Fix:** carry **explicit `radius` (visual, world units) and `kind` per body**, independent of mass. Mass stays purely physical (gravity); radius and kind are authored data.
 
 Concretely:
+
 - `Body` (`packages/shared/src/physics/types.ts`) gains `radius: number` and `kind: number` (0 = star, 1 = planet, 2 = moon).
 - `SimState.bodies` (the typed-array store) gains parallel arrays `radius: Float64Array` and `kind: Uint8Array`; `createSimState` allocates them and `addBody` writes them.
 - `SerializedSimState.bodies` gains `radius: number[]` and `kind: number[]`; server `serializeState` and client `deserializeState` include them.

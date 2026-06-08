@@ -4,12 +4,21 @@ import type { SimState } from '@the-game/shared';
 
 type GameState = ReturnType<typeof deserializeState>;
 import {
-  createCamera, createGrid, updateGrid,
-  createBodyVisual, updateBodyVisual,
-  createParticleVisual, updateParticleVisual, setParticleSelected,
-  createInterpolationState, pushSnapshot, setAlpha,
-  getBodyPosition, getParticlePosition,
-  screenToWorld, bodyKindFromId,
+  createCamera,
+  createGrid,
+  updateGrid,
+  createBodyVisual,
+  updateBodyVisual,
+  createParticleVisual,
+  updateParticleVisual,
+  setParticleSelected,
+  createInterpolationState,
+  pushSnapshot,
+  setAlpha,
+  getBodyPosition,
+  getParticlePosition,
+  screenToWorld,
+  bodyKindFromId,
 } from './renderer';
 import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
 import { createInputState, bindInputHandlers } from './input';
@@ -18,9 +27,19 @@ import { COLORS } from './style/theme';
 import { connect, send } from './network';
 
 const BODY_NAMES = [
-  'Sol', 'Varek-7', 'Kael', 'Iri', 'Tovak',
-  'Tovak I', 'Tovak II', 'Tovak III', 'Tovak IV', 'Sevrin',
-  'Comet-1', 'Comet-2', 'Comet-3',
+  'Sol',
+  'Varek-7',
+  'Kael',
+  'Iri',
+  'Tovak',
+  'Tovak I',
+  'Tovak II',
+  'Tovak III',
+  'Tovak IV',
+  'Sevrin',
+  'Comet-1',
+  'Comet-2',
+  'Comet-3',
 ];
 const TICK_INTERVAL_MS = 1000 / TICK_RATE;
 
@@ -129,10 +148,7 @@ async function boot(): Promise<void> {
     // Particle count changes as projectiles spawn/despawn — keep the pool in sync.
     reconcileParticleVisuals(state.sim.particles.count);
 
-    if (
-      inputState.selectedParticle !== null
-      && inputState.selectedParticle >= state.sim.particles.count
-    ) {
+    if (inputState.selectedParticle !== null && inputState.selectedParticle >= state.sim.particles.count) {
       clearSelection();
     }
 
@@ -159,15 +175,19 @@ async function boot(): Promise<void> {
     console.error(`[network] ${message}`);
   };
 
-  window.addEventListener('keydown', (event) => {
-    if (event.code !== 'Space') {
-      return;
-    }
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.code !== 'Space') {
+        return;
+      }
 
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    send(conn, { type: inputState.paused ? 'resume' : 'pause' });
-  }, { capture: true });
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      send(conn, { type: inputState.paused ? 'resume' : 'pause' });
+    },
+    { capture: true },
+  );
 
   (app.canvas as HTMLCanvasElement).addEventListener('click', (event: MouseEvent) => {
     if (event.button !== 0 || currentState === null) {
@@ -240,11 +260,12 @@ async function boot(): Promise<void> {
       }
     }
 
-    const selected = currentState !== null
-      && inputState.selectedParticle !== null
-      && inputState.selectedParticle < currentState.sim.particles.count
-      ? inputState.selectedParticle
-      : null;
+    const selected =
+      currentState !== null &&
+      inputState.selectedParticle !== null &&
+      inputState.selectedParticle < currentState.sim.particles.count
+        ? inputState.selectedParticle
+        : null;
 
     updateHud(hudRoot, {
       time: currentState?.sim.time ?? 0,

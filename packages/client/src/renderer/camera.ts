@@ -1,7 +1,7 @@
 export interface Camera {
-  x: number;       // center of view in world coords
+  x: number; // center of view in world coords
   y: number;
-  zoom: number;    // pixels per world unit
+  zoom: number; // pixels per world unit
   minZoom: number;
   maxZoom: number;
 }
@@ -23,8 +23,10 @@ export function createCamera(): Camera {
  */
 export function worldToScreen(
   cam: Camera,
-  wx: number, wy: number,
-  screenW: number, screenH: number,
+  wx: number,
+  wy: number,
+  screenW: number,
+  screenH: number,
 ): { sx: number; sy: number } {
   return {
     sx: (wx - cam.x) * cam.zoom + screenW / 2,
@@ -37,8 +39,10 @@ export function worldToScreen(
  */
 export function screenToWorld(
   cam: Camera,
-  sx: number, sy: number,
-  screenW: number, screenH: number,
+  sx: number,
+  sy: number,
+  screenW: number,
+  screenH: number,
 ): { wx: number; wy: number } {
   return {
     wx: (sx - screenW / 2) / cam.zoom + cam.x,
@@ -61,8 +65,10 @@ export function panCamera(cam: Camera, dxScreen: number, dyScreen: number): void
 export function zoomCamera(
   cam: Camera,
   factor: number,
-  pivotSx: number, pivotSy: number,
-  screenW: number, screenH: number,
+  pivotSx: number,
+  pivotSy: number,
+  screenW: number,
+  screenH: number,
 ): void {
   // Get world position under pivot before zoom
   const before = screenToWorld(cam, pivotSx, pivotSy, screenW, screenH);

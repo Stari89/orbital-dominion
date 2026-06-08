@@ -57,9 +57,10 @@ export function updateHud(root: HTMLElement, state: HudState): void {
 
   if (state.selectedId !== null) {
     selectedEl.style.display = 'block';
-    const fuelStr = state.selectedFuel !== null && state.selectedMaxFuel !== null
-      ? ` | Fuel: ${state.selectedFuel.toFixed(1)}/${state.selectedMaxFuel.toFixed(0)}`
-      : '';
+    const fuelStr =
+      state.selectedFuel !== null && state.selectedMaxFuel !== null
+        ? ` | Fuel: ${state.selectedFuel.toFixed(1)}/${state.selectedMaxFuel.toFixed(0)}`
+        : '';
     selectedEl.textContent = `Unit #${state.selectedId}${fuelStr}`;
   } else {
     selectedEl.style.display = 'none';

@@ -3,11 +3,11 @@ import { WeaponType, getWeaponStats } from './weapons';
 import { applyDamage } from '../health';
 
 export interface ProjectileSpawn {
-  sourceIdx: number;      // who fired
-  targetIdx: number;      // who to aim at
-  damage: number;         // damage on hit
-  speed: number;          // projectile speed
-  weaponType: number;     // WeaponType.Kinetic or WeaponType.Missile
+  sourceIdx: number; // who fired
+  targetIdx: number; // who to aim at
+  damage: number; // damage on hit
+  speed: number; // projectile speed
+  weaponType: number; // WeaponType.Kinetic or WeaponType.Missile
 }
 
 /**

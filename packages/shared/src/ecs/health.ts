@@ -24,10 +24,7 @@ export function heal(state: GameState, particleIndex: number, amount: number): v
   if (state.sim.particles.active[particleIndex] !== 1) return;
   if (amount <= 0) return;
 
-  state.hp[particleIndex] = Math.min(
-    state.hp[particleIndex]! + amount,
-    state.maxHp[particleIndex]!,
-  );
+  state.hp[particleIndex] = Math.min(state.hp[particleIndex]! + amount, state.maxHp[particleIndex]!);
 }
 
 /**

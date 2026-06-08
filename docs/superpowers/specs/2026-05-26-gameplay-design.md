@@ -27,6 +27,7 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 **Delta-v:** Every unit has a fuel budget. Orbital maneuvers consume delta-v. No fuel = drifting on current trajectory until refueled or destroyed.
 
 **Determinism:** The simulation is fully deterministic — given identical inputs, the output is bit-for-bit identical across runs and machines. Rules:
+
 - No `Math.random()` in simulation code; all randomness uses a seeded PRNG carried in game state.
 - Fixed iteration order over all entities (array-index order).
 - No dependency on `Map`/`Set` iteration order in simulation paths.
@@ -87,11 +88,11 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 
 **Upgrade application (faction-specific):**
 
-| Faction | Upgrade Model | Analogy |
-|---------|--------------|---------|
-| **Collective** | No upgrades to launched units. New builds use latest modules. Old units frozen. | Compile once, deploy, no patches. |
-| **Hegemony** | Research = instant OTA update to ALL existing units | iOS update pushed fleet-wide |
-| **Dominion** | New mods can be applied to existing units in the field (stacking risk) | Hot-plugging hardware while running |
+| Faction        | Upgrade Model                                                                   | Analogy                             |
+| -------------- | ------------------------------------------------------------------------------- | ----------------------------------- |
+| **Collective** | No upgrades to launched units. New builds use latest modules. Old units frozen. | Compile once, deploy, no patches.   |
+| **Hegemony**   | Research = instant OTA update to ALL existing units                             | iOS update pushed fleet-wide        |
+| **Dominion**   | New mods can be applied to existing units in the field (stacking risk)          | Hot-plugging hardware while running |
 
 **Branching constraint:** Later-tier nodes cost exponentially more. You cannot research everything in a single match — forces specialization.
 
@@ -102,26 +103,31 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 4 unit upgrade tracks + 1 general track. Each track has 3 tiers. All upgrades apply to existing units immediately.
 
 **Monolith Track:**
+
 - T1: Reinforced Hull — +30% HP
 - T2: Integrated PD — gains point defense capability
 - T3: Overcharge Protocol — can temporarily double fire rate (drains energy 3x faster while active)
 
 **Prism Track:**
+
 - T1: Extended Beam — +50% recharge range
 - T2: Split Beam — can recharge 2 units simultaneously (at reduced rate each)
 - T3: Weaponized Prism — damage beam mode deals 2x damage
 
 **Obelisk Track:**
+
 - T1: Deep Scan — +50% sensor range
 - T2: Hardened Comms — relay signal can't be jammed
 - T3: Targeting Uplink — all friendly units in Obelisk range gain +20% accuracy
 
 **Lance Track:**
+
 - T1: Rapid Cycling — cooldown reduced by 30%
 - T2: Piercing Shot — ignores energy bubble shields
 - T3: Orbital Cannon — can target enemy colony directly from extreme range
 
 **General Track:**
+
 - T1: Efficient Cells — all units gain +20% energy capacity
 - T2: Regenerative Shielding — shields passively regen 1% energy/sec
 - T3: Unity Protocol — all units within Obelisk range share energy pools
@@ -133,27 +139,32 @@ Building and combat happen simultaneously — no discrete phases. Pause availabl
 Web/graph structure. Organized into module families. Cross-links between families unlock powerful combo modules. Prerequisites can come from multiple paths.
 
 **Propulsion family:**
+
 - Chemical Rockets (starter) → High-Thrust Motors → Cluster Engines
 - Ion Drives (starter) → Hall Thrusters → Magnetoplasma Drive
 - Cross-link: High-Thrust Motors + Ion Drives → Hybrid Propulsion (switchable high/low thrust mode)
 
 **Weapons family:**
+
 - Light Cannon (starter) → Rotary Cannon → Mass Driver (railgun, extreme velocity-damage)
 - Flak Battery (starter) → Proximity Mines → Minefield Deployer
 - Missile Rack → Guided Missiles → Swarm Missiles (many small, overwhelm PD)
 - Cross-link: Rotary Cannon + Flak Battery → Point Defense Array
 
 **Defense family:**
+
 - Light Shield (starter, -15% dmg) → Medium Shield (-25%) → Heavy Shield (-35%)
 - Armor Plating (flat HP) → Reactive Armor (extra vs kinetic) → Composite Hull (HP + reduction)
 - Cross-link: Heavy Shield + Composite Hull → Fortress Module (massive HP/reduction, very heavy)
 
 **Comms/Sensor family:**
+
 - Basic Antenna (starter) → Relay Array (longer range) → Network Hub (extends comms to all nearby)
 - Short Sensor (starter) → Deep Radar → Stealth Detector
 - Cross-link: Relay Array + Deep Radar → AWACS Module (massive sensor + target sharing)
 
 **Utility family:**
+
 - Fuel Port (starter) → Fast Transfer (quicker refueling) → Fuel Synthesis (generates fuel, heavy)
 - Repair Drone → Repair Swarm → Nanite Cloud (area repair)
 - Cross-link: Fast Transfer + Repair Swarm → Logistics Hub (refuel + repair simultaneously)
@@ -165,36 +176,42 @@ Web/graph structure. Organized into module families. Cross-links between familie
 Shallow and wide. Organized into mod groups (compatibility families). Researching within a group makes other mods in that group cheaper. Each group has a gateway research to unlock.
 
 **Speed Group** (gateway: Thruster Fundamentals)
+
 - Turbo Thruster — 2x speed, engine blowout risk
 - Afterburner — 3x speed burst (5 sec), massive fuel drain + overheat
 - Lightweight Frame — -30% mass, -20% HP
 - Drift Stabilizer — improved turning, minor fuel efficiency, low risk
 
 **Firepower Group** (gateway: Weapons Calibration)
+
 - Overcharged Cannon — 3x kinetic damage, heat → explosion risk
 - Rapid Fire — 2x fire rate, -40% accuracy
 - Heavy Warhead — 2x missile damage, -30% missile speed
 - Targeting Computer — +50% accuracy, small chance of locking friendlies
 
 **Durability Group** (gateway: Hull Reinforcement)
+
 - Doubled Hull — 2x HP, +50% mass
 - Self-Repair — slow HP regen, repair failure chance
 - Ablative Coating — first 3 hits deal 0 damage, then gone
 - Emergency Vent — below 25% HP, jettisons mods to flee faster
 
 **Fuel Group** (gateway: Fuel Systems)
+
 - Doubled Fuel Tank — 2x delta-v, leak chance
 - Fuel Injector — 50% more efficient burns, catastrophic failure risk
 - Reserve Tank — hidden secondary tank when primary empty
 - Tanker Upgrade — Frame-E refuels 2x faster, half capacity
 
 **Wildcard Group** (gateway: Experimental Tech)
+
 - RGB Cooling — reduces malfunction chance of all mods by 30%
 - Overclocked Overclock — +50% all mod effects, 2x malfunction rate
 - Dead Man's Switch — massive area damage on destruction
 - Stealth Plating — invisible until firing, -25% HP
 
 **Chassis Research** (base upgrades to frames):
+
 - Frame-A+: HP and speed buff
 - Frame-B+: HP buff, one free mod slot (no malfunction)
 - Frame-C+: Gains a basic weapon mount
@@ -208,12 +225,14 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 **Identity:** Fully modular. No preset unit types. Build spacecraft from individual modules.
 
 **Unit construction:**
+
 - Free-form composition — no hull/chassis requirement
 - Total mass of modules determines physics behavior (thrust-to-weight, etc.)
 - Any combination is valid. A fuel tank + engine = valid (it's a booster). A single sensor module = valid (it's a probe).
 - Player can save designs as reusable templates, or modify before each launch
 
 **Module categories (examples, not exhaustive):**
+
 - Propulsion: rocket motor, ion drive, RCS thrusters
 - Weapons: kinetic cannon, flak battery, point defense turret
 - Defense: shield module (damage reduction %, stackable with diminishing returns)
@@ -222,12 +241,14 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 - Utility: fuel transfer port, repair drone bay
 
 **Refueling:**
+
 - Module-based: unit must have "fuel transfer port" module to give/receive fuel
 - Short range (near-contact)
 - Units with fuel transfer port get instant full refuel when very close to colony base
 - Strategy: bucket-brigade relay chains from base to front lines
 
 **Shields:**
+
 - Shield module = flat damage reduction percentage
 - Stackable with diminishing returns (exact curve TBD during balancing)
 - Always active, no recharging needed
@@ -244,14 +265,15 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 
 **Units:**
 
-| Unit | Role | Description |
-|------|------|-------------|
-| **Monolith** | Capital combat | All-rounder. High energy pool. Does everything well, nothing spectacularly. The backbone. |
-| **Prism** | Energy support | Dual-mode: fires energy beam at enemies (damage) OR at friendlies (recharge). The single most critical unit — without Prisms, fleet dies. |
-| **Obelisk** | Sensor/comms | Deployed into stable orbit. Massively extends radar + relay coverage. Immobile after deployment. No weapons. |
-| **Lance** | Precision strike | Single devastating long-range shot. Very long cooldown. Fragile. Must be protected. |
+| Unit         | Role             | Description                                                                                                                               |
+| ------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Monolith** | Capital combat   | All-rounder. High energy pool. Does everything well, nothing spectacularly. The backbone.                                                 |
+| **Prism**    | Energy support   | Dual-mode: fires energy beam at enemies (damage) OR at friendlies (recharge). The single most critical unit — without Prisms, fleet dies. |
+| **Obelisk**  | Sensor/comms     | Deployed into stable orbit. Massively extends radar + relay coverage. Immobile after deployment. No weapons.                              |
+| **Lance**    | Precision strike | Single devastating long-range shot. Very long cooldown. Fragile. Must be protected.                                                       |
 
 **Energy system (unified resource per unit):**
+
 - Each unit has ONE energy pool that serves as:
   - Fuel (delta-v for maneuvers)
   - Shield (absorbs all damage until depleted, then pops — unit takes hull damage)
@@ -262,6 +284,7 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 **Refueling:** Same as shields — energy is recharged by Prism.
 
 **Shields:**
+
 - All-or-nothing bubble (blocks all damage while energy remains)
 - Pops when energy hits zero — hull is now exposed
 - Only recharges via Prism beam
@@ -278,15 +301,16 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 
 **Chassis types:**
 
-| Chassis | Base Role | Key Trait |
-|---------|-----------|-----------|
-| **Frame-A** | Light fighter | Fast, low HP, low damage |
-| **Frame-B** | Heavy platform | Slow, high HP, moderate damage |
-| **Frame-C** | Utility | Medium speed, no weapons, large mod capacity |
-| **Frame-D** | Launcher | Fires unguided/guided munitions. Minimal maneuverability. |
-| **Frame-E** | Tanker | Carries fuel. Docks with others to refuel. Slowest. |
+| Chassis     | Base Role      | Key Trait                                                 |
+| ----------- | -------------- | --------------------------------------------------------- |
+| **Frame-A** | Light fighter  | Fast, low HP, low damage                                  |
+| **Frame-B** | Heavy platform | Slow, high HP, moderate damage                            |
+| **Frame-C** | Utility        | Medium speed, no weapons, large mod capacity              |
+| **Frame-D** | Launcher       | Fires unguided/guided munitions. Minimal maneuverability. |
+| **Frame-E** | Tanker         | Carries fuel. Docks with others to refuel. Slowest.       |
 
 **Overclock mods:**
+
 - Each mod boosts one stat dramatically but introduces a malfunction chance or tradeoff
 - Stack limit: more mods = higher compound malfunction rate
 - Examples:
@@ -297,6 +321,7 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
   - Self-Repair — slow HP regen, chance of repair failure (loses HP instead)
 
 **Refueling:**
+
 - Dedicated tankers (Frame-E) dock with units to refuel
 - Short-to-medium range docking
 - Medium refuel speed
@@ -315,11 +340,11 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 
 ### Weapon Types
 
-| Type | Travel | Damage Model | Cost | Counter |
-|------|--------|-------------|------|---------|
-| **Kinetic** | Ballistic (gravity-affected, must lead target) | Scales with relative closing velocity | Free (unlimited ammo) | Maneuver to reduce closing speed |
-| **Energy** | Hitscan (instant, LOS required) | Fixed damage | Drains energy (Hegemony) or module power | Break LOS (get behind a body) |
-| **Missile** | Guided (own thrust, gravity-affected, limited fuel) | High fixed damage | Resource cost per missile | Point defense, outmaneuver fuel budget |
+| Type        | Travel                                              | Damage Model                          | Cost                                     | Counter                                |
+| ----------- | --------------------------------------------------- | ------------------------------------- | ---------------------------------------- | -------------------------------------- |
+| **Kinetic** | Ballistic (gravity-affected, must lead target)      | Scales with relative closing velocity | Free (unlimited ammo)                    | Maneuver to reduce closing speed       |
+| **Energy**  | Hitscan (instant, LOS required)                     | Fixed damage                          | Drains energy (Hegemony) or module power | Break LOS (get behind a body)          |
+| **Missile** | Guided (own thrust, gravity-affected, limited fuel) | High fixed damage                     | Resource cost per missile                | Point defense, outmaneuver fuel budget |
 
 ### Point Defense
 
@@ -351,19 +376,19 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 
 ## Refueling Summary
 
-| Faction | Tank Size | Refuel Range | Speed | Method |
-|---------|-----------|-------------|-------|--------|
-| **Hegemony** | Tiny (unified energy) | Long (Prism beam) | Slow, 1 unit at a time | Base → Prism → Unit |
-| **Collective** | Small | Very short (contact) | Instant at base | Base → fuel-port unit → chain → front |
-| **Dominion** | Large | Medium (tanker docking) | Medium | Base → Frame-E tanker → fleet |
+| Faction        | Tank Size             | Refuel Range            | Speed                  | Method                                |
+| -------------- | --------------------- | ----------------------- | ---------------------- | ------------------------------------- |
+| **Hegemony**   | Tiny (unified energy) | Long (Prism beam)       | Slow, 1 unit at a time | Base → Prism → Unit                   |
+| **Collective** | Small                 | Very short (contact)    | Instant at base        | Base → fuel-port unit → chain → front |
+| **Dominion**   | Large                 | Medium (tanker docking) | Medium                 | Base → Frame-E tanker → fleet         |
 
 ## Defense Summary
 
-| Faction | Mechanism | Recharge |
-|---------|-----------|----------|
-| **Hegemony** | Energy bubble (all-or-nothing, shared with fuel+ammo) | Prism beam only |
+| Faction        | Mechanism                                                 | Recharge                |
+| -------------- | --------------------------------------------------------- | ----------------------- |
+| **Hegemony**   | Energy bubble (all-or-nothing, shared with fuel+ammo)     | Prism beam only         |
 | **Collective** | Damage reduction modules (stackable, diminishing returns) | Passive (always active) |
-| **Dominion** | No shields. High HP + self-repair overclock mod (risky) | Self-repair mod |
+| **Dominion**   | No shields. High HP + self-repair overclock mod (risky)   | Self-repair mod         |
 
 ## AI Opponent
 
@@ -372,11 +397,13 @@ Shallow and wide. Organized into mod groups (compatibility families). Researchin
 Two-layer hybrid (inspired by StarCraft 2):
 
 **Strategic layer (goal-oriented):**
+
 - Sets macro goals: expand, research, attack, defend, harass
 - Adapts goals based on scouting info (only what it can legitimately see — plays by same fog of war rules)
 - Difficulty controls prioritization quality and planning depth
 
 **Tactical layer (behavior trees):**
+
 - Controls individual units: engagement, retreat, maneuvering, fuel management
 - Difficulty controls reaction speed and micro quality
 
@@ -389,11 +416,11 @@ Two-layer hybrid (inspired by StarCraft 2):
 
 ### Difficulty Levels (3)
 
-| Level | Strategic Planning | Reaction Speed | Early Game | Adaptation |
-|-------|-------------------|----------------|------------|------------|
-| **Easy** | Short-term, sometimes suboptimal choices | Slow | Passive, gives player breathing room | Slow to adapt |
-| **Medium** | Competent, mirrors player pace | Moderate | Responds proportionally to player's aggression | Adapts within 1-2 waves |
-| **Hard** | Optimal prioritization, plans ahead | Fast | Immediate pressure, early scouting/harassment | Adapts quickly, exploits openings |
+| Level      | Strategic Planning                       | Reaction Speed | Early Game                                     | Adaptation                        |
+| ---------- | ---------------------------------------- | -------------- | ---------------------------------------------- | --------------------------------- |
+| **Easy**   | Short-term, sometimes suboptimal choices | Slow           | Passive, gives player breathing room           | Slow to adapt                     |
+| **Medium** | Competent, mirrors player pace           | Moderate       | Responds proportionally to player's aggression | Adapts within 1-2 waves           |
+| **Hard**   | Optimal prioritization, plans ahead      | Fast           | Immediate pressure, early scouting/harassment  | Adapts quickly, exploits openings |
 
 ### Faction Tendencies
 
@@ -415,11 +442,11 @@ AI has faction-influenced preferences but adapts away from them when countered:
 
 ### Phases
 
-| Phase | Duration | Focus | Transition trigger |
-|-------|----------|-------|--------------------|
-| **Early** | ~20 min | Scouting, economy, relay networks, research. No combat. | First fleet contact |
-| **Mid** | ~15 min | Fleet clashes, relay warfare, contested mine sites, tech advantages. | One side gains fleet superiority |
-| **Late** | ~10-15 min | Siege. Grind through orbital + colony defenses. Outcome usually clear. | Colony destroyed / victory condition met |
+| Phase     | Duration   | Focus                                                                  | Transition trigger                       |
+| --------- | ---------- | ---------------------------------------------------------------------- | ---------------------------------------- |
+| **Early** | ~20 min    | Scouting, economy, relay networks, research. No combat.                | First fleet contact                      |
+| **Mid**   | ~15 min    | Fleet clashes, relay warfare, contested mine sites, tech advantages.   | One side gains fleet superiority         |
+| **Late**  | ~10-15 min | Siege. Grind through orbital + colony defenses. Outcome usually clear. | Colony destroyed / victory condition met |
 
 ### Anti-Stall
 
@@ -435,29 +462,29 @@ Each celestial body has a biome type that affects resource distribution, colony 
 
 ### Rocky Planets
 
-| Biome | Resource Bias | Colony Defense Effect | Orbital Effect |
-|-------|--------------|----------------------|----------------|
-| **Volcanic** | High minerals, low Drift | Lava vents power turrets (stronger defenses) | Ash clouds in low orbit — reduced sensor range |
-| **Tundra** | Balanced | Standard defenses | Clear orbits — no penalties |
-| **Jungle** | High Drift, low minerals | Overgrowth weakens base sensors | Dense atmosphere — energy weapons -20% in low orbit |
-| **Desert** | Low per-site, many sites | Solar-powered defenses (high fire rate) | No atmosphere — clean orbits, kinetic more effective |
-| **Ocean** | Moderate both | Aquatic base — -25% incoming bombardment damage | Periodic storms disrupt low-orbit comms |
+| Biome        | Resource Bias            | Colony Defense Effect                           | Orbital Effect                                       |
+| ------------ | ------------------------ | ----------------------------------------------- | ---------------------------------------------------- |
+| **Volcanic** | High minerals, low Drift | Lava vents power turrets (stronger defenses)    | Ash clouds in low orbit — reduced sensor range       |
+| **Tundra**   | Balanced                 | Standard defenses                               | Clear orbits — no penalties                          |
+| **Jungle**   | High Drift, low minerals | Overgrowth weakens base sensors                 | Dense atmosphere — energy weapons -20% in low orbit  |
+| **Desert**   | Low per-site, many sites | Solar-powered defenses (high fire rate)         | No atmosphere — clean orbits, kinetic more effective |
+| **Ocean**    | Moderate both            | Aquatic base — -25% incoming bombardment damage | Periodic storms disrupt low-orbit comms              |
 
 ### Moons
 
-| Biome | Resource Bias | Colony Defense Effect | Orbital Effect |
-|-------|--------------|----------------------|----------------|
-| **Cratered** | High minerals (exposed veins) | Underground bunkers — colony -50% bombardment damage | Low gravity — less delta-v for orbit changes near surface |
-| **Tidally Locked** | Split: Drift on hot side, minerals on cold side | Strong on one hemisphere, weak on the other | Permanent shadow on dark side — stealth zone |
-| **Icy** | High Drift (frozen under surface) | Weak ground defenses (unstable surface) | Ice geysers — minor random debris hazard in low orbit |
+| Biome              | Resource Bias                                   | Colony Defense Effect                                | Orbital Effect                                            |
+| ------------------ | ----------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
+| **Cratered**       | High minerals (exposed veins)                   | Underground bunkers — colony -50% bombardment damage | Low gravity — less delta-v for orbit changes near surface |
+| **Tidally Locked** | Split: Drift on hot side, minerals on cold side | Strong on one hemisphere, weak on the other          | Permanent shadow on dark side — stealth zone              |
+| **Icy**            | High Drift (frozen under surface)               | Weak ground defenses (unstable surface)              | Ice geysers — minor random debris hazard in low orbit     |
 
 ### Asteroids
 
-| Biome | Resource Bias | Colony Defense Effect | Orbital Effect |
-|-------|--------------|----------------------|----------------|
-| **Metallic** | Very high minerals, zero Drift | Minimal defenses (tiny surface) | Negligible gravity — units hover freely, easy to approach |
-| **Carbonaceous** | Moderate Drift, low minerals | No meaningful defenses | Microgravity — fuel-cheap maneuvers, easy to attack |
-| **Captured Comet** | Moderate both, depletes very fast | No defenses | Outgassing trail — partial concealment in one direction |
+| Biome              | Resource Bias                     | Colony Defense Effect           | Orbital Effect                                            |
+| ------------------ | --------------------------------- | ------------------------------- | --------------------------------------------------------- |
+| **Metallic**       | Very high minerals, zero Drift    | Minimal defenses (tiny surface) | Negligible gravity — units hover freely, easy to approach |
+| **Carbonaceous**   | Moderate Drift, low minerals      | No meaningful defenses          | Microgravity — fuel-cheap maneuvers, easy to attack       |
+| **Captured Comet** | Moderate both, depletes very fast | No defenses                     | Outgassing trail — partial concealment in one direction   |
 
 ## Still To Be Designed
 

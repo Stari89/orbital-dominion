@@ -1,8 +1,21 @@
 import {
-  addBody, applyThrust, DT, G, stepSimulation, TICK_RATE,
-  createGameState, spawnEntity, BODY_KIND,
-  OWNER_PLAYER1, OWNER_PLAYER2, UnitType, Faction,
-  updateTargeting, processAttacks, spawnProjectiles, tickProjectiles,
+  addBody,
+  applyThrust,
+  DT,
+  G,
+  stepSimulation,
+  TICK_RATE,
+  createGameState,
+  spawnEntity,
+  BODY_KIND,
+  OWNER_PLAYER1,
+  OWNER_PLAYER2,
+  UnitType,
+  Faction,
+  updateTargeting,
+  processAttacks,
+  spawnProjectiles,
+  tickProjectiles,
 } from '@the-game/shared';
 import type { ThrustCommand, SerializedSimState } from '@the-game/shared';
 
@@ -23,37 +36,86 @@ export function createMatch(): Match {
   addBody(state.sim, { id: 0, mass: STAR_MASS, x: 0, y: 0, vx: 0, vy: 0, radius: 90, kind: BODY_KIND.Star });
 
   const planetR = 900;
-  const planetV = Math.sqrt(G * STAR_MASS / planetR);
-  addBody(state.sim, { id: 1, mass: PLANET_MASS, x: planetR, y: 0, vx: 0, vy: planetV, radius: 18, kind: BODY_KIND.Planet });
+  const planetV = Math.sqrt((G * STAR_MASS) / planetR);
+  addBody(state.sim, {
+    id: 1,
+    mass: PLANET_MASS,
+    x: planetR,
+    y: 0,
+    vx: 0,
+    vy: planetV,
+    radius: 18,
+    kind: BODY_KIND.Planet,
+  });
 
   const moonR = 70;
-  const moonV = Math.sqrt(G * PLANET_MASS / moonR);
-  addBody(state.sim, { id: 2, mass: 50, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV, radius: 6.25, kind: BODY_KIND.Moon });
+  const moonV = Math.sqrt((G * PLANET_MASS) / moonR);
+  addBody(state.sim, {
+    id: 2,
+    mass: 50,
+    x: planetR + moonR,
+    y: 0,
+    vx: 0,
+    vy: planetV + moonV,
+    radius: 6.25,
+    kind: BODY_KIND.Moon,
+  });
 
   // --- Inner rocky world (desert), fast ---
   const desertR = 450;
-  addBody(state.sim, { id: 3, mass: 500, x: desertR, y: 0, vx: 0, vy: Math.sqrt(G * STAR_MASS / desertR), radius: 11, kind: BODY_KIND.Desert });
+  addBody(state.sim, {
+    id: 3,
+    mass: 500,
+    x: desertR,
+    y: 0,
+    vx: 0,
+    vy: Math.sqrt((G * STAR_MASS) / desertR),
+    radius: 11,
+    kind: BODY_KIND.Desert,
+  });
 
   // --- Gas giant (heaviest planet), far out, with 4 moons ---
   const GAS_GIANT_MASS = 150_000;
   const ggR = 2400;
-  const ggV = Math.sqrt(G * STAR_MASS / ggR);
-  addBody(state.sim, { id: 4, mass: GAS_GIANT_MASS, x: ggR, y: 0, vx: 0, vy: ggV, radius: 42, kind: BODY_KIND.GasGiant });
+  const ggV = Math.sqrt((G * STAR_MASS) / ggR);
+  addBody(state.sim, {
+    id: 4,
+    mass: GAS_GIANT_MASS,
+    x: ggR,
+    y: 0,
+    vx: 0,
+    vy: ggV,
+    radius: 42,
+    kind: BODY_KIND.GasGiant,
+  });
   const ggMoonDist = [65, 125, 185, 245];
   ggMoonDist.forEach((md, i) => {
-    const ang = (i * Math.PI) / 2;              // stagger at 0/90/180/270 deg around the giant
-    const mv = Math.sqrt(G * GAS_GIANT_MASS / md);
+    const ang = (i * Math.PI) / 2; // stagger at 0/90/180/270 deg around the giant
+    const mv = Math.sqrt((G * GAS_GIANT_MASS) / md);
     addBody(state.sim, {
-      id: 5 + i, mass: 40,
-      x: ggR + md * Math.cos(ang), y: md * Math.sin(ang),
-      vx: -Math.sin(ang) * mv, vy: ggV + Math.cos(ang) * mv,
-      radius: 5, kind: BODY_KIND.Moon,
+      id: 5 + i,
+      mass: 40,
+      x: ggR + md * Math.cos(ang),
+      y: md * Math.sin(ang),
+      vx: -Math.sin(ang) * mv,
+      vy: ggV + Math.cos(ang) * mv,
+      radius: 5,
+      kind: BODY_KIND.Moon,
     });
   });
 
   // --- Cold outer world (icy), slow ---
   const icyR = 3800;
-  addBody(state.sim, { id: 9, mass: 500, x: icyR, y: 0, vx: 0, vy: Math.sqrt(G * STAR_MASS / icyR), radius: 10, kind: BODY_KIND.Ice });
+  addBody(state.sim, {
+    id: 9,
+    mass: 500,
+    x: icyR,
+    y: 0,
+    vx: 0,
+    vy: Math.sqrt((G * STAR_MASS) / icyR),
+    radius: 10,
+    kind: BODY_KIND.Ice,
+  });
 
   // --- 3 comets on eccentric orbits (placed at aphelion, vis-viva tangential velocity, CCW) ---
   // Aphelia kept below ~1800 so the comets stay inside the gas giant's orbital
@@ -69,10 +131,14 @@ export function createMatch(): Match {
     const vAph = Math.sqrt(G * STAR_MASS * (2 / cm.aph - 1 / aSemi));
     const th = (cm.deg * Math.PI) / 180;
     addBody(state.sim, {
-      id: cm.id, mass: 1,
-      x: cm.aph * Math.cos(th), y: cm.aph * Math.sin(th),
-      vx: -Math.sin(th) * vAph, vy: Math.cos(th) * vAph,
-      radius: 2.5, kind: BODY_KIND.Ice,
+      id: cm.id,
+      mass: 1,
+      x: cm.aph * Math.cos(th),
+      y: cm.aph * Math.sin(th),
+      vx: -Math.sin(th) * vAph,
+      vy: Math.cos(th) * vAph,
+      radius: 2.5,
+      kind: BODY_KIND.Ice,
     });
   }
 

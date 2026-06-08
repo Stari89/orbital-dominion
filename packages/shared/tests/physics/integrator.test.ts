@@ -3,10 +3,7 @@ import { G, DT } from '../../src/physics/constants';
 import { stepSimulation } from '../../src/physics/integrator';
 import { SimState } from '../../src/physics/types';
 
-function createSimState(
-  bodyCount: number,
-  particleCount: number = 0
-): SimState {
+function createSimState(bodyCount: number, particleCount: number = 0): SimState {
   return {
     bodies: {
       count: bodyCount,
@@ -48,7 +45,7 @@ describe('Velocity Verlet Integrator', () => {
 
       // Particle in circular orbit: r = 1
       const orbitRadius = 1.0;
-      const orbitalVelocity = Math.sqrt(G * state.bodies.mass[0]! / orbitRadius);
+      const orbitalVelocity = Math.sqrt((G * state.bodies.mass[0]!) / orbitRadius);
 
       state.particles.id[0] = 101;
       state.particles.x[0] = orbitRadius;
@@ -57,18 +54,14 @@ describe('Velocity Verlet Integrator', () => {
       state.particles.vy[0] = orbitalVelocity;
       state.particles.active[0] = 1;
 
-      const initialRadius = Math.sqrt(
-        state.particles.x[0]! ** 2 + state.particles.y[0]! ** 2
-      );
+      const initialRadius = Math.sqrt(state.particles.x[0]! ** 2 + state.particles.y[0]! ** 2);
 
       // Run for 1000 ticks
       for (let i = 0; i < 1000; i++) {
         stepSimulation(state, DT);
       }
 
-      const finalRadius = Math.sqrt(
-        state.particles.x[0]! ** 2 + state.particles.y[0]! ** 2
-      );
+      const finalRadius = Math.sqrt(state.particles.x[0]! ** 2 + state.particles.y[0]! ** 2);
 
       // Verify radius stays within 1% of initial
       const radiusError = Math.abs(finalRadius - initialRadius) / initialRadius;
@@ -90,7 +83,7 @@ describe('Velocity Verlet Integrator', () => {
 
       // Particle in circular orbit
       const orbitRadius = 1.0;
-      const orbitalVelocity = Math.sqrt(G * state.bodies.mass[0]! / orbitRadius);
+      const orbitalVelocity = Math.sqrt((G * state.bodies.mass[0]!) / orbitRadius);
 
       state.particles.id[0] = 101;
       state.particles.x[0] = orbitRadius;
@@ -111,8 +104,7 @@ describe('Velocity Verlet Integrator', () => {
         // Kinetic energy of particles (unit mass)
         for (let i = 0; i < state.particles.count; i++) {
           if (!state.particles.active[i]) continue;
-          const vSq =
-            state.particles.vx[i]! ** 2 + state.particles.vy[i]! ** 2;
+          const vSq = state.particles.vx[i]! ** 2 + state.particles.vy[i]! ** 2;
           energy += 0.5 * vSq;
         }
 
@@ -169,7 +161,7 @@ describe('Velocity Verlet Integrator', () => {
       state.bodies.y[0] = 0;
 
       // Circular orbit velocity for binary: v = sqrt(G * m / (2r)) for each
-      const orbitalVelocity = Math.sqrt(G * mass / separation);
+      const orbitalVelocity = Math.sqrt((G * mass) / separation);
       state.bodies.vx[0] = 0;
       state.bodies.vy[0] = orbitalVelocity;
 

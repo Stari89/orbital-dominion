@@ -14,7 +14,7 @@ export interface BodyVisual {
   label: Text;
   worldX: number;
   worldY: number;
-  seed: number;        // == body id; seeds the surface
+  seed: number; // == body id; seeds the surface
   kind: BodyKind;
   worldRadius: number;
 }
@@ -24,12 +24,18 @@ const STAR_LIGHT: Vec3 = { x: 1, y: 0, z: 0 }; // stars are self-lit; any consta
 
 function kindColor(kind: BodyKind): number {
   switch (kind) {
-    case 'star': return COLORS.star;
-    case 'planet': return COLORS.planet;
-    case 'gasgiant': return 0xd9b87a;
-    case 'desert': return 0xb5663a;
-    case 'ice': return 0xb9c2c8;
-    default: return COLORS.moon; // moon
+    case 'star':
+      return COLORS.star;
+    case 'planet':
+      return COLORS.planet;
+    case 'gasgiant':
+      return 0xd9b87a;
+    case 'desert':
+      return 0xb5663a;
+    case 'ice':
+      return 0xb9c2c8;
+    default:
+      return COLORS.moon; // moon
   }
 }
 
@@ -60,8 +66,16 @@ export function createBodyVisual(id: number, kind: BodyKind, radius: number, nam
   container.addChild(glow, sprite, blip, label);
 
   return {
-    container, glow, sprite, blip, label,
-    worldX: 0, worldY: 0, seed: id, kind, worldRadius: radius,
+    container,
+    glow,
+    sprite,
+    blip,
+    label,
+    worldX: 0,
+    worldY: 0,
+    seed: id,
+    kind,
+    worldRadius: radius,
   };
 }
 
@@ -87,8 +101,7 @@ export function updateBodyVisual(
 
   const margin = 50;
   vis.container.visible =
-    pos.sx > -margin && pos.sx < screenW + margin &&
-    pos.sy > -margin && pos.sy < screenH + margin;
+    pos.sx > -margin && pos.sx < screenW + margin && pos.sy > -margin && pos.sy < screenH + margin;
 
   const diameter = 2 * vis.worldRadius * camera.zoom;
   const tier = selectTier(diameter, vis.kind);

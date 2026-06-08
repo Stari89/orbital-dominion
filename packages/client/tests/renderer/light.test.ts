@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  lightDirection, lightBucket, cloudBucket, bodyTextureKey, LIGHT_BUCKETS,
+  lightDirection,
+  lightBucket,
+  cloudBucket,
+  bodyTextureKey,
+  LIGHT_BUCKETS,
 } from '../../src/renderer/body-shading';
 
 describe('lightDirection (image-space: +y is down)', () => {

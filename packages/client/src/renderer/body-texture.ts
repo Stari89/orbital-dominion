@@ -1,8 +1,6 @@
 import { Texture, CanvasSource } from 'pixi.js';
 import type { BodyKind, Vec3 } from './body-shading';
-import {
-  renderBodyPixels, featuresForTier, lightBucket, cloudBucket, bodyTextureKey,
-} from './body-shading';
+import { renderBodyPixels, featuresForTier, lightBucket, cloudBucket, bodyTextureKey } from './body-shading';
 
 interface Entry {
   canvas: HTMLCanvasElement;
@@ -20,14 +18,7 @@ interface Entry {
 export class BodyTextureCache {
   private entries = new Map<string, Entry>();
 
-  get(
-    bodyId: number,
-    kind: BodyKind,
-    seed: number,
-    tier: number,
-    light: Vec3,
-    cloudPhase: number,
-  ): Texture {
+  get(bodyId: number, kind: BodyKind, seed: number, tier: number, light: Vec3, cloudPhase: number): Texture {
     const ek = `${bodyId}:${tier}`;
     let e = this.entries.get(ek);
     if (!e) {
@@ -45,7 +36,12 @@ export class BodyTextureCache {
     const key = bodyTextureKey(bodyId, tier, lightBucket(light), cloudBucket(cloudPhase));
     if (e.lastKey !== key) {
       const pixels = renderBodyPixels({
-        res: tier, kind, seed, light, features: featuresForTier(tier), cloudPhase,
+        res: tier,
+        kind,
+        seed,
+        light,
+        features: featuresForTier(tier),
+        cloudPhase,
       });
       // renderBodyPixels always allocates a plain ArrayBuffer-backed array; the cast
       // only bridges lib.dom's stricter generic on the ImageData constructor.
@@ -69,7 +65,9 @@ export function getGlowTexture(color: number): Texture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const r = size / 2;
-  const cr = (color >> 16) & 255, cg = (color >> 8) & 255, cb = color & 255;
+  const cr = (color >> 16) & 255,
+    cg = (color >> 8) & 255,
+    cb = color & 255;
   const g = ctx.createRadialGradient(r, r, 0, r, r, r);
   g.addColorStop(0, `rgba(${cr},${cg},${cb},0.55)`);
   g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);

@@ -16,22 +16,23 @@
 
 ## File Structure
 
-| File | Responsibility | Action |
-|---|---|---|
-| `package.json` (root) | Deps + lint/format scripts + lint-staged + prepare | Modify |
-| `eslint.config.js` (root) | The entire flat config | Create |
-| `prettier.config.js` (root) | Prettier options | Create |
-| `.prettierignore` (root) | Paths Prettier skips | Create |
-| `.editorconfig` (root) | Editor defaults | Create |
-| `.husky/pre-commit` | Runs lint-staged | Create |
-| `.github/workflows/ci.yml` | Add `lint` job | Modify |
-| Various `packages/*/src/**` | Fix violations surfaced by the new config | Modify |
+| File                        | Responsibility                                     | Action |
+| --------------------------- | -------------------------------------------------- | ------ |
+| `package.json` (root)       | Deps + lint/format scripts + lint-staged + prepare | Modify |
+| `eslint.config.js` (root)   | The entire flat config                             | Create |
+| `prettier.config.js` (root) | Prettier options                                   | Create |
+| `.prettierignore` (root)    | Paths Prettier skips                               | Create |
+| `.editorconfig` (root)      | Editor defaults                                    | Create |
+| `.husky/pre-commit`         | Runs lint-staged                                   | Create |
+| `.github/workflows/ci.yml`  | Add `lint` job                                     | Modify |
+| Various `packages/*/src/**` | Fix violations surfaced by the new config          | Modify |
 
 ---
 
 ## Task 1: Dependencies
 
 **Files:**
+
 - Modify: `package.json` (root) — `devDependencies`
 
 - [ ] **Step 1: Replace lint devDependencies**
@@ -77,6 +78,7 @@ git commit -m "chore: add eslint flat-config + prettier toolchain deps"
 ## Task 2: Prettier + EditorConfig
 
 **Files:**
+
 - Create: `prettier.config.js`, `.prettierignore`, `.editorconfig`
 - Modify: `package.json` (root) — add `format` / `format:check` scripts
 
@@ -152,6 +154,7 @@ git commit -m "chore: add Prettier config and format codebase"
 ## Task 3: ESLint flat config + autofix
 
 **Files:**
+
 - Create: `eslint.config.js` (root)
 - Modify: `package.json` (root) — `lint` / `lint:fix` scripts
 
@@ -272,6 +275,7 @@ git commit -m "chore: add ESLint flat config and apply autofixes"
 ## Task 4: Drive lint to zero
 
 **Files:**
+
 - Modify: whichever `packages/*/src/**/*.ts` files ESLint reports.
 
 Goal: `npm run lint` exits 0 with zero errors and zero warnings.
@@ -357,6 +361,7 @@ git commit -m "fix: resolve strict type-aware lint violations"
 ## Task 5: Determinism guardrails
 
 **Files:**
+
 - Modify: `eslint.config.js` — add a determinism block before the Prettier block.
 
 - [ ] **Step 1: Add the determinism block** to `eslint.config.js`, immediately before block 7 (`prettier`):
@@ -418,6 +423,7 @@ git commit -m "chore: enforce determinism guardrails in sim/combat code via lint
 ## Task 6: Pre-commit hook (husky + lint-staged)
 
 **Files:**
+
 - Create: `.husky/pre-commit`
 - Modify: `package.json` (root) — `prepare` script + `lint-staged` config
 
@@ -453,6 +459,7 @@ printf '\nconst   x=1;\n' >> packages/shared/src/index.ts
 git add packages/shared/src/index.ts
 git commit -m "test: verify pre-commit hook"
 ```
+
 Expected: lint-staged runs, reformats/fixes the staged file; commit succeeds with the file already cleaned (no `const   x=1;` left).
 
 - [ ] **Step 5: Undo the throwaway commit and change**
@@ -462,6 +469,7 @@ git reset --soft HEAD~1
 git checkout packages/shared/src/index.ts
 git restore --staged packages/shared/src/index.ts
 ```
+
 Expected: `git status` clean except staged tooling files; `npm run lint` exits 0.
 
 - [ ] **Step 6: Commit the hook setup**
@@ -476,30 +484,31 @@ git commit -m "chore: add husky pre-commit running lint-staged"
 ## Task 7: CI lint gate
 
 **Files:**
+
 - Modify: `.github/workflows/ci.yml` — add a `lint` job.
 
 - [ ] **Step 1: Add a `lint` job** alongside the existing `verify` job (same indentation level, under `jobs:`):
 
 ```yaml
-  lint:
-    name: lint & format
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+lint:
+  name: lint & format
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+    - name: Install dependencies
+      run: npm ci
 
-      - name: Lint
-        run: npm run lint
+    - name: Lint
+      run: npm run lint
 
-      - name: Format check
-        run: npm run format:check
+    - name: Format check
+      run: npm run format:check
 ```
 
 - [ ] **Step 2: Validate YAML locally**
@@ -521,6 +530,7 @@ git commit -m "ci: gate on lint and format:check"
 - [ ] **Step 1: Full clean-tree check**
 
 Run each, all must pass:
+
 ```bash
 npm run lint          # exit 0, 0 errors, 0 warnings
 npm run format:check  # exit 0
