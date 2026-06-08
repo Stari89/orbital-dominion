@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { connect, send } from '../../src/network';
 import type { SerializedSimState } from '@the-game/shared';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { connect, send } from '../../src/network';
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];

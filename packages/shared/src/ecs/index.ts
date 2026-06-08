@@ -1,10 +1,10 @@
-export { OWNER_NEUTRAL, OWNER_PLAYER1, OWNER_PLAYER2, Faction, UnitType } from './types';
-export type { GameState, PlayerState } from './types';
-export { createGameState } from './game-state';
+export * from './combat/index';
 export type { GameConfig } from './game-state';
-export type { UnitStats } from './units';
-export { getUnitStats } from './units';
+export { createGameState } from './game-state';
+export { applyDamage, heal, isAlive } from './health';
 export type { SpawnParams } from './spawn';
 export { spawnEntity } from './spawn';
-export { applyDamage, heal, isAlive } from './health';
-export * from './combat/index';
+export type { GameState, PlayerState } from './types';
+export { Faction, OWNER_NEUTRAL, OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from './types';
+export type { UnitStats } from './units';
+export { getUnitStats } from './units';

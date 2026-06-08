@@ -18,7 +18,7 @@ export interface WeaponStats {
   energyCost: number; // energy drained per shot (Hegemony only)
 }
 
-const WEAPON_ENTRIES: ReadonlyArray<readonly [number, WeaponStats]> = [
+const WEAPON_ENTRIES: readonly (readonly [number, WeaponStats])[] = [
   // Hegemony — energy weapons
   [
     UnitType.Monolith,

@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { createSimState, addBody, addParticle } from '../../src/physics/simulation';
-import { stepSimulation } from '../../src/physics/integrator';
-import { applyThrust } from '../../src/physics/delta-v';
+import { describe, expect, it } from 'vitest';
+
 import { G } from '../../src/physics/constants';
+import { applyThrust } from '../../src/physics/delta-v';
+import { stepSimulation } from '../../src/physics/integrator';
+import { addBody, addParticle, createSimState } from '../../src/physics/simulation';
 
 describe('full orbital scenario: planet-moon with satellite', () => {
   it('satellite maintains stable orbit around planet while moon orbits', () => {

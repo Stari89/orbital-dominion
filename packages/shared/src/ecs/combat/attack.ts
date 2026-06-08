@@ -1,6 +1,6 @@
-import type { GameState } from '../types';
-import { WeaponType, getWeaponStats } from './weapons';
 import { applyDamage } from '../health';
+import type { GameState } from '../types';
+import { getWeaponStats, WeaponType } from './weapons';
 
 export interface ProjectileSpawn {
   sourceIdx: number; // who fired

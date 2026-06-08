@@ -1,2 +1,2 @@
-export { createInputState, bindInputHandlers } from './controls';
 export type { InputState } from './controls';
+export { bindInputHandlers, createInputState } from './controls';

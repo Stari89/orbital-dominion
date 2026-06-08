@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { computeBodyAccelerations, computeParticleAccelerations } from '../../src/physics/gravity';
+import { describe, expect, it } from 'vitest';
+
 import { G } from '../../src/physics/constants';
+import { computeBodyAccelerations, computeParticleAccelerations } from '../../src/physics/gravity';
 
 describe('computeBodyAccelerations', () => {
   it('computes mutual gravitational acceleration between two bodies', () => {

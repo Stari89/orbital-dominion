@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
-import { createGameState } from '../../../src/ecs/game-state';
-import { spawnEntity } from '../../../src/ecs/spawn';
+import { describe, expect, it } from 'vitest';
+
+import type { ProjectileSpawn } from '../../../src/ecs/combat/attack';
 import { spawnProjectiles, tickProjectiles } from '../../../src/ecs/combat/projectiles';
 import { WeaponType } from '../../../src/ecs/combat/weapons';
-import { UnitType, OWNER_PLAYER1, OWNER_PLAYER2 } from '../../../src/ecs/types';
-import type { ProjectileSpawn } from '../../../src/ecs/combat/attack';
+import { createGameState } from '../../../src/ecs/game-state';
+import { spawnEntity } from '../../../src/ecs/spawn';
+import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '../../../src/ecs/types';
 
 describe('projectile system', () => {
   describe('spawnProjectiles', () => {

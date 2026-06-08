@@ -1,10 +1,11 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
-import type { Camera } from './camera';
-import { worldToScreen } from './camera';
+
 import { COLORS, FONTS } from '../style/theme';
 import type { BodyKind, Vec3 } from './body-shading';
-import { selectTier, lightDirection } from './body-shading';
+import { lightDirection, selectTier } from './body-shading';
 import { BodyTextureCache, getGlowTexture } from './body-texture';
+import type { Camera } from './camera';
+import { worldToScreen } from './camera';
 
 export interface BodyVisual {
   container: Container;

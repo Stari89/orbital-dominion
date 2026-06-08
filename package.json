@@ -2,13 +2,15 @@
   "name": "the-game",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
     "dev": "echo 'TODO: orchestrate dev'",
     "build": "npm run -w packages/shared build",
-    "lint": "eslint packages/*/src/",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "typecheck": "tsc -b packages/server packages/client",
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { G } from '@the-game/shared';
+import { describe, expect, it } from 'vitest';
+
 import { createMatch } from '../src/match';
 
 describe('createMatch', () => {

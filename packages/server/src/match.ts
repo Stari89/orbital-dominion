@@ -1,23 +1,23 @@
+import type { SerializedSimState, ThrustCommand } from '@the-game/shared';
 import {
   addBody,
   applyThrust,
-  DT,
-  G,
-  stepSimulation,
-  TICK_RATE,
-  createGameState,
-  spawnEntity,
   BODY_KIND,
+  createGameState,
+  DT,
+  Faction,
+  G,
   OWNER_PLAYER1,
   OWNER_PLAYER2,
-  UnitType,
-  Faction,
-  updateTargeting,
   processAttacks,
+  spawnEntity,
   spawnProjectiles,
+  stepSimulation,
+  TICK_RATE,
   tickProjectiles,
+  UnitType,
+  updateTargeting,
 } from '@the-game/shared';
-import type { ThrustCommand, SerializedSimState } from '@the-game/shared';
 
 type MatchState = ReturnType<typeof createGameState>;
 
@@ -284,6 +284,10 @@ export function tickMatch(match: Match): void {
 }
 
 export function startMatchLoop(match: Match): () => void {
-  const interval = setInterval(() => tickMatch(match), 1000 / TICK_RATE);
-  return () => clearInterval(interval);
+  const interval = setInterval(() => {
+    tickMatch(match);
+  }, 1000 / TICK_RATE);
+  return () => {
+    clearInterval(interval);
+  };
 }

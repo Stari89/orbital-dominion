@@ -1,4 +1,4 @@
-import type { ClientMessage, ServerMessage, SerializedSimState } from '@the-game/shared';
+import type { ClientMessage, SerializedSimState, ServerMessage } from '@the-game/shared';
 
 export interface Connection {
   ws: WebSocket;

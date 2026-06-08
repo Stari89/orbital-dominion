@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { computeL1, computeL2, computeL3, computeL4, computeL5 } from '../../src/physics/lagrange';
 
 describe('Lagrange points for two-body system', () => {

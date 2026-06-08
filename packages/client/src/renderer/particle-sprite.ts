@@ -1,7 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
+
+import { COLORS } from '../style/theme';
 import type { Camera } from './camera';
 import { worldToScreen } from './camera';
-import { COLORS } from '../style/theme';
 
 const TRAIL_LENGTH = 30;
 
@@ -9,7 +10,7 @@ export interface ParticleVisual {
   container: Container;
   dot: Graphics;
   trail: Graphics;
-  positions: Array<{ x: number; y: number }>;
+  positions: { x: number; y: number }[];
   trailHead: number;
   selected: boolean;
 }

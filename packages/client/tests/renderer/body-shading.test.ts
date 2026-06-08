@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { bodyKind, bodyKindFromId, massToRadius, nextPow2, selectTier, maxTier } from '../../src/renderer/body-shading';
+
+import { bodyKind, bodyKindFromId, massToRadius, maxTier, nextPow2, selectTier } from '../../src/renderer/body-shading';
 
 describe('bodyKindFromId', () => {
   it('maps numeric kind ids to kind strings', () => {

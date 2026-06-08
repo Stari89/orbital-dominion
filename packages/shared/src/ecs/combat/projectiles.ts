@@ -1,9 +1,9 @@
+import { addParticle } from '../../physics/simulation';
+import { applyDamage } from '../health';
 import type { GameState } from '../types';
 import { UnitType } from '../types';
-import { WeaponType } from './weapons';
-import { applyDamage } from '../health';
 import type { ProjectileSpawn } from './attack';
-import { addParticle } from '../../physics/simulation';
+import { WeaponType } from './weapons';
 
 const HIT_RADIUS = 2.0;
 const HIT_RADIUS_SQ = HIT_RADIUS * HIT_RADIUS;

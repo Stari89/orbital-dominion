@@ -1,5 +1,5 @@
-import { SimState } from './types';
 import { computeBodyAccelerations, computeParticleAccelerations } from './gravity';
+import { SimState } from './types';
 
 // Module-level temporary arrays for body accelerations
 let bodyAx: Float64Array<ArrayBuffer> = new Float64Array(256);

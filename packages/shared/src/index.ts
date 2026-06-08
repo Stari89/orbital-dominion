@@ -1,3 +1,3 @@
-export * from './physics/index';
-export * from './network/index';
 export * from './ecs/index';
+export * from './network/index';
+export * from './physics/index';

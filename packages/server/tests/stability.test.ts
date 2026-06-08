@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
 import { G } from '@the-game/shared';
+import { describe, expect, it } from 'vitest';
+
 import { createMatch, tickMatch } from '../src/match';
 describe('system stability', () => {
   it('stays bound for 3000 ticks', () => {

@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { G, DT } from '../../src/physics/constants';
+import { describe, expect, it } from 'vitest';
+
+import { DT, G } from '../../src/physics/constants';
 import { stepSimulation } from '../../src/physics/integrator';
 import { SimState } from '../../src/physics/types';
 

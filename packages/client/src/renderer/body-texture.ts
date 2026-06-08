@@ -1,6 +1,7 @@
-import { Texture, CanvasSource } from 'pixi.js';
+import { CanvasSource, Texture } from 'pixi.js';
+
 import type { BodyKind, Vec3 } from './body-shading';
-import { renderBodyPixels, featuresForTier, lightBucket, cloudBucket, bodyTextureKey } from './body-shading';
+import { bodyTextureKey, cloudBucket, featuresForTier, lightBucket, renderBodyPixels } from './body-shading';
 
 interface Entry {
   canvas: HTMLCanvasElement;

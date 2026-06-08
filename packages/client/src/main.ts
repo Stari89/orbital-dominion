@@ -1,30 +1,30 @@
-import { Application, Container } from 'pixi.js';
-import { deserializeState, TICK_RATE } from '@the-game/shared';
 import type { SimState } from '@the-game/shared';
+import { deserializeState, TICK_RATE } from '@the-game/shared';
+import { Application, Container } from 'pixi.js';
 
 type GameState = ReturnType<typeof deserializeState>;
+import { bindInputHandlers, createInputState } from './input';
+import { connect, send } from './network';
+import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
 import {
+  bodyKindFromId,
+  createBodyVisual,
   createCamera,
   createGrid,
-  updateGrid,
-  createBodyVisual,
-  updateBodyVisual,
-  createParticleVisual,
-  updateParticleVisual,
-  setParticleSelected,
   createInterpolationState,
-  pushSnapshot,
-  setAlpha,
+  createParticleVisual,
   getBodyPosition,
   getParticlePosition,
+  pushSnapshot,
   screenToWorld,
-  bodyKindFromId,
+  setAlpha,
+  setParticleSelected,
+  updateBodyVisual,
+  updateGrid,
+  updateParticleVisual,
 } from './renderer';
-import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
-import { createInputState, bindInputHandlers } from './input';
-import { createHud, updateHud } from './ui';
 import { COLORS } from './style/theme';
-import { connect, send } from './network';
+import { createHud, updateHud } from './ui';
 
 const BODY_NAMES = [
   'Sol',
@@ -120,7 +120,7 @@ async function boot(): Promise<void> {
 
   const inputState = createInputState();
   const getScreenSize = () => ({ w: app.screen.width, h: app.screen.height });
-  bindInputHandlers(app.canvas as HTMLCanvasElement, camera, inputState, getScreenSize);
+  bindInputHandlers(app.canvas, camera, inputState, getScreenSize);
 
   const conn = connect('ws://localhost:4000');
 
@@ -131,7 +131,7 @@ async function boot(): Promise<void> {
   const clearSelection = (): void => {
     const selected = inputState.selectedParticle;
     if (selected !== null && particleVisuals[selected]) {
-      setParticleSelected(particleVisuals[selected]!, false);
+      setParticleSelected(particleVisuals[selected], false);
     }
     inputState.selectedParticle = null;
   };
@@ -189,7 +189,7 @@ async function boot(): Promise<void> {
     { capture: true },
   );
 
-  (app.canvas as HTMLCanvasElement).addEventListener('click', (event: MouseEvent) => {
+  app.canvas.addEventListener('click', (event: MouseEvent) => {
     if (event.button !== 0 || currentState === null) {
       return;
     }

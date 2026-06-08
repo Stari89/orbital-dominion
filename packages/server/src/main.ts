@@ -1,6 +1,7 @@
+import { TICK_RATE } from '@the-game/shared';
+
 import { createMatch, startMatchLoop } from './match';
 import { createGameServer } from './network/ws-server';
-import { TICK_RATE } from '@the-game/shared';
 
 const PORT = 4000;
 

@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { createSimState, addBody, addParticle } from '../../src/physics/simulation';
+import { describe, expect, it } from 'vitest';
+
 import { stepSimulation } from '../../src/physics/integrator';
+import { addBody, addParticle, createSimState } from '../../src/physics/simulation';
 
 describe('createSimState', () => {
   it('creates an empty simulation state with given capacity', () => {

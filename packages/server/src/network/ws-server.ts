@@ -1,4 +1,5 @@
 import type { ServerWebSocket } from 'bun';
+
 import type { Match } from '../match';
 import { serializeState } from '../match';
 import type { ClientMessage, ServerMessage } from './protocol';

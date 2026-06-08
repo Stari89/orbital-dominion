@@ -1,6 +1,6 @@
-import { createSimState } from '../physics/simulation';
 import type { SimConfig } from '../physics/simulation';
-import type { GameState, PlayerState } from './types';
+import { createSimState } from '../physics/simulation';
+import type { GameState } from './types';
 import { Faction } from './types';
 
 export interface GameConfig extends SimConfig {

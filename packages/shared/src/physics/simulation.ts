@@ -1,4 +1,4 @@
-import type { SimState, Body, Particle } from './types';
+import type { Body, Particle, SimState } from './types';
 import { BODY_KIND } from './types';
 
 export interface SimConfig {
