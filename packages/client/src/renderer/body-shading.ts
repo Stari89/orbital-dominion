@@ -10,12 +10,18 @@ export function bodyKind(mass: number): BodyKind {
 /** Map a numeric BODY_KIND id to the kind string. */
 export function bodyKindFromId(kind: number): BodyKind {
   switch (kind) {
-    case 0: return 'star';
-    case 2: return 'moon';
-    case 3: return 'gasgiant';
-    case 4: return 'desert';
-    case 5: return 'ice';
-    default: return 'planet'; // 1
+    case 0:
+      return 'star';
+    case 2:
+      return 'moon';
+    case 3:
+      return 'gasgiant';
+    case 4:
+      return 'desert';
+    case 5:
+      return 'ice';
+    default:
+      return 'planet'; // 1
   }
 }
 
@@ -60,7 +66,11 @@ export function selectTier(diameter: number, kind: BodyKind): number {
   return Math.max(MIN_TIER, Math.min(maxTier(kind), t));
 }
 
-export interface Vec3 { x: number; y: number; z: number; }
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
 
 /**
  * Direction from a body toward the star, in the rasterizer's image space
@@ -71,7 +81,8 @@ export function lightDirection(starX: number, starY: number, bodyX: number, body
   let lx = starX - bodyX;
   let ly = bodyY - starY; // flip world-y (up) to image-y (down)
   const len = Math.hypot(lx, ly) || 1;
-  lx /= len; ly /= len;
+  lx /= len;
+  ly /= len;
   const z = 0.25;
   const m = Math.hypot(lx, ly, z);
   return { x: lx / m, y: ly / m, z: z / m };
@@ -105,11 +116,16 @@ export function hash2(x: number, y: number, seed: number): number {
 
 /** Smoothed value noise in [0,1] from grid-interpolated hashes. */
 export function valueNoise(x: number, y: number, seed: number): number {
-  const xi = Math.floor(x), yi = Math.floor(y);
-  const xf = x - xi, yf = y - yi;
-  const tl = hash2(xi, yi, seed), tr = hash2(xi + 1, yi, seed);
-  const bl = hash2(xi, yi + 1, seed), br = hash2(xi + 1, yi + 1, seed);
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const xi = Math.floor(x),
+    yi = Math.floor(y);
+  const xf = x - xi,
+    yf = y - yi;
+  const tl = hash2(xi, yi, seed),
+    tr = hash2(xi + 1, yi, seed);
+  const bl = hash2(xi, yi + 1, seed),
+    br = hash2(xi + 1, yi + 1, seed);
+  const u = xf * xf * (3 - 2 * xf),
+    v = yf * yf * (3 - 2 * yf);
   const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
   return lerp(lerp(tl, tr, u), lerp(bl, br, u), v);
 }
@@ -119,12 +135,12 @@ type Rgb = [number, number, number];
 /** Color ramps, dark -> light (5 stops each). */
 export const RAMPS = {
   ocean: ['#08203c', '#0e3a66', '#1a5e9c', '#2f88c6', '#6fb6e6'],
-  land:  ['#143f20', '#236a30', '#3f9a3c', '#73c452', '#aee27e'],
-  moon:  ['#2a2d31', '#4c5054', '#74787c', '#9aa0a4', '#cdd2d6'],
-  star:  ['#7a2a00', '#c25400', '#ff8c10', '#ffc23a', '#fff0b0'],
-  gas:  ['#5a3a1a', '#8a5a2a', '#c79a5a', '#e8c98a', '#f5e7c0'],
+  land: ['#143f20', '#236a30', '#3f9a3c', '#73c452', '#aee27e'],
+  moon: ['#2a2d31', '#4c5054', '#74787c', '#9aa0a4', '#cdd2d6'],
+  star: ['#7a2a00', '#c25400', '#ff8c10', '#ffc23a', '#fff0b0'],
+  gas: ['#5a3a1a', '#8a5a2a', '#c79a5a', '#e8c98a', '#f5e7c0'],
   rust: ['#3a1505', '#6a2e10', '#a0552a', '#c8824a', '#e0a877'],
-  ice:  ['#2b3340', '#4a5666', '#74879c', '#a6c0d4', '#e0eef6'],
+  ice: ['#2b3340', '#4a5666', '#74879c', '#a6c0d4', '#e0eef6'],
 } as const;
 
 /** Cloud and night-side city-light colors. */
@@ -184,9 +200,9 @@ export interface RenderOptions {
   res: number;
   kind: BodyKind;
   seed: number;
-  light: Vec3;          // image-space unit vector (ignored for stars)
+  light: Vec3; // image-space unit vector (ignored for stars)
   features?: SurfaceFeatures;
-  cloudPhase?: number;  // drift offset for the cloud layer (default 0 = static)
+  cloudPhase?: number; // drift offset for the cloud layer (default 0 = static)
 }
 
 /**
@@ -200,11 +216,13 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
   const out = new Uint8ClampedArray(res * res * 4);
   const c = (res - 1) / 2;
   const r = res / 2 - 0.5;
-  const f1 = res * 0.19, f2 = res * 0.092;
+  const f1 = res * 0.19,
+    f2 = res * 0.092;
 
   for (let py = 0; py < res; py++) {
     for (let px = 0; px < res; px++) {
-      const dx = (px - c) / r, dy = (py - c) / r;
+      const dx = (px - c) / r,
+        dy = (py - c) / r;
       const d2 = dx * dx + dy * dy;
       if (d2 > 1) continue;
       const dz = Math.sqrt(1 - d2);
@@ -220,8 +238,9 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
         const t = rawLam <= 0 ? 0 : Math.min(1, rawLam / TERMINATOR_WIDTH);
         const level = Math.round(t * (SHADE_BANDS - 1));
         const shade = Math.round((level / (SHADE_BANDS - 1)) * 4);
-        const nz = valueNoise(px / f1 + seed * 3.7, py / f1 + seed * 1.3, seed) * 0.65
-                 + valueNoise(px / f2 + seed, py / f2, seed) * 0.35;
+        const nz =
+          valueNoise(px / f1 + seed * 3.7, py / f1 + seed * 1.3, seed) * 0.65 +
+          valueNoise(px / f2 + seed, py / f2, seed) * 0.35;
 
         if (kind === 'planet') {
           const land = nz > 0.52;
@@ -244,14 +263,17 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
           // rocky: moon / desert / ice. Craters darken; highlands brighten (not moon).
           let idx = shade;
           if (nz > 0.78) idx = Math.max(0, idx - 2);
-          else if (nz < 0.40 && kind !== 'moon') idx = Math.min(4, idx + 1);
+          else if (nz < 0.4 && kind !== 'moon') idx = Math.min(4, idx + 1);
           const ramp = kind === 'desert' ? 'rust' : kind === 'ice' ? 'ice' : 'moon';
           rgb = rampColor(ramp, idx);
         }
       }
 
       const o = (py * res + px) * 4;
-      out[o] = rgb[0]; out[o + 1] = rgb[1]; out[o + 2] = rgb[2]; out[o + 3] = 255;
+      out[o] = rgb[0];
+      out[o + 1] = rgb[1];
+      out[o + 2] = rgb[2];
+      out[o + 3] = 255;
     }
   }
   return out;

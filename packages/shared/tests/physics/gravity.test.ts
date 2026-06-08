@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { computeBodyAccelerations, computeParticleAccelerations } from '../../src/physics/gravity';
+import { describe, expect, it } from 'vitest';
+
 import { G } from '../../src/physics/constants';
+import { computeBodyAccelerations, computeParticleAccelerations } from '../../src/physics/gravity';
 
 describe('computeBodyAccelerations', () => {
   it('computes mutual gravitational acceleration between two bodies', () => {
@@ -51,10 +52,7 @@ describe('computeParticleAccelerations', () => {
     const ax = new Float64Array(1);
     const ay = new Float64Array(1);
 
-    computeParticleAccelerations(
-      bodyCount, bodyMass, bodyX, bodyY,
-      particleCount, px, py, active, ax, ay,
-    );
+    computeParticleAccelerations(bodyCount, bodyMass, bodyX, bodyY, particleCount, px, py, active, ax, ay);
 
     expect(ax[0]).toBeCloseTo(-G, 10);
     expect(ay[0]).toBeCloseTo(0, 10);

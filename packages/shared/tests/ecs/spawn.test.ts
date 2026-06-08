@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { createGameState } from '../../src/ecs/game-state';
 import { spawnEntity } from '../../src/ecs/spawn';
-import { UnitType, OWNER_PLAYER1, OWNER_PLAYER2 } from '../../src/ecs/types';
+import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '../../src/ecs/types';
 
 describe('spawnEntity', () => {
   it('should spawn a unit and fill all component arrays', () => {

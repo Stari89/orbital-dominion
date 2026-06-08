@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { applyThrust } from '../../src/physics/delta-v';
-import { createSimState, addParticle } from '../../src/physics/simulation';
+import { addParticle, createSimState } from '../../src/physics/simulation';
 
 describe('applyThrust', () => {
   it('applies delta-v and reduces fuel', () => {

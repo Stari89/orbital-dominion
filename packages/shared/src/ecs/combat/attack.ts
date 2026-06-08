@@ -1,13 +1,13 @@
-import type { GameState } from '../types';
-import { WeaponType, getWeaponStats } from './weapons';
 import { applyDamage } from '../health';
+import type { GameState } from '../types';
+import { getWeaponStats, WeaponType } from './weapons';
 
 export interface ProjectileSpawn {
-  sourceIdx: number;      // who fired
-  targetIdx: number;      // who to aim at
-  damage: number;         // damage on hit
-  speed: number;          // projectile speed
-  weaponType: number;     // WeaponType.Kinetic or WeaponType.Missile
+  sourceIdx: number; // who fired
+  targetIdx: number; // who to aim at
+  damage: number; // damage on hit
+  speed: number; // projectile speed
+  weaponType: number; // WeaponType.Kinetic or WeaponType.Missile
 }
 
 /**
@@ -18,7 +18,7 @@ export interface ProjectileSpawn {
  * Returns array of projectiles to spawn.
  */
 export function processAttacks(state: GameState, dt: number): ProjectileSpawn[] {
-  const { target, cooldown, weaponType, unitType, hp, energy, owner } = state;
+  const { target, cooldown, weaponType, unitType, hp, energy } = state;
   const { active } = state.sim.particles;
   const count = state.sim.particles.count;
   const spawns: ProjectileSpawn[] = [];

@@ -1,9 +1,10 @@
-import { describe, it, expect } from 'vitest';
-import { createGameState } from '../../../src/ecs/game-state';
-import { spawnEntity } from '../../../src/ecs/spawn';
+import { describe, expect, it } from 'vitest';
+
 import { updateTargeting } from '../../../src/ecs/combat/targeting';
 import { WeaponType } from '../../../src/ecs/combat/weapons';
-import { UnitType, OWNER_PLAYER1, OWNER_PLAYER2 } from '../../../src/ecs/types';
+import { createGameState } from '../../../src/ecs/game-state';
+import { spawnEntity } from '../../../src/ecs/spawn';
+import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '../../../src/ecs/types';
 
 describe('targeting system', () => {
   describe('updateTargeting', () => {
@@ -21,7 +22,7 @@ describe('targeting system', () => {
       });
 
       // Enemy 1 at (20, 0) — distance 20, in range
-      const enemy1 = spawnEntity(state, {
+      const _enemy1 = spawnEntity(state, {
         owner: OWNER_PLAYER2,
         unitType: UnitType.FrameA,
         x: 20,
@@ -60,7 +61,7 @@ describe('targeting system', () => {
       });
 
       // Friendly unit at (10, 0)
-      const friendly = spawnEntity(state, {
+      const _friendly = spawnEntity(state, {
         owner: OWNER_PLAYER1,
         unitType: UnitType.Monolith,
         x: 10,
@@ -89,7 +90,7 @@ describe('targeting system', () => {
       });
 
       // Enemy at (50, 0) — distance 50, outside range
-      const enemy = spawnEntity(state, {
+      const _enemy = spawnEntity(state, {
         owner: OWNER_PLAYER2,
         unitType: UnitType.FrameA,
         x: 50,
@@ -288,7 +289,7 @@ describe('targeting system', () => {
       });
 
       // Enemy at (41, 0) — just outside range
-      const enemy = spawnEntity(state, {
+      const _enemy2 = spawnEntity(state, {
         owner: OWNER_PLAYER2,
         unitType: UnitType.FrameA,
         x: 41,

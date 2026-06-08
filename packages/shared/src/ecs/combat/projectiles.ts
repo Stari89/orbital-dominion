@@ -1,9 +1,9 @@
+import { addParticle } from '../../physics/simulation';
+import { applyDamage } from '../health';
 import type { GameState } from '../types';
 import { UnitType } from '../types';
-import { WeaponType } from './weapons';
-import { applyDamage } from '../health';
 import type { ProjectileSpawn } from './attack';
-import { addParticle } from '../../physics/simulation';
+import { WeaponType } from './weapons';
 
 const HIT_RADIUS = 2.0;
 const HIT_RADIUS_SQ = HIT_RADIUS * HIT_RADIUS;
@@ -25,9 +25,9 @@ export function spawnProjectiles(state: GameState, spawns: ProjectileSpawn[]): v
     const dx = tx - sx;
     const dy = ty - sy;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    
+
     if (dist === 0) continue; // skip degenerate case
-    
+
     const nx = dx / dist;
     const ny = dy / dist;
 
@@ -55,7 +55,7 @@ export function spawnProjectiles(state: GameState, spawns: ProjectileSpawn[]): v
     state.maxHp[idx] = 1;
     state.weaponType[idx] = WeaponType.None; // projectiles don't have weapons
     state.target[idx] = -1;
-    
+
     // Projectile-specific
     state.projectileSource[idx] = state.owner[spawn.sourceIdx]!;
     state.projectileDamage[idx] = spawn.damage;

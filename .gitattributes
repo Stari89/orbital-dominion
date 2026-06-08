@@ -1,0 +1,15 @@
+# Normalize all text files to LF in the working tree and the repository,
+# regardless of the contributor's core.autocrlf setting. Keeps Prettier
+# (endOfLine: lf) and .editorconfig (end_of_line = lf) consistent on every OS.
+* text=auto eol=lf
+
+# Binary file types Git must never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

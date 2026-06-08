@@ -1,5 +1,5 @@
-import { SimState } from './types';
 import { computeBodyAccelerations, computeParticleAccelerations } from './gravity';
+import { SimState } from './types';
 
 // Module-level temporary arrays for body accelerations
 let bodyAx: Float64Array<ArrayBuffer> = new Float64Array(256);
@@ -93,7 +93,7 @@ export function stepParticles(state: SimState, dt: number): void {
     py,
     active,
     particleAx,
-    particleAy
+    particleAy,
   );
 
   // Step 2: Update positions and half-update velocities
@@ -128,7 +128,7 @@ export function stepParticles(state: SimState, dt: number): void {
     py,
     active,
     tempParticleAx,
-    tempParticleAy
+    tempParticleAy,
   );
 
   // Step 4: Final velocity update

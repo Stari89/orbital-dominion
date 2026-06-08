@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  renderBodyPixels, featuresForTier, lightDirection, CITY_LIGHT,
-} from '../../src/renderer/body-shading';
+
+import { CITY_LIGHT, featuresForTier, lightDirection, renderBodyPixels } from '../../src/renderer/body-shading';
 
 function alphaAt(buf: Uint8ClampedArray, res: number, px: number, py: number): number {
   return buf[(py * res + px) * 4 + 3]!;
@@ -74,8 +73,15 @@ describe('new body kinds', () => {
     const res = 48;
     const buf = renderBodyPixels({ res, kind: 'gasgiant', seed: 2, light });
     const rowAvg = (ry: number) => {
-      let sum = 0, n = 0;
-      for (let px = 0; px < res; px++) { const o = (ry * res + px) * 4; if (buf[o + 3]! > 0) { sum += buf[o]!; n++; } }
+      let sum = 0,
+        n = 0;
+      for (let px = 0; px < res; px++) {
+        const o = (ry * res + px) * 4;
+        if (buf[o + 3]! > 0) {
+          sum += buf[o]!;
+          n++;
+        }
+      }
       return n ? sum / n : 0;
     };
     expect(Math.abs(rowAvg(18) - rowAvg(30))).toBeGreaterThan(4);
@@ -87,20 +93,33 @@ describe('night-side city lights', () => {
     let litCountHigh = 0;
     let litCountLow = 0;
     for (let seed = 0; seed < 24; seed++) {
-      const hi = renderBodyPixels({ res: 128, kind: 'planet', seed, light: lightRight, features: featuresForTier(128) });
+      const hi = renderBodyPixels({
+        res: 128,
+        kind: 'planet',
+        seed,
+        light: lightRight,
+        features: featuresForTier(128),
+      });
       const lo = renderBodyPixels({ res: 32, kind: 'planet', seed, light: lightRight, features: featuresForTier(32) });
-      for (let py = 0; py < 128; py++) for (let px = 0; px < 128; px++) {
-        const o = (py * 128 + px) * 4;
-        if (hi[o] === CITY_LIGHT[0] && hi[o + 1] === CITY_LIGHT[1] && hi[o + 2] === CITY_LIGHT[2] && hi[o + 3] === 255) {
-          litCountHigh++;
-          expect(px).toBeLessThan(64); // left half = night (light comes from +x)
+      for (let py = 0; py < 128; py++)
+        for (let px = 0; px < 128; px++) {
+          const o = (py * 128 + px) * 4;
+          if (
+            hi[o] === CITY_LIGHT[0] &&
+            hi[o + 1] === CITY_LIGHT[1] &&
+            hi[o + 2] === CITY_LIGHT[2] &&
+            hi[o + 3] === 255
+          ) {
+            litCountHigh++;
+            expect(px).toBeLessThan(64); // left half = night (light comes from +x)
+          }
         }
-      }
       for (let i = 0; i < lo.length; i += 4) {
-        if (lo[i] === CITY_LIGHT[0] && lo[i + 1] === CITY_LIGHT[1] && lo[i + 2] === CITY_LIGHT[2] && lo[i + 3] === 255) litCountLow++;
+        if (lo[i] === CITY_LIGHT[0] && lo[i + 1] === CITY_LIGHT[1] && lo[i + 2] === CITY_LIGHT[2] && lo[i + 3] === 255)
+          litCountLow++;
       }
     }
     expect(litCountHigh).toBeGreaterThan(0); // some lights across the seeds
-    expect(litCountLow).toBe(0);             // none at low tier
+    expect(litCountLow).toBe(0); // none at low tier
   });
 });

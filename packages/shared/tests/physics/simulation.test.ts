@@ -1,10 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import {
-  createSimState,
-  addBody,
-  addParticle,
-} from '../../src/physics/simulation';
+import { describe, expect, it } from 'vitest';
+
 import { stepSimulation } from '../../src/physics/integrator';
+import { addBody, addParticle, createSimState } from '../../src/physics/simulation';
 
 describe('createSimState', () => {
   it('creates an empty simulation state with given capacity', () => {
@@ -32,9 +29,7 @@ describe('addBody', () => {
   it('throws when capacity exceeded', () => {
     const state = createSimState({ maxBodies: 1, maxParticles: 10 });
     addBody(state, { id: 1, mass: 1, x: 0, y: 0, vx: 0, vy: 0 });
-    expect(() =>
-      addBody(state, { id: 2, mass: 1, x: 0, y: 0, vx: 0, vy: 0 })
-    ).toThrow();
+    expect(() => addBody(state, { id: 2, mass: 1, x: 0, y: 0, vx: 0, vy: 0 })).toThrow();
   });
 });
 
@@ -77,7 +72,7 @@ describe('addParticle', () => {
         vy: 0,
         fuel: 0,
         maxFuel: 0,
-      })
+      }),
     ).toThrow();
   });
 });

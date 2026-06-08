@@ -1,3 +1,3 @@
-export type { SerializedSimState, ClientMessage, ServerMessage } from './protocol';
-export { createGameServer, broadcast } from './ws-server';
+export type { ClientMessage, SerializedSimState, ServerMessage } from './protocol';
 export type { GameServer } from './ws-server';
+export { broadcast, createGameServer } from './ws-server';

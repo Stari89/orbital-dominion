@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { hash2, valueNoise } from '../../src/renderer/body-shading';
 
 describe('hash2', () => {

@@ -1,7 +1,8 @@
 import { Graphics } from 'pixi.js';
+
+import { COLORS } from '../style/theme';
 import type { Camera } from './camera';
 import { worldToScreen } from './camera';
-import { COLORS } from '../style/theme';
 
 /**
  * Create the grid graphics object.
@@ -14,12 +15,7 @@ export function createGrid(): Graphics {
  * Redraw rectangular grid based on camera state.
  * Adapts line spacing to zoom level for readability.
  */
-export function updateGrid(
-  grid: Graphics,
-  camera: Camera,
-  screenW: number,
-  screenH: number,
-): void {
+export function updateGrid(grid: Graphics, camera: Camera, screenW: number, screenH: number): void {
   grid.clear();
 
   // Determine spacing based on zoom level

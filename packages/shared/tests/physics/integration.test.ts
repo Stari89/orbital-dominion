@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { createSimState, addBody, addParticle } from '../../src/physics/simulation';
-import { stepSimulation } from '../../src/physics/integrator';
-import { applyThrust } from '../../src/physics/delta-v';
+import { describe, expect, it } from 'vitest';
+
 import { G } from '../../src/physics/constants';
+import { applyThrust } from '../../src/physics/delta-v';
+import { stepSimulation } from '../../src/physics/integrator';
+import { addBody, addParticle, createSimState } from '../../src/physics/simulation';
 
 describe('full orbital scenario: planet-moon with satellite', () => {
   it('satellite maintains stable orbit around planet while moon orbits', () => {
@@ -13,12 +14,12 @@ describe('full orbital scenario: planet-moon with satellite', () => {
 
     // Moon orbiting planet at distance 50
     const moonR = 50;
-    const moonV = Math.sqrt(G * 10000 / moonR);
+    const moonV = Math.sqrt((G * 10000) / moonR);
     addBody(state, { id: 2, mass: 10, x: moonR, y: 0, vx: 0, vy: moonV });
 
     // Satellite in low orbit around planet at distance 10
     const satR = 10;
-    const satV = Math.sqrt(G * 10000 / satR);
+    const satV = Math.sqrt((G * 10000) / satR);
     addParticle(state, { id: 100, x: satR, y: 0, vx: 0, vy: satV, fuel: 50, maxFuel: 50 });
 
     // Run for 10000 steps at dt=0.001 (10 time units)
@@ -45,7 +46,7 @@ describe('full orbital scenario: planet-moon with satellite', () => {
 
     // Satellite in circular orbit at r=10
     const r = 10;
-    const v = Math.sqrt(G * 10000 / r);
+    const v = Math.sqrt((G * 10000) / r);
     addParticle(state, { id: 100, x: r, y: 0, vx: 0, vy: v, fuel: 50, maxFuel: 50 });
 
     // Run for a bit to confirm stable orbit

@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { connect, send } from '../../src/network';
 import type { SerializedSimState } from '@the-game/shared';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { connect, send } from '../../src/network';
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
@@ -68,9 +69,7 @@ const sampleState: SerializedSimState = {
   maxEnergy: [50],
   time: 12,
   tick: 120,
-  players: [
-    { id: 1, faction: 0, minerals: 500, drift: 100, alive: true },
-  ],
+  players: [{ id: 1, faction: 0, minerals: 500, drift: 100, alive: true }],
 };
 
 describe('network connection', () => {

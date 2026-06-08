@@ -10,16 +10,16 @@ Make the system feel populated and varied: a dominant star, an inner rocky world
 
 `G = 0.1`, star `Sol` mass `3,900,000` at origin (unchanged). Visual radius and kind are explicit per body (decoupled from mass — see scale spec). Circular orbital velocity `v = sqrt(G·M_central / r)` (relative to the primary; moons add the planet's velocity), matching `createMatch` convention.
 
-| id | body | kind | mass | orbit (from primary) | visual r | period | notes |
-|----|------|------|------|----------------------|----------|--------|-------|
-| 0 | Sol | star | 3,900,000 | center | 90 | — | wobbles ~90u around barycenter (see below) |
-| 1 | (desert) | desert | 500 | 450 (Sol) | 11 | ~1.6 min | inner rocky, fast |
-| 2 | Varek-7 | ocean | 66,600 | 900 (Sol) | 18 | ~4.5 min | home world |
-| 3 | Kael | moon | 50 | 70 (Varek-7) | 6.25 | ~29 s | existing |
-| 4 | (gas giant) | gasgiant | 150,000 | 2400 (Sol) | 42 | ~20 min | heaviest planet; 4 moons |
-| 5–8 | gg moons ×4 | moon | 40 each | 65 / 125 / 185 / 245 (gas giant) | 5 | — | staggered, all bound |
-| 9 | (icy) | ice | 500 | 3800 (Sol) | 10 | ~39 min | cold outer world |
-| 10–12 | comets ×3 | ice (tiny) | 1 each | eccentric (see below) | 2.5 | varies | streak past Sol |
+| id    | body        | kind       | mass      | orbit (from primary)             | visual r | period   | notes                                      |
+| ----- | ----------- | ---------- | --------- | -------------------------------- | -------- | -------- | ------------------------------------------ |
+| 0     | Sol         | star       | 3,900,000 | center                           | 90       | —        | wobbles ~90u around barycenter (see below) |
+| 1     | (desert)    | desert     | 500       | 450 (Sol)                        | 11       | ~1.6 min | inner rocky, fast                          |
+| 2     | Varek-7     | ocean      | 66,600    | 900 (Sol)                        | 18       | ~4.5 min | home world                                 |
+| 3     | Kael        | moon       | 50        | 70 (Varek-7)                     | 6.25     | ~29 s    | existing                                   |
+| 4     | (gas giant) | gasgiant   | 150,000   | 2400 (Sol)                       | 42       | ~20 min  | heaviest planet; 4 moons                   |
+| 5–8   | gg moons ×4 | moon       | 40 each   | 65 / 125 / 185 / 245 (gas giant) | 5        | —        | staggered, all bound                       |
+| 9     | (icy)       | ice        | 500       | 3800 (Sol)                       | 10       | ~39 min  | cold outer world                           |
+| 10–12 | comets ×3   | ice (tiny) | 1 each    | eccentric (see below)            | 2.5      | varies   | streak past Sol                            |
 
 **13 bodies total.** `createGameState`'s `maxBodies` is currently 10 → **bump to 18** for headroom.
 
@@ -27,7 +27,7 @@ Names: the desert/icy/gas-giant/comets get placeholder names in `BODY_NAMES` (cl
 
 ### Comets (eccentric orbits)
 
-Comets are tiny bodies (mass 1 → negligible gravity, but still gravitationally *affected*). Each is placed at **aphelion** with a tangential velocity from the vis-viva equation, producing an ellipse that swings in toward Sol and back out:
+Comets are tiny bodies (mass 1 → negligible gravity, but still gravitationally _affected_). Each is placed at **aphelion** with a tangential velocity from the vis-viva equation, producing an ellipse that swings in toward Sol and back out:
 
 ```
 a_semi = (r_peri + r_aph) / 2
@@ -35,10 +35,10 @@ v_aphelion = sqrt(G · M_sol · (2 / r_aph − 1 / a_semi))   // tangential (per
 ```
 
 | comet | perihelion | aphelion | start angle | eccentricity |
-|-------|-----------|----------|-------------|--------------|
-| 1 | 250 | 2600 | 30° | ~0.82 |
-| 2 | 500 | 4000 | 160° | ~0.78 |
-| 3 | 150 | 5200 | 255° | ~0.94 |
+| ----- | ---------- | -------- | ----------- | ------------ |
+| 1     | 250        | 2600     | 30°         | ~0.82        |
+| 2     | 500        | 4000     | 160°        | ~0.78        |
+| 3     | 150        | 5200     | 255°        | ~0.94        |
 
 Placed at `r_aph·(cos θ, sin θ)` with velocity `v_aphelion` perpendicular to that radius (counterclockwise). Different angles/orientations give visual variety. Comets render as small pale-icy dots (the `ice` kind at tiny radius — see Rendering); **tails are out of scope** (a later `comet` kind could add a Sol-pointing tail).
 
@@ -61,6 +61,7 @@ GasGiant: 3, Desert: 4, Ice: 5
 (Comets reuse `Ice` at tiny radius — no separate kind this pass. Gas-giant moons reuse `Moon`.)
 
 Client `body-shading.ts`:
+
 - `bodyKindFromId` maps `3→'gasgiant'`, `4→'desert'`, `5→'ice'` (alongside existing 0/1/2). The `BodyKind` string union gains `'gasgiant' | 'desert' | 'ice'`.
 - New color ramps (5 stops each, dark→light): `gas` (brown→cream, e.g. `#5a3a1a…#f5e7c0`), `rust`/desert (`#3a1505…#e0a877`), `ice` (pale grey-blue, e.g. `#2a2d31…#cdd2d6`).
 - `renderBodyPixels` gains branches:
@@ -85,7 +86,7 @@ Server `match.ts` sets each body's `kind` + `radius` explicitly (the pipeline fr
 
 - **Comet tails** (a `comet` render kind with a Sol-pointing tail) — comets are simple icy dots for now.
 - **Unit delta-v retune** near the heavy bodies (carried over from the scale spec).
-- Procedural generation — bodies are hand-authored in `createMatch`; the generation *rules* (scale spec Part 3) are followed, not codified into a generator.
+- Procedural generation — bodies are hand-authored in `createMatch`; the generation _rules_ (scale spec Part 3) are followed, not codified into a generator.
 - Asteroid belt, rings, additional star.
 
 ## Testing

@@ -27,9 +27,9 @@ export interface Particle {
   y: number;
   vx: number;
   vy: number;
-  fuel: number;      // remaining delta-v budget (m/s equivalent in game units)
-  maxFuel: number;   // maximum fuel capacity
-  active: boolean;   // false = destroyed/despawned, skip in simulation
+  fuel: number; // remaining delta-v budget (m/s equivalent in game units)
+  maxFuel: number; // maximum fuel capacity
+  active: boolean; // false = destroyed/despawned, skip in simulation
 }
 
 /**
@@ -67,6 +67,6 @@ export interface SimState {
  */
 export interface ThrustCommand {
   particleIndex: number;
-  dvx: number;  // delta-v x component
-  dvy: number;  // delta-v y component
+  dvx: number; // delta-v x component
+  dvy: number; // delta-v y component
 }

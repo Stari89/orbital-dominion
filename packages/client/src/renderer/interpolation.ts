@@ -69,10 +69,7 @@ export function setAlpha(interp: InterpolationState, alpha: number): void {
 /**
  * Get interpolated position of a body.
  */
-export function getBodyPosition(
-  interp: InterpolationState,
-  index: number,
-): { x: number; y: number } {
+export function getBodyPosition(interp: InterpolationState, index: number): { x: number; y: number } {
   if (!interp.prev || index >= interp.prev.bodies.count) {
     return { x: interp.curr.bodies.x[index]!, y: interp.curr.bodies.y[index]! };
   }
@@ -86,10 +83,7 @@ export function getBodyPosition(
 /**
  * Get interpolated position of a particle.
  */
-export function getParticlePosition(
-  interp: InterpolationState,
-  index: number,
-): { x: number; y: number } {
+export function getParticlePosition(interp: InterpolationState, index: number): { x: number; y: number } {
   if (!interp.prev || index >= interp.prev.particles.count) {
     return { x: interp.curr.particles.x[index]!, y: interp.curr.particles.y[index]! };
   }

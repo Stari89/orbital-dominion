@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { createGameState } from '../../src/ecs/game-state';
-import { spawnEntity } from '../../src/ecs/spawn';
 import { applyDamage, heal, isAlive } from '../../src/ecs/health';
-import { UnitType, OWNER_PLAYER1 } from '../../src/ecs/types';
+import { spawnEntity } from '../../src/ecs/spawn';
+import { OWNER_PLAYER1, UnitType } from '../../src/ecs/types';
 
 describe('health system', () => {
   function spawnMonolith() {
@@ -10,7 +11,10 @@ describe('health system', () => {
     const idx = spawnEntity(state, {
       owner: OWNER_PLAYER1,
       unitType: UnitType.Monolith, // HP: 200
-      x: 0, y: 0, vx: 0, vy: 0,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
     });
     return { state, idx };
   }

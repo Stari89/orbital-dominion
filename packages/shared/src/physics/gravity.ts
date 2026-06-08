@@ -63,7 +63,7 @@ export function computeParticleAccelerations(
       const dy = bodyY[b]! - py[i]!;
       const distSq = Math.max(dx * dx + dy * dy, MIN_DIST_SQ);
       const dist = Math.sqrt(distSq);
-      const accelMag = G * bodyMass[b]! / distSq;
+      const accelMag = (G * bodyMass[b]!) / distSq;
 
       ax[i]! += accelMag * (dx / dist);
       ay[i]! += accelMag * (dy / dist);

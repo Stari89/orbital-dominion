@@ -1,4 +1,4 @@
-import type { SimState, Body, Particle } from './types';
+import type { Body, Particle, SimState } from './types';
 import { BODY_KIND } from './types';
 
 export interface SimConfig {
@@ -63,15 +63,10 @@ export function addBody(state: SimState, body: Body): number {
  * Add a massless particle to the simulation. Returns its index.
  * Throws if at capacity.
  */
-export function addParticle(
-  state: SimState,
-  particle: Omit<Particle, 'active'>
-): number {
+export function addParticle(state: SimState, particle: Omit<Particle, 'active'>): number {
   const idx = state.particles.count;
   if (idx >= state.particles.maxCount) {
-    throw new Error(
-      `Particle capacity exceeded (max ${state.particles.maxCount})`
-    );
+    throw new Error(`Particle capacity exceeded (max ${state.particles.maxCount})`);
   }
   state.particles.id[idx] = particle.id;
   state.particles.x[idx] = particle.x;

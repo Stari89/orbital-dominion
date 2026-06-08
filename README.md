@@ -4,12 +4,12 @@ A faction-based **1v1 real-time strategy** game built on **realistic restricted 
 
 > Art direction: a minimalist radar / CRT command-screen aesthetic.
 
-## The central idea: entities *are* particles
+## The central idea: entities _are_ particles
 
 There is no separate entity table. The simulation holds two parallel-array stores:
 
-- **`bodies`** — massive objects (star, planets, moons, gas giant, comets) that *exert* gravity.
-- **`particles`** — massless units (ships, probes, projectiles) that are *affected* by gravity but exert none.
+- **`bodies`** — massive objects (star, planets, moons, gas giant, comets) that _exert_ gravity.
+- **`particles`** — massless units (ships, probes, projectiles) that are _affected_ by gravity but exert none.
 
 A unit's entity index **is** its index into `particles`, and every ECS component (owner, hp, target, cooldown, …) is a typed array indexed the same way. Ships, probes, and projectiles are all "particles" distinguished only by their component values.
 

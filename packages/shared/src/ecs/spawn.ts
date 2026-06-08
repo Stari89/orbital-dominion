@@ -1,7 +1,7 @@
 import { addParticle } from '../physics/simulation';
+import { getWeaponStats } from './combat/weapons';
 import type { GameState, UnitType } from './types';
 import { getUnitStats } from './units';
-import { getWeaponStats } from './combat/weapons';
 
 export interface SpawnParams {
   owner: number;

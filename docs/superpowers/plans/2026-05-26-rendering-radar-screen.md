@@ -55,6 +55,7 @@ packages/client/
 ## Task 1: Client Package Scaffold
 
 **Files:**
+
 - Create: `packages/client/package.json`
 - Create: `packages/client/tsconfig.json`
 - Create: `packages/client/vite.config.ts`
@@ -136,19 +137,31 @@ export default defineConfig({
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Game — Command Screen</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a0a; }
-    canvas { display: block; }
-  </style>
-</head>
-<body>
-  <script type="module" src="/src/main.ts"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Game — Command Screen</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0a0a0a;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
 ```
 
@@ -211,6 +224,7 @@ boot();
 ## Task 2: Camera System (Pan/Zoom)
 
 **Files:**
+
 - Create: `packages/client/src/renderer/camera.ts`
 - Create: `packages/client/src/renderer/index.ts`
 
@@ -220,21 +234,41 @@ Implement a camera that maps world-space coordinates to screen-space:
 
 ```typescript
 export interface Camera {
-  x: number;       // center of view in world coords
+  x: number; // center of view in world coords
   y: number;
-  zoom: number;    // pixels per world unit
+  zoom: number; // pixels per world unit
   minZoom: number;
   maxZoom: number;
 }
 
 export function createCamera(): Camera;
-export function worldToScreen(cam: Camera, wx: number, wy: number, screenW: number, screenH: number): { sx: number; sy: number };
-export function screenToWorld(cam: Camera, sx: number, sy: number, screenW: number, screenH: number): { wx: number; wy: number };
+export function worldToScreen(
+  cam: Camera,
+  wx: number,
+  wy: number,
+  screenW: number,
+  screenH: number,
+): { sx: number; sy: number };
+export function screenToWorld(
+  cam: Camera,
+  sx: number,
+  sy: number,
+  screenW: number,
+  screenH: number,
+): { wx: number; wy: number };
 export function panCamera(cam: Camera, dx: number, dy: number): void;
-export function zoomCamera(cam: Camera, factor: number, pivotSx: number, pivotSy: number, screenW: number, screenH: number): void;
+export function zoomCamera(
+  cam: Camera,
+  factor: number,
+  pivotSx: number,
+  pivotSy: number,
+  screenW: number,
+  screenH: number,
+): void;
 ```
 
 Key behaviors:
+
 - Zoom pivots around mouse position (not center)
 - Pan works in screen space (drag moves the view)
 - Zoom clamped between minZoom and maxZoom
@@ -251,6 +285,7 @@ Key behaviors:
 ## Task 3: Background Grid
 
 **Files:**
+
 - Create: `packages/client/src/renderer/grid.ts`
 
 ### grid.ts
@@ -266,6 +301,7 @@ export function updateGrid(grid: Graphics, camera: Camera, screenW: number, scre
 ```
 
 Behavior:
+
 - Concentric circles at regular world-unit intervals (e.g., every 10, 50, 100 units depending on zoom)
 - Radial lines every 30° or 45°
 - Brighten every 5th ring
@@ -284,6 +320,7 @@ Behavior:
 ## Task 4: Body Rendering
 
 **Files:**
+
 - Create: `packages/client/src/renderer/body-sprite.ts`
 
 ### body-sprite.ts
@@ -307,6 +344,7 @@ export function updateBodyVisual(vis: BodyVisual, camera: Camera, screenW: numbe
 ```
 
 Behavior:
+
 - Circle radius proportional to log(mass) — so stars are big, moons are small, but not absurdly so
 - Color determined by mass range (star > planet > moon)
 - Label shows name/id in monospace, positioned below
@@ -323,6 +361,7 @@ Behavior:
 ## Task 5: Particle/Unit Rendering with Trails
 
 **Files:**
+
 - Create: `packages/client/src/renderer/particle-sprite.ts`
 
 ### particle-sprite.ts
@@ -344,12 +383,16 @@ export interface ParticleVisual {
 export function createParticleVisual(id: number): ParticleVisual;
 export function updateParticleVisual(
   vis: ParticleVisual,
-  worldX: number, worldY: number,
-  camera: Camera, screenW: number, screenH: number,
+  worldX: number,
+  worldY: number,
+  camera: Camera,
+  screenW: number,
+  screenH: number,
 ): void;
 ```
 
 Behavior:
+
 - Small bright dot (3-5px)
 - Trail: last N positions rendered as fading line segments
 - Trail length configurable (default ~30 positions)
@@ -367,6 +410,7 @@ Behavior:
 ## Task 6: Interpolation System
 
 **Files:**
+
 - Create: `packages/client/src/renderer/interpolation.ts`
 
 ### interpolation.ts
@@ -395,6 +439,7 @@ export function getParticlePosition(interp: InterpolationState, index: number): 
 ```
 
 Behavior:
+
 - Linear interpolation between prev and curr positions
 - Alpha computed as (time since last tick) / (tick interval)
 - On new snapshot: prev = curr, curr = new, alpha resets to 0
@@ -412,6 +457,7 @@ Behavior:
 ## Task 7: Input Controls
 
 **Files:**
+
 - Create: `packages/client/src/input/controls.ts`
 - Create: `packages/client/src/input/index.ts`
 
@@ -439,6 +485,7 @@ export function bindInputHandlers(
 ```
 
 Controls:
+
 - **Middle mouse drag** or **right-click drag**: Pan camera
 - **Scroll wheel**: Zoom (pivot on cursor)
 - **Left click**: Select particle nearest to cursor (within threshold)
@@ -457,6 +504,7 @@ Controls:
 ## Task 8: HUD Overlay
 
 **Files:**
+
 - Create: `packages/client/src/ui/hud.ts`
 - Create: `packages/client/src/ui/index.ts`
 
@@ -477,6 +525,7 @@ export function updateHud(root: HTMLElement, state: HudState): void;
 ```
 
 Shows:
+
 - Current sim time (top-left)
 - FPS counter (top-right)
 - Pause indicator (center-top, flashing)
@@ -496,6 +545,7 @@ Style: Positioned absolutely over canvas, monospace green text, semi-transparent
 ## Task 9: Main Loop Integration
 
 **Files:**
+
 - Modify: `packages/client/src/main.ts`
 
 ### main.ts
@@ -520,6 +570,7 @@ Wire everything together into a working render loop with a local simulation (no 
 ```
 
 Demo scenario:
+
 - Star (mass 50000) at center
 - Planet (mass 1000) orbiting at r=100
 - Moon (mass 10) orbiting planet at r=20
@@ -539,6 +590,7 @@ Demo scenario:
 ## Task 10: Visual Polish — Glow & Scanlines
 
 **Files:**
+
 - Create: `packages/client/src/renderer/effects.ts`
 - Modify: `packages/client/src/main.ts`
 
@@ -554,6 +606,7 @@ export function createScanlineFilter(): Filter; // optional, subtle
 ```
 
 Behavior:
+
 - Bloom/glow on bright objects (bodies, particle dots)
 - Very subtle scanline overlay (optional, can be toggled)
 - Keep it performant — use built-in Pixi filters or simple custom shaders
@@ -570,6 +623,7 @@ Behavior:
 ## Summary
 
 10 tasks. After completion:
+
 - Full client package with Pixi.js rendering
 - Orbital radar view with pan/zoom camera
 - Bodies and particles rendered with CRT aesthetic

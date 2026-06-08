@@ -31,11 +31,11 @@ The server requires **Bun** (uses `Bun.serve`, `bun --watch`). The client and sh
 
 Monorepo with npm workspaces: `@the-game/shared`, `@the-game/server`, `@the-game/client`. Shared is consumed as raw TypeScript (`main` points at `src/index.ts`), so no build step is needed for server/client to use it.
 
-### Entities *are* particles (the central idea)
+### Entities _are_ particles (the central idea)
 
 There is no separate entity table. The simulation (`packages/shared/src/physics`) holds two parallel-array stores in `SimState`: `bodies` (massive: star/planet/moon, exert gravity) and `particles` (massless units — affected by gravity, exert none). **A unit's entity index is its index into `sim.particles`.** All ECS component arrays in `GameState` (`packages/shared/src/ecs/types.ts` — `owner`, `unitType`, `hp`, `target`, `cooldown`, `projectileDamage`, …) are typed arrays indexed by that same particle index. `spawnEntity` calls `addParticle` and writes the returned index across every component array.
 
-Consequence: projectiles, ships, and probes are all "particles" distinguished only by their `unitType`/component values. Adding a component = adding a typed array to `createGameState` *and* a field to `SerializedSimState` *and* the (de)serialize maps.
+Consequence: projectiles, ships, and probes are all "particles" distinguished only by their `unitType`/component values. Adding a component = adding a typed array to `createGameState` _and_ a field to `SerializedSimState` _and_ the (de)serialize maps.
 
 ### Server tick loop
 
@@ -66,21 +66,21 @@ The sim is intended to be fully deterministic (see [Design intent](#design-inten
 The sections above describe how the code behaves **today**; the points below are the original design goals — several not yet realized (divergences are called out inline above).
 
 - **Game:** a 1v1 RTS of colony defense and orbital combat between **three asymmetric factions**. Minimalist/retro presentation — a radar command-screen with CRT-terminal vibes, rendered with Pixi.js.
-- **Parallel ECS:** components as typed arrays backed by `SharedArrayBuffer`, with systems running across **Worker threads** on the server. *(Today the server is single-threaded — see [Server tick loop](#server-tick-loop).)*
-- **Shared simulation:** the physics and game logic in `packages/shared/` are meant to run **identically** on server and client so the client can predict and reconcile against the authoritative server. *(Today the client only interpolates snapshots — no prediction; see [Networking](#networking).)*
-- **Fixed-timestep, fully deterministic sim:** same inputs → identical outputs on every machine. No `Math.random()` in sim code (use a seeded PRNG), fixed iteration order over entities, no Map/Set iteration-order dependence, no floating-point non-determinism from parallel reduction. *(No seeded-PRNG infrastructure exists yet — see [Determinism](#determinism).)*
+- **Parallel ECS:** components as typed arrays backed by `SharedArrayBuffer`, with systems running across **Worker threads** on the server. _(Today the server is single-threaded — see [Server tick loop](#server-tick-loop).)_
+- **Shared simulation:** the physics and game logic in `packages/shared/` are meant to run **identically** on server and client so the client can predict and reconcile against the authoritative server. _(Today the client only interpolates snapshots — no prediction; see [Networking](#networking).)_
+- **Fixed-timestep, fully deterministic sim:** same inputs → identical outputs on every machine. No `Math.random()` in sim code (use a seeded PRNG), fixed iteration order over entities, no Map/Set iteration-order dependence, no floating-point non-determinism from parallel reduction. _(No seeded-PRNG infrastructure exists yet — see [Determinism](#determinism).)_
 
 ## Decision log
 
-| Decision | Rationale |
-|----------|-----------|
-| Monorepo workspaces | Share physics/ECS code between client and server |
-| Bun server | Fast TS runtime, native Worker threads, no compile step |
-| Custom ECS with typed arrays | Parallel system execution, cache-friendly, `SharedArrayBuffer` for Workers |
-| Pixi.js for rendering | WebGL-backed 2D, good for many sprites/shapes, future-proofed visuals |
-| Vanilla DOM for UI | Menus/HUD don't need a framework at this scale |
-| WebSockets | Simple, bidirectional, well-supported for real-time game state |
-| Server authoritative + client prediction | Cheat-proof, multiplayer-ready, shared simulation code |
-| Plain TS physics (no WebGPU) | Runs on server + client identically; optimize later if needed |
-| Vite for client | Fast HMR, native TS, good ecosystem |
-| Vitest for testing | Vite-integrated, fast, good TS support |
+| Decision                                 | Rationale                                                                  |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| Monorepo workspaces                      | Share physics/ECS code between client and server                           |
+| Bun server                               | Fast TS runtime, native Worker threads, no compile step                    |
+| Custom ECS with typed arrays             | Parallel system execution, cache-friendly, `SharedArrayBuffer` for Workers |
+| Pixi.js for rendering                    | WebGL-backed 2D, good for many sprites/shapes, future-proofed visuals      |
+| Vanilla DOM for UI                       | Menus/HUD don't need a framework at this scale                             |
+| WebSockets                               | Simple, bidirectional, well-supported for real-time game state             |
+| Server authoritative + client prediction | Cheat-proof, multiplayer-ready, shared simulation code                     |
+| Plain TS physics (no WebGPU)             | Runs on server + client identically; optimize later if needed              |
+| Vite for client                          | Fast HMR, native TS, good ecosystem                                        |
+| Vitest for testing                       | Vite-integrated, fast, good TS support                                     |

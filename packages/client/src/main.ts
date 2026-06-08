@@ -1,26 +1,45 @@
-import { Application, Container } from 'pixi.js';
-import { deserializeState, TICK_RATE } from '@the-game/shared';
 import type { SimState } from '@the-game/shared';
+import { deserializeState, TICK_RATE } from '@the-game/shared';
+import { Application, Container } from 'pixi.js';
 
 type GameState = ReturnType<typeof deserializeState>;
-import {
-  createCamera, createGrid, updateGrid,
-  createBodyVisual, updateBodyVisual,
-  createParticleVisual, updateParticleVisual, setParticleSelected,
-  createInterpolationState, pushSnapshot, setAlpha,
-  getBodyPosition, getParticlePosition,
-  screenToWorld, bodyKindFromId,
-} from './renderer';
-import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
-import { createInputState, bindInputHandlers } from './input';
-import { createHud, updateHud } from './ui';
-import { COLORS } from './style/theme';
+import { bindInputHandlers, createInputState } from './input';
 import { connect, send } from './network';
+import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
+import {
+  bodyKindFromId,
+  createBodyVisual,
+  createCamera,
+  createGrid,
+  createInterpolationState,
+  createParticleVisual,
+  getBodyPosition,
+  getParticlePosition,
+  pushSnapshot,
+  screenToWorld,
+  setAlpha,
+  setParticleSelected,
+  updateBodyVisual,
+  updateGrid,
+  updateParticleVisual,
+} from './renderer';
+import { COLORS } from './style/theme';
+import { createHud, updateHud } from './ui';
 
 const BODY_NAMES = [
-  'Sol', 'Varek-7', 'Kael', 'Iri', 'Tovak',
-  'Tovak I', 'Tovak II', 'Tovak III', 'Tovak IV', 'Sevrin',
-  'Comet-1', 'Comet-2', 'Comet-3',
+  'Sol',
+  'Varek-7',
+  'Kael',
+  'Iri',
+  'Tovak',
+  'Tovak I',
+  'Tovak II',
+  'Tovak III',
+  'Tovak IV',
+  'Sevrin',
+  'Comet-1',
+  'Comet-2',
+  'Comet-3',
 ];
 const TICK_INTERVAL_MS = 1000 / TICK_RATE;
 
@@ -101,7 +120,7 @@ async function boot(): Promise<void> {
 
   const inputState = createInputState();
   const getScreenSize = () => ({ w: app.screen.width, h: app.screen.height });
-  bindInputHandlers(app.canvas as HTMLCanvasElement, camera, inputState, getScreenSize);
+  bindInputHandlers(app.canvas, camera, inputState, getScreenSize);
 
   const conn = connect('ws://localhost:4000');
 
@@ -112,7 +131,7 @@ async function boot(): Promise<void> {
   const clearSelection = (): void => {
     const selected = inputState.selectedParticle;
     if (selected !== null && particleVisuals[selected]) {
-      setParticleSelected(particleVisuals[selected]!, false);
+      setParticleSelected(particleVisuals[selected], false);
     }
     inputState.selectedParticle = null;
   };
@@ -129,10 +148,7 @@ async function boot(): Promise<void> {
     // Particle count changes as projectiles spawn/despawn — keep the pool in sync.
     reconcileParticleVisuals(state.sim.particles.count);
 
-    if (
-      inputState.selectedParticle !== null
-      && inputState.selectedParticle >= state.sim.particles.count
-    ) {
+    if (inputState.selectedParticle !== null && inputState.selectedParticle >= state.sim.particles.count) {
       clearSelection();
     }
 
@@ -159,17 +175,21 @@ async function boot(): Promise<void> {
     console.error(`[network] ${message}`);
   };
 
-  window.addEventListener('keydown', (event) => {
-    if (event.code !== 'Space') {
-      return;
-    }
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.code !== 'Space') {
+        return;
+      }
 
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    send(conn, { type: inputState.paused ? 'resume' : 'pause' });
-  }, { capture: true });
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      send(conn, { type: inputState.paused ? 'resume' : 'pause' });
+    },
+    { capture: true },
+  );
 
-  (app.canvas as HTMLCanvasElement).addEventListener('click', (event: MouseEvent) => {
+  app.canvas.addEventListener('click', (event: MouseEvent) => {
     if (event.button !== 0 || currentState === null) {
       return;
     }
@@ -235,16 +255,18 @@ async function boot(): Promise<void> {
 
       for (let i = 0; i < currentState.sim.particles.count; i++) {
         const pos = getParticlePosition(interp, i);
-        const active = currentState.sim.particles.active[i]! === 1;
+        const activeFlag = currentState.sim.particles.active[i]!;
+        const active = activeFlag === 1;
         updateParticleVisual(particleVisuals[i]!, pos.x, pos.y, active, camera, screenW, screenH);
       }
     }
 
-    const selected = currentState !== null
-      && inputState.selectedParticle !== null
-      && inputState.selectedParticle < currentState.sim.particles.count
-      ? inputState.selectedParticle
-      : null;
+    const selected =
+      currentState !== null &&
+      inputState.selectedParticle !== null &&
+      inputState.selectedParticle < currentState.sim.particles.count
+        ? inputState.selectedParticle
+        : null;
 
     updateHud(hudRoot, {
       time: currentState?.sim.time ?? 0,
@@ -257,4 +279,4 @@ async function boot(): Promise<void> {
   });
 }
 
-boot();
+void boot();

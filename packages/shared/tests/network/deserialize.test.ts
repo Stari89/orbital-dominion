@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { deserializeState, Faction, UnitType } from '../../src/index';
 import type { SerializedSimState } from '../../src/network/protocol';
 

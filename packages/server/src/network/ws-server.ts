@@ -1,4 +1,5 @@
 import type { ServerWebSocket } from 'bun';
+
 import type { Match } from '../match';
 import { serializeState } from '../match';
 import type { ClientMessage, ServerMessage } from './protocol';
@@ -16,11 +17,7 @@ export function broadcast(server: GameServer, msg: ServerMessage): void {
   }
 }
 
-export function handleMessage(
-  server: GameServer,
-  _ws: ServerWebSocket,
-  msg: ClientMessage,
-): void {
+export function handleMessage(server: GameServer, _ws: ServerWebSocket, msg: ClientMessage): void {
   switch (msg.type) {
     case 'join':
       break;
@@ -87,4 +84,3 @@ export function createGameServer(match: Match, port: number): GameServer {
 
   return server;
 }
-

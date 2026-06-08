@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { G } from '@the-game/shared';
+import { describe, expect, it } from 'vitest';
+
 import { createMatch } from '../src/match';
 
 describe('createMatch', () => {
@@ -47,7 +48,7 @@ describe('createMatch', () => {
     expect(createMatch().state.sim.bodies.count).toBe(13);
   });
 
-  it('keeps the gas giant\'s 4 moons inside its Hill sphere', () => {
+  it("keeps the gas giant's 4 moons inside its Hill sphere", () => {
     const b = createMatch().state.sim.bodies;
     const s = bodyIndexById(b, 0); // star
     const g = bodyIndexById(b, 4); // gas giant
@@ -66,11 +67,13 @@ describe('createMatch', () => {
     const GM = G * b.mass[s]!;
     for (const id of [10, 11, 12]) {
       const c = bodyIndexById(b, id);
-      const rx = b.x[c]! - b.x[s]!, ry = b.y[c]! - b.y[s]!;
-      const vx = b.vx[c]! - b.vx[s]!, vy = b.vy[c]! - b.vy[s]!;
+      const rx = b.x[c]! - b.x[s]!,
+        ry = b.y[c]! - b.y[s]!;
+      const vx = b.vx[c]! - b.vx[s]!,
+        vy = b.vy[c]! - b.vy[s]!;
       const r = Math.hypot(rx, ry);
       const eps = (vx * vx + vy * vy) / 2 - GM / r; // specific orbital energy
-      const h = rx * vy - ry * vx;                  // specific angular momentum
+      const h = rx * vy - ry * vx; // specific angular momentum
       const e = Math.sqrt(1 + (2 * eps * h * h) / (GM * GM));
       expect(e).toBeGreaterThan(0.7);
       expect(e).toBeLessThan(0.97);

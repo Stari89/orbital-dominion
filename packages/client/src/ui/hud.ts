@@ -45,10 +45,10 @@ export function createHud(): HTMLElement {
  * Update HUD display from current state.
  */
 export function updateHud(root: HTMLElement, state: HudState): void {
-  const timeEl = root.querySelector('#hud-time') as HTMLElement;
-  const fpsEl = root.querySelector('#hud-fps') as HTMLElement;
-  const pauseEl = root.querySelector('#hud-pause') as HTMLElement;
-  const selectedEl = root.querySelector('#hud-selected') as HTMLElement;
+  const timeEl = root.querySelector<HTMLElement>('#hud-time')!;
+  const fpsEl = root.querySelector<HTMLElement>('#hud-fps')!;
+  const pauseEl = root.querySelector<HTMLElement>('#hud-pause')!;
+  const selectedEl = root.querySelector<HTMLElement>('#hud-selected')!;
 
   timeEl.textContent = `T: ${state.time.toFixed(1)}s`;
   fpsEl.textContent = `${state.fps} FPS`;
@@ -57,9 +57,10 @@ export function updateHud(root: HTMLElement, state: HudState): void {
 
   if (state.selectedId !== null) {
     selectedEl.style.display = 'block';
-    const fuelStr = state.selectedFuel !== null && state.selectedMaxFuel !== null
-      ? ` | Fuel: ${state.selectedFuel.toFixed(1)}/${state.selectedMaxFuel.toFixed(0)}`
-      : '';
+    const fuelStr =
+      state.selectedFuel !== null && state.selectedMaxFuel !== null
+        ? ` | Fuel: ${state.selectedFuel.toFixed(1)}/${state.selectedMaxFuel.toFixed(0)}`
+        : '';
     selectedEl.textContent = `Unit #${state.selectedId}${fuelStr}`;
   } else {
     selectedEl.style.display = 'none';

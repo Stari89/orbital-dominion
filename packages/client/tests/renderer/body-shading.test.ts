@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { bodyKind, bodyKindFromId, massToRadius, nextPow2, selectTier, maxTier } from '../../src/renderer/body-shading';
+
+import { bodyKind, bodyKindFromId, massToRadius, maxTier, nextPow2, selectTier } from '../../src/renderer/body-shading';
 
 describe('bodyKindFromId', () => {
   it('maps numeric kind ids to kind strings', () => {
@@ -41,11 +42,11 @@ describe('selectTier', () => {
     expect(selectTier(9.9, 'moon')).toBe(0);
   });
   it('picks a texture ~PIXEL_SCALE(4)x smaller than display, snapped to a power of two', () => {
-    expect(selectTier(12, 'planet')).toBe(8);     // 12/4=3 -> nextPow2 4 -> clamp to 8
-    expect(selectTier(40, 'planet')).toBe(16);    // 40/4=10 -> 16
-    expect(selectTier(200, 'planet')).toBe(64);   // 200/4=50 -> 64
+    expect(selectTier(12, 'planet')).toBe(8); // 12/4=3 -> nextPow2 4 -> clamp to 8
+    expect(selectTier(40, 'planet')).toBe(16); // 40/4=10 -> 16
+    expect(selectTier(200, 'planet')).toBe(64); // 200/4=50 -> 64
     expect(selectTier(2000, 'planet')).toBe(256); // 2000/4=500 -> 512 clamps to 256
-    expect(selectTier(2000, 'moon')).toBe(128);   // moon cap
+    expect(selectTier(2000, 'moon')).toBe(128); // moon cap
   });
   it('always picks a texture smaller than the display size (upscaled = chunky pixels)', () => {
     for (const d of [40, 120, 400, 1000]) {

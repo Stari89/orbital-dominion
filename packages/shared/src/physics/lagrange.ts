@@ -7,10 +7,7 @@ export interface Point2D {
  * Compute L1 point (between the two bodies, closer to the smaller one).
  * Uses iterative Newton's method to solve the quintic equation.
  */
-export function computeL1(
-  m1: number, x1: number, y1: number,
-  m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL1(m1: number, x1: number, y1: number, m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -23,14 +20,14 @@ export function computeL1(
   for (let i = 0; i < 50; i++) {
     const rr = R - r;
     if (rr <= 0 || r <= 0) break; // Guard against invalid states
-    
+
     // Balance equation: (1-mu)/(R-r)^2 = mu/r^2
     const f = (1 - mu) / (rr * rr) - mu / (r * r);
-    const fp = 2 * (1 - mu) / (rr * rr * rr) + 2 * mu / (r * r * r);
-    
+    const fp = (2 * (1 - mu)) / (rr * rr * rr) + (2 * mu) / (r * r * r);
+
     const delta = f / fp;
     r -= delta;
-    
+
     if (Math.abs(delta) < 1e-14) break;
   }
 
@@ -48,10 +45,7 @@ export function computeL1(
 /**
  * Compute L2 point (beyond m2, away from m1).
  */
-export function computeL2(
-  m1: number, x1: number, y1: number,
-  m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL2(m1: number, x1: number, y1: number, m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -62,14 +56,14 @@ export function computeL2(
 
   for (let i = 0; i < 50; i++) {
     const rr = R + r;
-    
+
     // Balance equation: (1-mu)/(R+r)^2 = mu/r^2
     const f = (1 - mu) / (rr * rr) - mu / (r * r);
-    const fp = -2 * (1 - mu) / (rr * rr * rr) + 2 * mu / (r * r * r);
-    
+    const fp = (-2 * (1 - mu)) / (rr * rr * rr) + (2 * mu) / (r * r * r);
+
     const delta = f / fp;
     r -= delta;
-    
+
     if (Math.abs(delta) < 1e-14) break;
   }
 
@@ -87,20 +81,17 @@ export function computeL2(
 /**
  * Compute L3 point (beyond m1, opposite side from m2).
  */
-export function computeL3(
-  m1: number, x1: number, y1: number,
-  m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL3(m1: number, x1: number, y1: number, m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
   const mu = m2 / (m1 + m2);
 
-  let r = R * (1 - 7 * mu / 12);
+  let r = R * (1 - (7 * mu) / 12);
 
   for (let i = 0; i < 10; i++) {
     const f = (1 - mu) / (r * r) - mu / ((R + r) * (R + r)) - (1 - mu - r / R);
-    const fp = -2 * (1 - mu) / (r * r * r) + 2 * mu / ((R + r) * (R + r) * (R + r)) + 1 / R;
+    const fp = (-2 * (1 - mu)) / (r * r * r) + (2 * mu) / ((R + r) * (R + r) * (R + r)) + 1 / R;
     const delta = f / fp;
     r -= delta;
     if (Math.abs(delta) < 1e-12) break;
@@ -118,10 +109,7 @@ export function computeL3(
  * Compute L4 point (equilateral triangle, leading).
  * Exactly at distance R from both bodies, 60° ahead of m2.
  */
-export function computeL4(
-  _m1: number, x1: number, y1: number,
-  _m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL4(_m1: number, x1: number, y1: number, _m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -141,10 +129,7 @@ export function computeL4(
  * Compute L5 point (equilateral triangle, trailing).
  * Exactly at distance R from both bodies, 60° behind m2.
  */
-export function computeL5(
-  _m1: number, x1: number, y1: number,
-  _m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL5(_m1: number, x1: number, y1: number, _m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);

@@ -1,10 +1,10 @@
-export { G, MIN_DIST_SQ, TICK_RATE, DT } from './constants';
-export type { Body, Particle, SimState, ThrustCommand } from './types';
-export { BODY_KIND } from './types';
+export { DT, G, MIN_DIST_SQ, TICK_RATE } from './constants';
+export { applyThrust } from './delta-v';
 export { computeBodyAccelerations, computeParticleAccelerations } from './gravity';
 export { stepBodies, stepParticles, stepSimulation } from './integrator';
-export { createSimState, addBody, addParticle } from './simulation';
-export type { SimConfig } from './simulation';
-export { applyThrust } from './delta-v';
-export { computeL1, computeL2, computeL3, computeL4, computeL5 } from './lagrange';
 export type { Point2D } from './lagrange';
+export { computeL1, computeL2, computeL3, computeL4, computeL5 } from './lagrange';
+export type { SimConfig } from './simulation';
+export { addBody, addParticle, createSimState } from './simulation';
+export type { Body, Particle, SimState, ThrustCommand } from './types';
+export { BODY_KIND } from './types';

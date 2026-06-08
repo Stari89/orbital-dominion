@@ -42,6 +42,7 @@ packages/shared/
 ## Task 1: Monorepo Scaffold
 
 **Files:**
+
 - Create: `packages/shared/package.json`
 - Create: `packages/shared/tsconfig.json`
 - Create: `packages/shared/vitest.config.ts`
@@ -163,6 +164,7 @@ git commit -m "feat: scaffold monorepo with shared package"
 ## Task 2: Physics Types & Constants
 
 **Files:**
+
 - Create: `packages/shared/src/physics/constants.ts`
 - Create: `packages/shared/src/physics/types.ts`
 - Create: `packages/shared/src/physics/index.ts`
@@ -220,9 +222,9 @@ export interface Particle {
   y: number;
   vx: number;
   vy: number;
-  fuel: number;      // remaining delta-v budget (m/s equivalent in game units)
-  maxFuel: number;   // maximum fuel capacity
-  active: boolean;   // false = destroyed/despawned, skip in simulation
+  fuel: number; // remaining delta-v budget (m/s equivalent in game units)
+  maxFuel: number; // maximum fuel capacity
+  active: boolean; // false = destroyed/despawned, skip in simulation
 }
 
 /**
@@ -258,8 +260,8 @@ export interface SimState {
  */
 export interface ThrustCommand {
   particleIndex: number;
-  dvx: number;  // delta-v x component
-  dvy: number;  // delta-v y component
+  dvx: number; // delta-v x component
+  dvy: number; // delta-v y component
 }
 ```
 
@@ -288,6 +290,7 @@ git commit -m "feat: add physics types and constants"
 ## Task 3: Gravity Calculations
 
 **Files:**
+
 - Create: `packages/shared/src/physics/gravity.ts`
 - Create: `packages/shared/tests/physics/gravity.test.ts`
 
@@ -358,10 +361,7 @@ describe('computeParticleAccelerations', () => {
     const ax = new Float64Array(1);
     const ay = new Float64Array(1);
 
-    computeParticleAccelerations(
-      bodyCount, bodyMass, bodyX, bodyY,
-      particleCount, px, py, active, ax, ay,
-    );
+    computeParticleAccelerations(bodyCount, bodyMass, bodyX, bodyY, particleCount, px, py, active, ax, ay);
 
     // Acceleration toward the body: -G * M / r^2 in x direction
     expect(ax[0]).toBeCloseTo(-G, 10);
@@ -486,7 +486,7 @@ export function computeParticleAccelerations(
       const dy = bodyY[b]! - py[i]!;
       const distSq = Math.max(dx * dx + dy * dy, MIN_DIST_SQ);
       const dist = Math.sqrt(distSq);
-      const accelMag = G * bodyMass[b]! / distSq;
+      const accelMag = (G * bodyMass[b]!) / distSq;
 
       ax[i] += accelMag * (dx / dist);
       ay[i] += accelMag * (dy / dist);
@@ -525,6 +525,7 @@ Mutual N-body for massive bodies, one-way for massless particles."
 ## Task 4: Velocity Verlet Integrator
 
 **Files:**
+
 - Create: `packages/shared/src/physics/integrator.ts`
 - Create: `packages/shared/tests/physics/integrator.test.ts`
 
@@ -564,18 +565,18 @@ describe('integrateBodies', () => {
     const y = new Float64Array([0.0, 0.0]);
     // Orbital speed for circular orbit: v = sqrt(G * m_other / (4 * r))
     // For two equal masses at distance 2r apart: v = sqrt(G * M / (4 * d))
-    const v = Math.sqrt(G * 1.0 / 4.0);
+    const v = Math.sqrt((G * 1.0) / 4.0);
     const vx = new Float64Array([0.0, 0.0]);
     const vy = new Float64Array([v, -v]);
 
     // Compute initial total energy
-    const kineticEnergy = () => 0.5 * mass[0]! * (vx[0]! ** 2 + vy[0]! ** 2) +
-                                0.5 * mass[1]! * (vx[1]! ** 2 + vy[1]! ** 2);
+    const kineticEnergy = () =>
+      0.5 * mass[0]! * (vx[0]! ** 2 + vy[0]! ** 2) + 0.5 * mass[1]! * (vx[1]! ** 2 + vy[1]! ** 2);
     const potentialEnergy = () => {
       const dx = x[1]! - x[0]!;
       const dy = y[1]! - y[0]!;
       const r = Math.sqrt(dx * dx + dy * dy);
-      return -G * mass[0]! * mass[1]! / r;
+      return (-G * mass[0]! * mass[1]!) / r;
     };
 
     const E0 = kineticEnergy() + potentialEnergy();
@@ -604,8 +605,17 @@ describe('integrateParticles', () => {
 
     // No bodies = no gravity
     integrateParticles(
-      0, new Float64Array(0), new Float64Array(0), new Float64Array(0),
-      particleCount, px, py, pvx, pvy, active, 1.0,
+      0,
+      new Float64Array(0),
+      new Float64Array(0),
+      new Float64Array(0),
+      particleCount,
+      px,
+      py,
+      pvx,
+      pvy,
+      active,
+      1.0,
     );
 
     expect(px[0]).toBeCloseTo(2.0, 10);
@@ -619,7 +629,7 @@ describe('integrateParticles', () => {
     const bodyY = new Float64Array([0.0]);
 
     const r = 10.0;
-    const v = Math.sqrt(G * 100.0 / r); // circular orbit speed
+    const v = Math.sqrt((G * 100.0) / r); // circular orbit speed
 
     const px = new Float64Array([r]);
     const py = new Float64Array([0.0]);
@@ -767,6 +777,7 @@ Energy-conserving integration for bodies and particles."
 ## Task 5: Simulation State Management
 
 **Files:**
+
 - Create: `packages/shared/src/physics/simulation.ts`
 - Create: `packages/shared/tests/physics/simulation.test.ts`
 
@@ -918,10 +929,7 @@ export function addBody(state: SimState, body: Body): number {
 /**
  * Add a massless particle to the simulation. Returns its index.
  */
-export function addParticle(
-  state: SimState,
-  particle: Omit<Particle, 'active'>,
-): number {
+export function addParticle(state: SimState, particle: Omit<Particle, 'active'>): number {
   const idx = state.particles.count;
   state.particles.id[idx] = particle.id;
   state.particles.x[idx] = particle.x;
@@ -944,11 +952,7 @@ export function stepSimulation(state: SimState, dt: number): void {
 
   // Step 1: Integrate massive bodies
   if (bodies.count > 1) {
-    integrateBodies(
-      bodies.count, bodies.mass,
-      bodies.x, bodies.y, bodies.vx, bodies.vy,
-      dt,
-    );
+    integrateBodies(bodies.count, bodies.mass, bodies.x, bodies.y, bodies.vx, bodies.vy, dt);
   } else if (bodies.count === 1) {
     // Single body just drifts (no forces)
     bodies.x[0] += bodies.vx[0]! * dt;
@@ -958,9 +962,16 @@ export function stepSimulation(state: SimState, dt: number): void {
   // Step 2: Integrate massless particles under body gravity
   if (particles.count > 0) {
     integrateParticles(
-      bodies.count, bodies.mass, bodies.x, bodies.y,
-      particles.count, particles.x, particles.y,
-      particles.vx, particles.vy, particles.active,
+      bodies.count,
+      bodies.mass,
+      bodies.x,
+      bodies.y,
+      particles.count,
+      particles.x,
+      particles.y,
+      particles.vx,
+      particles.vy,
+      particles.active,
       dt,
     );
   }
@@ -1002,6 +1013,7 @@ createSimState, addBody, addParticle, stepSimulation with typed arrays."
 ## Task 6: Delta-V / Thrust System
 
 **Files:**
+
 - Create: `packages/shared/src/physics/delta-v.ts`
 - Create: `packages/shared/tests/physics/delta-v.test.ts`
 
@@ -1144,6 +1156,7 @@ Fuel-limited thrust application with clamping."
 ## Task 7: Lagrange Point Computation
 
 **Files:**
+
 - Create: `packages/shared/src/physics/lagrange.ts`
 - Create: `packages/shared/tests/physics/lagrange.test.ts`
 
@@ -1229,10 +1242,7 @@ export interface Point2D {
  * Compute L1 point (between the two bodies, closer to the smaller one).
  * Uses iterative Newton's method to solve the quintic equation.
  */
-export function computeL1(
-  m1: number, x1: number, y1: number,
-  m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL1(m1: number, x1: number, y1: number, m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -1247,7 +1257,7 @@ export function computeL1(
   for (let i = 0; i < 10; i++) {
     const rr = R - r;
     const f = (1 - mu) / (rr * rr) - mu / (r * r) - (1 - mu + r / R);
-    const fp = 2 * (1 - mu) / (rr * rr * rr) + 2 * mu / (r * r * r) - 1 / R;
+    const fp = (2 * (1 - mu)) / (rr * rr * rr) + (2 * mu) / (r * r * r) - 1 / R;
     const delta = f / fp;
     r -= delta;
     if (Math.abs(delta) < 1e-12) break;
@@ -1265,10 +1275,7 @@ export function computeL1(
 /**
  * Compute L2 point (beyond m2, away from m1).
  */
-export function computeL2(
-  m1: number, x1: number, y1: number,
-  m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL2(m1: number, x1: number, y1: number, m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -1281,7 +1288,7 @@ export function computeL2(
   for (let i = 0; i < 10; i++) {
     const rr = R + r;
     const f = (1 - mu) / (rr * rr) + mu / (r * r) - (1 - mu + (R + r) / R);
-    const fp = -2 * (1 - mu) / (rr * rr * rr) - 2 * mu / (r * r * r) - 1 / R;
+    const fp = (-2 * (1 - mu)) / (rr * rr * rr) - (2 * mu) / (r * r * r) - 1 / R;
     const delta = f / fp;
     r -= delta;
     if (Math.abs(delta) < 1e-12) break;
@@ -1298,10 +1305,7 @@ export function computeL2(
 /**
  * Compute L3 point (beyond m1, opposite side from m2).
  */
-export function computeL3(
-  m1: number, x1: number, y1: number,
-  m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL3(m1: number, x1: number, y1: number, m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -1309,11 +1313,11 @@ export function computeL3(
 
   // L3 is at distance r beyond m1 (opposite side from m2)
   // Approximate: r ≈ R * (1 - 7*mu/12)
-  let r = R * (1 - 7 * mu / 12);
+  let r = R * (1 - (7 * mu) / 12);
 
   for (let i = 0; i < 10; i++) {
     const f = (1 - mu) / (r * r) - mu / ((R + r) * (R + r)) - (1 - mu - r / R);
-    const fp = -2 * (1 - mu) / (r * r * r) + 2 * mu / ((R + r) * (R + r) * (R + r)) + 1 / R;
+    const fp = (-2 * (1 - mu)) / (r * r * r) + (2 * mu) / ((R + r) * (R + r) * (R + r)) + 1 / R;
     const delta = f / fp;
     r -= delta;
     if (Math.abs(delta) < 1e-12) break;
@@ -1331,10 +1335,7 @@ export function computeL3(
  * Compute L4 point (equilateral triangle, leading).
  * Exactly at distance R from both bodies, 60° ahead of m2.
  */
-export function computeL4(
-  _m1: number, x1: number, y1: number,
-  _m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL4(_m1: number, x1: number, y1: number, _m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -1355,10 +1356,7 @@ export function computeL4(
  * Compute L5 point (equilateral triangle, trailing).
  * Exactly at distance R from both bodies, 60° behind m2.
  */
-export function computeL5(
-  _m1: number, x1: number, y1: number,
-  _m2: number, x2: number, y2: number,
-): Point2D {
+export function computeL5(_m1: number, x1: number, y1: number, _m2: number, x2: number, y2: number): Point2D {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const R = Math.sqrt(dx * dx + dy * dy);
@@ -1412,6 +1410,7 @@ L1-L5 for any two-body system. Newton's method for collinear points."
 ## Task 8: Integration Test — Full Orbital Scenario
 
 **Files:**
+
 - Create: `packages/shared/tests/physics/integration.test.ts`
 
 - [ ] **Step 1: Write integration test for a planet-moon-satellite system**
@@ -1433,12 +1432,12 @@ describe('full orbital scenario: planet-moon with satellite', () => {
 
     // Moon orbiting planet at distance 50
     const moonR = 50;
-    const moonV = Math.sqrt(G * 10000 / moonR);
+    const moonV = Math.sqrt((G * 10000) / moonR);
     addBody(state, { id: 2, mass: 10, x: moonR, y: 0, vx: 0, vy: moonV });
 
     // Satellite in low orbit around planet at distance 10
     const satR = 10;
-    const satV = Math.sqrt(G * 10000 / satR);
+    const satV = Math.sqrt((G * 10000) / satR);
     addParticle(state, { id: 100, x: satR, y: 0, vx: 0, vy: satV, fuel: 50, maxFuel: 50 });
 
     // Run for 10000 steps at dt=0.001 (10 time units)
@@ -1465,7 +1464,7 @@ describe('full orbital scenario: planet-moon with satellite', () => {
 
     // Satellite in circular orbit at r=10
     const r = 10;
-    const v = Math.sqrt(G * 10000 / r);
+    const v = Math.sqrt((G * 10000) / r);
     addParticle(state, { id: 100, x: r, y: 0, vx: 0, vy: v, fuel: 50, maxFuel: 50 });
 
     // Run for a bit to confirm stable orbit
@@ -1523,6 +1522,7 @@ Verifies orbital stability and delta-v maneuvers in multi-body system."
 ## Task 9: Clean Up Old Scaffold
 
 **Files:**
+
 - Delete: `src/` directory (old single-app scaffold)
 - Delete: `vite.config.ts` (root level — will be per-package later)
 - Delete: `vitest.config.ts` (root level — now per-package)
@@ -1542,14 +1542,14 @@ Replace `index.html` content:
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Game</title>
-</head>
-<body>
-  <p>Client package coming soon. See packages/client/</p>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Game</title>
+  </head>
+  <body>
+    <p>Client package coming soon. See packages/client/</p>
+  </body>
 </html>
 ```
 

@@ -129,9 +129,7 @@ const STATS_ARRAY: readonly UnitStats[] = [
 ] as const;
 
 /** Registry of all unit stats, keyed by UnitType value */
-const UNIT_STATS_MAP = new Map<number, UnitStats>(
-  STATS_ARRAY.map(s => [s.unitType, s])
-);
+const UNIT_STATS_MAP = new Map<number, UnitStats>(STATS_ARRAY.map((s) => [s.unitType, s]));
 
 export function getUnitStats(unitType: UnitType): UnitStats | undefined {
   return UNIT_STATS_MAP.get(unitType);

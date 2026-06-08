@@ -19,19 +19,20 @@
 
 ## File structure
 
-| File | Responsibility |
-|------|----------------|
-| `packages/client/src/renderer/body-shading.ts` (new) | Pure math: kind/tier selection, light direction, value-noise, color ramps, `renderBodyPixels` (RGBA buffer), cache-key helpers. No DOM. |
-| `packages/client/src/renderer/body-texture.ts` (new) | Pixi/DOM: blit pixel buffers to canvases, nearest-neighbor textures, per-`(body,tier)` cache with re-render on light/cloud bucket change, glow textures. |
-| `packages/client/src/renderer/body-sprite.ts` (rewrite) | `BodyVisual` = glow + body `Sprite` + blip `Graphics` + label. `createBodyVisual` / `updateBodyVisual` pick LOD and drive the texture cache. |
-| `packages/client/src/main.ts` (modify) | Resolve the star body each frame, pass its position into `updateBodyVisual`; remove the green color-matrix tint so full-color sprites read true. |
-| `packages/client/tests/renderer/*.test.ts` (new) | Unit tests for every pure function in `body-shading.ts`. |
+| File                                                    | Responsibility                                                                                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/client/src/renderer/body-shading.ts` (new)    | Pure math: kind/tier selection, light direction, value-noise, color ramps, `renderBodyPixels` (RGBA buffer), cache-key helpers. No DOM.                  |
+| `packages/client/src/renderer/body-texture.ts` (new)    | Pixi/DOM: blit pixel buffers to canvases, nearest-neighbor textures, per-`(body,tier)` cache with re-render on light/cloud bucket change, glow textures. |
+| `packages/client/src/renderer/body-sprite.ts` (rewrite) | `BodyVisual` = glow + body `Sprite` + blip `Graphics` + label. `createBodyVisual` / `updateBodyVisual` pick LOD and drive the texture cache.             |
+| `packages/client/src/main.ts` (modify)                  | Resolve the star body each frame, pass its position into `updateBodyVisual`; remove the green color-matrix tint so full-color sprites read true.         |
+| `packages/client/tests/renderer/*.test.ts` (new)        | Unit tests for every pure function in `body-shading.ts`.                                                                                                 |
 
 ---
 
 ### Task 1: Geometry, body kind, and LOD tier selection
 
 **Files:**
+
 - Create: `packages/client/src/renderer/body-shading.ts`
 - Test: `packages/client/tests/renderer/body-shading.test.ts`
 
@@ -75,7 +76,7 @@ describe('selectTier', () => {
     expect(selectTier(12, 'planet')).toBe(16);
     expect(selectTier(40, 'planet')).toBe(64);
     expect(selectTier(300, 'planet')).toBe(256); // nextPow2(300)=512 clamps to 256
-    expect(selectTier(300, 'moon')).toBe(128);    // moon cap
+    expect(selectTier(300, 'moon')).toBe(128); // moon cap
   });
   it('exposes per-kind caps', () => {
     expect(maxTier('planet')).toBe(256);
@@ -152,6 +153,7 @@ git commit -m "feat(client): body kind + LOD tier selection helpers"
 ### Task 2: Light direction and texture-cache keys
 
 **Files:**
+
 - Modify: `packages/client/src/renderer/body-shading.ts`
 - Test: `packages/client/tests/renderer/light.test.ts`
 
@@ -162,7 +164,11 @@ Create `packages/client/tests/renderer/light.test.ts`:
 ```ts
 import { describe, expect, it } from 'vitest';
 import {
-  lightDirection, lightBucket, cloudBucket, bodyTextureKey, LIGHT_BUCKETS,
+  lightDirection,
+  lightBucket,
+  cloudBucket,
+  bodyTextureKey,
+  LIGHT_BUCKETS,
 } from '../../src/renderer/body-shading';
 
 describe('lightDirection (image-space: +y is down)', () => {
@@ -209,7 +215,11 @@ Expected: FAIL — exports not found.
 Append to `packages/client/src/renderer/body-shading.ts`:
 
 ```ts
-export interface Vec3 { x: number; y: number; z: number; }
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
 
 /**
  * Direction from a body toward the star, in the rasterizer's image space
@@ -220,7 +230,8 @@ export function lightDirection(starX: number, starY: number, bodyX: number, body
   let lx = starX - bodyX;
   let ly = bodyY - starY; // flip world-y (up) to image-y (down)
   const len = Math.hypot(lx, ly) || 1;
-  lx /= len; ly /= len;
+  lx /= len;
+  ly /= len;
   const z = 0.25;
   const m = Math.hypot(lx, ly, z);
   return { x: lx / m, y: ly / m, z: z / m };
@@ -265,6 +276,7 @@ git commit -m "feat(client): star-facing light direction + texture cache keys"
 ### Task 3: Seeded value noise
 
 **Files:**
+
 - Modify: `packages/client/src/renderer/body-shading.ts`
 - Test: `packages/client/tests/renderer/noise.test.ts`
 
@@ -324,11 +336,16 @@ export function hash2(x: number, y: number, seed: number): number {
 
 /** Smoothed value noise in [0,1] from grid-interpolated hashes. */
 export function valueNoise(x: number, y: number, seed: number): number {
-  const xi = Math.floor(x), yi = Math.floor(y);
-  const xf = x - xi, yf = y - yi;
-  const tl = hash2(xi, yi, seed), tr = hash2(xi + 1, yi, seed);
-  const bl = hash2(xi, yi + 1, seed), br = hash2(xi + 1, yi + 1, seed);
-  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const xi = Math.floor(x),
+    yi = Math.floor(y);
+  const xf = x - xi,
+    yf = y - yi;
+  const tl = hash2(xi, yi, seed),
+    tr = hash2(xi + 1, yi, seed);
+  const bl = hash2(xi, yi + 1, seed),
+    br = hash2(xi + 1, yi + 1, seed);
+  const u = xf * xf * (3 - 2 * xf),
+    v = yf * yf * (3 - 2 * yf);
   const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
   return lerp(lerp(tl, tr, u), lerp(bl, br, u), v);
 }
@@ -354,6 +371,7 @@ git commit -m "feat(client): seeded value noise for body surfaces"
 This is the core. `renderBodyPixels` returns an `RGBA` `Uint8ClampedArray` of length `res*res*4`, transparent outside the disc. It handles star (radial self-lit), planet (ocean/land + caps/atmosphere/clouds/city-lights), and moon (grey + craters). Surface features are gated by a `features` flag set, derived from the tier via `featuresForTier`.
 
 **Files:**
+
 - Modify: `packages/client/src/renderer/body-shading.ts`
 - Test: `packages/client/tests/renderer/raster.test.ts`
 
@@ -363,9 +381,7 @@ Create `packages/client/tests/renderer/raster.test.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest';
-import {
-  renderBodyPixels, featuresForTier, lightDirection, CITY_LIGHT,
-} from '../../src/renderer/body-shading';
+import { renderBodyPixels, featuresForTier, lightDirection, CITY_LIGHT } from '../../src/renderer/body-shading';
 
 function alphaAt(buf: Uint8ClampedArray, res: number, px: number, py: number): number {
   return buf[(py * res + px) * 4 + 3]!;
@@ -419,21 +435,34 @@ describe('night-side city lights', () => {
     let litCountHigh = 0;
     let litCountLow = 0;
     for (let seed = 0; seed < 24; seed++) {
-      const hi = renderBodyPixels({ res: 128, kind: 'planet', seed, light: lightRight, features: featuresForTier(128) });
+      const hi = renderBodyPixels({
+        res: 128,
+        kind: 'planet',
+        seed,
+        light: lightRight,
+        features: featuresForTier(128),
+      });
       const lo = renderBodyPixels({ res: 32, kind: 'planet', seed, light: lightRight, features: featuresForTier(32) });
-      for (let py = 0; py < 128; py++) for (let px = 0; px < 128; px++) {
-        const o = (py * 128 + px) * 4;
-        if (hi[o] === CITY_LIGHT[0] && hi[o + 1] === CITY_LIGHT[1] && hi[o + 2] === CITY_LIGHT[2] && hi[o + 3] === 255) {
-          litCountHigh++;
-          expect(px).toBeLessThan(64); // left half = night (light comes from +x)
+      for (let py = 0; py < 128; py++)
+        for (let px = 0; px < 128; px++) {
+          const o = (py * 128 + px) * 4;
+          if (
+            hi[o] === CITY_LIGHT[0] &&
+            hi[o + 1] === CITY_LIGHT[1] &&
+            hi[o + 2] === CITY_LIGHT[2] &&
+            hi[o + 3] === 255
+          ) {
+            litCountHigh++;
+            expect(px).toBeLessThan(64); // left half = night (light comes from +x)
+          }
         }
-      }
       for (let i = 0; i < lo.length; i += 4) {
-        if (lo[i] === CITY_LIGHT[0] && lo[i + 1] === CITY_LIGHT[1] && lo[i + 2] === CITY_LIGHT[2] && lo[i + 3] === 255) litCountLow++;
+        if (lo[i] === CITY_LIGHT[0] && lo[i + 1] === CITY_LIGHT[1] && lo[i + 2] === CITY_LIGHT[2] && lo[i + 3] === 255)
+          litCountLow++;
       }
     }
     expect(litCountHigh).toBeGreaterThan(0); // some lights across the seeds
-    expect(litCountLow).toBe(0);             // none at low tier
+    expect(litCountLow).toBe(0); // none at low tier
   });
 });
 ```
@@ -453,9 +482,9 @@ type Rgb = [number, number, number];
 /** Color ramps, dark -> light (5 stops each). */
 export const RAMPS = {
   ocean: ['#08203c', '#0e3a66', '#1a5e9c', '#2f88c6', '#6fb6e6'],
-  land:  ['#143f20', '#236a30', '#3f9a3c', '#73c452', '#aee27e'],
-  moon:  ['#2a2d31', '#4c5054', '#74787c', '#9aa0a4', '#cdd2d6'],
-  star:  ['#7a2a00', '#c25400', '#ff8c10', '#ffc23a', '#fff0b0'],
+  land: ['#143f20', '#236a30', '#3f9a3c', '#73c452', '#aee27e'],
+  moon: ['#2a2d31', '#4c5054', '#74787c', '#9aa0a4', '#cdd2d6'],
+  star: ['#7a2a00', '#c25400', '#ff8c10', '#ffc23a', '#fff0b0'],
 } as const;
 
 /** Polar ice (caps), atmosphere rim, cloud, and night-side city-light colors. */
@@ -510,9 +539,9 @@ export interface RenderOptions {
   res: number;
   kind: BodyKind;
   seed: number;
-  light: Vec3;          // image-space unit vector (ignored for stars)
+  light: Vec3; // image-space unit vector (ignored for stars)
   features?: SurfaceFeatures;
-  cloudPhase?: number;  // drift offset for the cloud layer (default 0 = static)
+  cloudPhase?: number; // drift offset for the cloud layer (default 0 = static)
 }
 
 /**
@@ -526,11 +555,13 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
   const out = new Uint8ClampedArray(res * res * 4);
   const c = (res - 1) / 2;
   const r = res / 2 - 0.5;
-  const f1 = res * 0.19, f2 = res * 0.092;
+  const f1 = res * 0.19,
+    f2 = res * 0.092;
 
   for (let py = 0; py < res; py++) {
     for (let px = 0; px < res; px++) {
-      const dx = (px - c) / r, dy = (py - c) / r;
+      const dx = (px - c) / r,
+        dy = (py - c) / r;
       const d2 = dx * dx + dy * dy;
       if (d2 > 1) continue;
       const dz = Math.sqrt(1 - d2);
@@ -545,8 +576,9 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
         const lam = rawLam < 0 ? 0 : rawLam;
         const b = Math.pow(lam, 0.85);
         const shade = quantize(b, 5);
-        const nz = valueNoise(px / f1 + seed * 3.7, py / f1 + seed * 1.3, seed) * 0.65
-                 + valueNoise(px / f2 + seed, py / f2, seed) * 0.35;
+        const nz =
+          valueNoise(px / f1 + seed * 3.7, py / f1 + seed * 1.3, seed) * 0.65 +
+          valueNoise(px / f2 + seed, py / f2, seed) * 0.35;
 
         if (kind === 'planet') {
           const land = nz > 0.52;
@@ -580,7 +612,10 @@ export function renderBodyPixels(opts: RenderOptions): Uint8ClampedArray {
       }
 
       const o = (py * res + px) * 4;
-      out[o] = rgb[0]; out[o + 1] = rgb[1]; out[o + 2] = rgb[2]; out[o + 3] = 255;
+      out[o] = rgb[0];
+      out[o + 1] = rgb[1];
+      out[o + 2] = rgb[2];
+      out[o + 3] = 255;
     }
   }
   return out;
@@ -614,6 +649,7 @@ git commit -m "feat(client): procedural body rasterizer with shading + surface d
 Verification is by typecheck here and by the end-to-end visual smoke in Task 7 (Pixi objects need a real browser/WebGL context, so they are not unit-tested).
 
 **Files:**
+
 - Create: `packages/client/src/renderer/body-texture.ts`
 
 - [ ] **Step 1: Implement `body-texture.ts`**
@@ -623,9 +659,7 @@ Create `packages/client/src/renderer/body-texture.ts`:
 ```ts
 import { Texture, CanvasSource } from 'pixi.js';
 import type { BodyKind, Vec3 } from './body-shading';
-import {
-  renderBodyPixels, featuresForTier, lightBucket, cloudBucket, bodyTextureKey,
-} from './body-shading';
+import { renderBodyPixels, featuresForTier, lightBucket, cloudBucket, bodyTextureKey } from './body-shading';
 
 interface Entry {
   canvas: HTMLCanvasElement;
@@ -642,14 +676,7 @@ interface Entry {
 export class BodyTextureCache {
   private entries = new Map<string, Entry>();
 
-  get(
-    bodyId: number,
-    kind: BodyKind,
-    seed: number,
-    tier: number,
-    light: Vec3,
-    cloudPhase: number,
-  ): Texture {
+  get(bodyId: number, kind: BodyKind, seed: number, tier: number, light: Vec3, cloudPhase: number): Texture {
     const ek = `${bodyId}:${tier}`;
     let e = this.entries.get(ek);
     if (!e) {
@@ -665,7 +692,12 @@ export class BodyTextureCache {
     const key = bodyTextureKey(bodyId, tier, lightBucket(light), cloudBucket(cloudPhase));
     if (e.lastKey !== key) {
       const pixels = renderBodyPixels({
-        res: tier, kind, seed, light, features: featuresForTier(tier), cloudPhase,
+        res: tier,
+        kind,
+        seed,
+        light,
+        features: featuresForTier(tier),
+        cloudPhase,
       });
       const ctx = e.canvas.getContext('2d')!;
       ctx.putImageData(new ImageData(pixels, tier, tier), 0, 0);
@@ -688,7 +720,9 @@ export function getGlowTexture(color: number): Texture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const r = size / 2;
-  const cr = (color >> 16) & 255, cg = (color >> 8) & 255, cb = color & 255;
+  const cr = (color >> 16) & 255,
+    cg = (color >> 8) & 255,
+    cb = color & 255;
   const g = ctx.createRadialGradient(r, r, 0, r, r, r);
   g.addColorStop(0, `rgba(${cr},${cg},${cb},0.55)`);
   g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
@@ -720,6 +754,7 @@ git commit -m "feat(client): Pixi texture cache + glow textures for bodies"
 `BodyVisual` becomes a container holding a glow sprite, the body sprite, a blip graphic, and the label. `updateBodyVisual` computes the on-screen diameter, selects the tier, and either shows the blip (tier 0) or swaps in the cached texture and sizes the sprite. Star bodies use a fixed light so they cache to a single texture per tier.
 
 **Files:**
+
 - Rewrite: `packages/client/src/renderer/body-sprite.ts`
 
 - [ ] **Step 1: Replace the file contents**
@@ -743,7 +778,7 @@ export interface BodyVisual {
   label: Text;
   worldX: number;
   worldY: number;
-  seed: number;        // == body id; seeds the surface
+  seed: number; // == body id; seeds the surface
   mass: number;
   kind: BodyKind;
   worldRadius: number;
@@ -786,8 +821,17 @@ export function createBodyVisual(id: number, mass: number, name?: string): BodyV
   container.addChild(glow, sprite, blip, label);
 
   return {
-    container, glow, sprite, blip, label,
-    worldX: 0, worldY: 0, seed: id, mass, kind, worldRadius: massToRadius(mass),
+    container,
+    glow,
+    sprite,
+    blip,
+    label,
+    worldX: 0,
+    worldY: 0,
+    seed: id,
+    mass,
+    kind,
+    worldRadius: massToRadius(mass),
   };
 }
 
@@ -813,8 +857,7 @@ export function updateBodyVisual(
 
   const margin = 50;
   vis.container.visible =
-    pos.sx > -margin && pos.sx < screenW + margin &&
-    pos.sy > -margin && pos.sy < screenH + margin;
+    pos.sx > -margin && pos.sx < screenW + margin && pos.sy > -margin && pos.sy < screenH + margin;
 
   const diameter = 2 * vis.worldRadius * camera.zoom;
   const tier = selectTier(diameter, vis.kind);
@@ -862,6 +905,7 @@ git commit -m "feat(client): LOD body sprites with blip fallback and glow"
 `updateBodyVisual` now needs the star's position. Resolve the most-massive body each frame and pass its interpolated position. Also remove the `applyBloom` green color-matrix tint so the full-color sprites render with true colors.
 
 **Files:**
+
 - Modify: `packages/client/src/main.ts`
 
 - [ ] **Step 1: Remove the green tint**
@@ -870,11 +914,19 @@ In `packages/client/src/main.ts`, delete `applyBloom` from the renderer import o
 
 ```ts
 import {
-  createCamera, createGrid, updateGrid,
-  createBodyVisual, updateBodyVisual,
-  createParticleVisual, updateParticleVisual, setParticleSelected,
-  createInterpolationState, pushSnapshot, setAlpha,
-  getBodyPosition, getParticlePosition,
+  createCamera,
+  createGrid,
+  updateGrid,
+  createBodyVisual,
+  updateBodyVisual,
+  createParticleVisual,
+  updateParticleVisual,
+  setParticleSelected,
+  createInterpolationState,
+  pushSnapshot,
+  setAlpha,
+  getBodyPosition,
+  getParticlePosition,
   screenToWorld,
 } from './renderer';
 ```
@@ -882,8 +934,8 @@ import {
 And the grid setup becomes (no `applyBloom`):
 
 ```ts
-  const grid = createGrid();
-  worldContainer.addChild(grid);
+const grid = createGrid();
+worldContainer.addChild(grid);
 ```
 
 - [ ] **Step 2: Add a star-index helper**
@@ -896,7 +948,10 @@ function findStarIndex(sim: SimState): number {
   let bestMass = -Infinity;
   for (let i = 0; i < sim.bodies.count; i++) {
     const m = sim.bodies.mass[i]!;
-    if (m > bestMass) { bestMass = m; best = i; }
+    if (m > bestMass) {
+      bestMass = m;
+      best = i;
+    }
   }
   return best;
 }
@@ -907,21 +962,21 @@ function findStarIndex(sim: SimState): number {
 In the body-update loop inside `app.ticker.add(...)`, replace the existing loop:
 
 ```ts
-      for (let i = 0; i < currentState.sim.bodies.count; i++) {
-        const pos = getBodyPosition(interp, i);
-        updateBodyVisual(bodyVisuals[i]!, pos.x, pos.y, camera, screenW, screenH);
-      }
+for (let i = 0; i < currentState.sim.bodies.count; i++) {
+  const pos = getBodyPosition(interp, i);
+  updateBodyVisual(bodyVisuals[i]!, pos.x, pos.y, camera, screenW, screenH);
+}
 ```
 
 with:
 
 ```ts
-      const starIndex = findStarIndex(currentState.sim);
-      const starPos = getBodyPosition(interp, starIndex);
-      for (let i = 0; i < currentState.sim.bodies.count; i++) {
-        const pos = getBodyPosition(interp, i);
-        updateBodyVisual(bodyVisuals[i]!, pos.x, pos.y, starPos.x, starPos.y, camera, screenW, screenH);
-      }
+const starIndex = findStarIndex(currentState.sim);
+const starPos = getBodyPosition(interp, starIndex);
+for (let i = 0; i < currentState.sim.bodies.count; i++) {
+  const pos = getBodyPosition(interp, i);
+  updateBodyVisual(bodyVisuals[i]!, pos.x, pos.y, starPos.x, starPos.y, camera, screenW, screenH);
+}
 ```
 
 - [ ] **Step 4: Typecheck the whole client**
@@ -944,10 +999,12 @@ npm --prefix packages/client run dev                              # background
 ```
 
 Open `http://localhost:3000` (or drive with Playwright) and confirm at the default zoom (≈5):
+
 - The planet is a **full-color pixel sphere** with visible continents (not a flat disc), its **lit hemisphere faces Sol**, and the moon is a small cratered grey sphere.
 - Colors are true (no global green wash).
 
 Then verify LOD:
+
 - **Zoom out** (scroll down) until bodies shrink — they should collapse to small **blips** (solid dots), not blurry circles.
 - **Zoom in** (scroll up) on the planet — pixels get chunky and **night-side city lights / polar caps** become visible.
 
@@ -966,6 +1023,7 @@ git commit -m "feat(client): drive body lighting from the star + drop green tint
 ## Self-review
 
 **Spec coverage:**
+
 - Full-color pixel art, no scanlines → Task 4 ramps + Task 6 nearest-neighbor sprites; green tint removed in Task 7. ✓
 - Hard 5-band shading → `quantize(b, 5)` in Task 4. ✓
 - Direction-aware lighting `normalize(starPos − bodyPos)`, screen-Y flip → Task 2 `lightDirection` + Task 7 wiring. ✓
