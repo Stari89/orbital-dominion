@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "echo 'TODO: orchestrate dev'",
     "build": "npm run -w packages/shared build",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -b packages/server packages/client",
     "test": "npm run test --workspaces --if-present",
