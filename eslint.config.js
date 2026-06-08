@@ -70,6 +70,33 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
 
-  // 7. Prettier compatibility — MUST be last (turns off all formatting rules)
+  // 7. Determinism guardrails for simulation/combat code
+  {
+    files: ['packages/shared/src/physics/**/*.ts', 'packages/shared/src/ecs/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.object.name='Math'][callee.property.name='random']",
+          message: 'Math.random() is nondeterministic in sim code. Thread randomness through explicit seeded state.',
+        },
+        {
+          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          message: 'Date.now() reads wall-clock time. Sim code must be deterministic — use the tick/sim clock.',
+        },
+        {
+          selector: "NewExpression[callee.name='Date']",
+          message: 'new Date() reads wall-clock time. Sim code must be deterministic — use the tick/sim clock.',
+        },
+        {
+          selector: 'ForOfStatement[right.callee.property.name=/^(keys|values|entries)$/]',
+          message:
+            'Iterating Map/Set .keys()/.values()/.entries() risks iteration-order nondeterminism in sim code. Iterate a fixed-order array instead.',
+        },
+      ],
+    },
+  },
+
+  // 8. Prettier compatibility — MUST be last (turns off all formatting rules)
   prettier,
 );
