@@ -19,7 +19,7 @@
   },
   "lint-staged": {
     "*.ts": [
-      "eslint --fix"
+      "eslint --fix --max-warnings 0"
     ],
     "*.{ts,json,md,yml,yaml}": [
       "prettier --write"

@@ -89,6 +89,10 @@ export default tseslint.config(
           message: 'new Date() reads wall-clock time. Sim code must be deterministic — use the tick/sim clock.',
         },
         {
+          // Over-approximation: this also matches Array#keys/values/entries (a fixed-order,
+          // deterministic iteration). It's a syntactic heuristic — distinguishing Map/Set from
+          // Array would require a type-aware custom rule. If it ever false-positives on an array,
+          // bind to a const first or add a commented `eslint-disable-next-line no-restricted-syntax`.
           selector: 'ForOfStatement[right.callee.property.name=/^(keys|values|entries)$/]',
           message:
             'Iterating Map/Set .keys()/.values()/.entries() risks iteration-order nondeterminism in sim code. Iterate a fixed-order array instead.',

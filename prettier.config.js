@@ -4,4 +4,5 @@ export default {
   semi: true,
   trailingComma: 'all',
   printWidth: 120,
+  endOfLine: 'lf',
 };
