@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **The Game** — a faction-based 1v1 RTS with realistic restricted n-body orbital mechanics. Web client (Pixi.js) + authoritative Bun server, sharing simulation code.
 
-See `.github/copilot-instructions.md` for the project's design intent, conventions, and decision log. This file documents how the code **actually works today** and where it diverges from that intent.
+This file documents how the code **actually works today** and where it diverges from the original design intent. That intent, and the rationale behind the key technical choices, are captured in [Design intent](#design-intent) and [Decision log](#decision-log) at the end of this file.
 
 ## Commands
 
 Run from the repo root unless noted. Dependencies: `npm install`.
 
 ```bash
-npm run test                  # Vitest across workspace (shared + client tests)
-npm run typecheck             # tsc -b packages/shared (project references)
+npm run test                  # Vitest across all workspaces (shared + server + client)
+npm run typecheck             # tsc -b over server + client (pulls in shared via project refs)
 npm run lint                  # ESLint over packages/*/src/
 npm run build                 # emit .d.ts for packages/shared only
 
@@ -47,15 +47,40 @@ Whole-state snapshots, no delta compression or client prediction yet. The server
 
 ### Determinism
 
-The sim is intended to be fully deterministic (see copilot-instructions). No seeded PRNG infrastructure exists yet, but **do not introduce `Math.random()`, Map/Set iteration-order dependence, or non-fixed entity iteration into sim/combat code** — thread randomness through explicit seeded state instead.
+The sim is intended to be fully deterministic (see [Design intent](#design-intent)). No seeded PRNG infrastructure exists yet, but **do not introduce `Math.random()`, Map/Set iteration-order dependence, or non-fixed entity iteration into sim/combat code** — thread randomness through explicit seeded state instead.
 
-## Conventions (enforced, beyond the doc)
+## Conventions
 
 - Components are plain typed arrays + factory functions — **no classes**. Systems are pure functions mutating state through the store APIs.
-- Strict TS, `"type": "module"` everywhere, no `any`. `tsconfig` enables `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` — hence the `!` non-null assertions on typed-array reads throughout the renderer/serializer.
+- Strict TS, `"type": "module"` everywhere, no `any` (use `unknown` + type guards when a type genuinely isn't known). `tsconfig` enables `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` — hence the `!` non-null assertions on typed-array reads throughout the renderer/serializer.
+- Immutable config data — use `as const` / `readonly` for game configuration.
 - Each directory has an `index.ts` barrel; import cross-package via `@the-game/shared`. Note `match.ts` reaches into deep paths like `@the-game/shared/src/ecs/game-state` for things not re-exported from the root barrel — prefer adding to the barrel when exposing new shared API.
 - Files kebab-case, types PascalCase, functions/vars camelCase.
 
 ## Docs
 
 `docs/superpowers/` holds design specs (`specs/`) and implementation plans (`plans/`) — read the relevant spec/plan before extending gameplay, physics, or rendering.
+
+## Design intent
+
+The sections above describe how the code behaves **today**; the points below are the original design goals — several not yet realized (divergences are called out inline above).
+
+- **Game:** a 1v1 RTS of colony defense and orbital combat between **three asymmetric factions**. Minimalist/retro presentation — a radar command-screen with CRT-terminal vibes, rendered with Pixi.js.
+- **Parallel ECS:** components as typed arrays backed by `SharedArrayBuffer`, with systems running across **Worker threads** on the server. *(Today the server is single-threaded — see [Server tick loop](#server-tick-loop).)*
+- **Shared simulation:** the physics and game logic in `packages/shared/` are meant to run **identically** on server and client so the client can predict and reconcile against the authoritative server. *(Today the client only interpolates snapshots — no prediction; see [Networking](#networking).)*
+- **Fixed-timestep, fully deterministic sim:** same inputs → identical outputs on every machine. No `Math.random()` in sim code (use a seeded PRNG), fixed iteration order over entities, no Map/Set iteration-order dependence, no floating-point non-determinism from parallel reduction. *(No seeded-PRNG infrastructure exists yet — see [Determinism](#determinism).)*
+
+## Decision log
+
+| Decision | Rationale |
+|----------|-----------|
+| Monorepo workspaces | Share physics/ECS code between client and server |
+| Bun server | Fast TS runtime, native Worker threads, no compile step |
+| Custom ECS with typed arrays | Parallel system execution, cache-friendly, `SharedArrayBuffer` for Workers |
+| Pixi.js for rendering | WebGL-backed 2D, good for many sprites/shapes, future-proofed visuals |
+| Vanilla DOM for UI | Menus/HUD don't need a framework at this scale |
+| WebSockets | Simple, bidirectional, well-supported for real-time game state |
+| Server authoritative + client prediction | Cheat-proof, multiplayer-ready, shared simulation code |
+| Plain TS physics (no WebGPU) | Runs on server + client identically; optimize later if needed |
+| Vite for client | Fast HMR, native TS, good ecosystem |
+| Vitest for testing | Vite-integrated, fast, good TS support |
