@@ -14,7 +14,7 @@ export interface Body {
   vy: number;
   /** Visual radius in world units (cosmetic; defaults to 1 if omitted). */
   radius?: number;
-  /** BODY_KIND id (0=star,1=planet,2=moon; defaults to planet if omitted). */
+  /** BODY_KIND id (0=star,1=planet,2=moon,3=gasgiant,4=desert,5=ice; defaults to planet if omitted). */
   kind?: number;
 }
 

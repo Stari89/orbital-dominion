@@ -56,10 +56,13 @@ export function createMatch(): Match {
   addBody(state.sim, { id: 9, mass: 500, x: icyR, y: 0, vx: 0, vy: Math.sqrt(G * STAR_MASS / icyR), radius: 10, kind: BODY_KIND.Ice });
 
   // --- 3 comets on eccentric orbits (placed at aphelion, vis-viva tangential velocity, CCW) ---
+  // Aphelia kept below ~1800 so the comets stay inside the gas giant's orbital
+  // danger zone (ggR 2400 ± Hill ~560 → ~1840-2960); otherwise the giant
+  // slingshots them onto escape trajectories within a few minutes of play.
   const comets = [
-    { id: 10, peri: 250, aph: 2600, deg: 30 },
-    { id: 11, peri: 500, aph: 4000, deg: 160 },
-    { id: 12, peri: 150, aph: 5200, deg: 255 },
+    { id: 10, peri: 200, aph: 1700, deg: 30 },
+    { id: 11, peri: 250, aph: 1500, deg: 160 },
+    { id: 12, peri: 150, aph: 1750, deg: 255 },
   ];
   for (const cm of comets) {
     const aSemi = (cm.peri + cm.aph) / 2;
