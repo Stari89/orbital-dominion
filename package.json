@@ -7,8 +7,8 @@
     "dev": "echo 'TODO: orchestrate dev'",
     "build": "npm run -w packages/shared build",
     "lint": "eslint packages/*/src/",
-    "typecheck": "tsc -b packages/shared",
-    "test": "vitest run --workspace"
+    "typecheck": "tsc -b packages/server packages/client",
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.0.0",
