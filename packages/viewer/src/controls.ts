@@ -1,3 +1,5 @@
+import type { Rgb } from '@the-game/render';
+
 export function rangeRow(
   label: string,
   value: number,
@@ -16,7 +18,9 @@ export function rangeRow(
   input.max = String(max);
   input.step = String(step);
   input.value = String(value);
-  input.addEventListener('input', () => { onInput(Number(input.value)); });
+  input.addEventListener('input', () => {
+    onInput(Number(input.value));
+  });
   row.append(l, input);
   return row;
 }
@@ -29,7 +33,9 @@ export function checkboxRow(label: string, value: boolean, onChange: (v: boolean
   const input = document.createElement('input');
   input.type = 'checkbox';
   input.checked = value;
-  input.addEventListener('change', () => { onChange(input.checked); });
+  input.addEventListener('change', () => {
+    onChange(input.checked);
+  });
   row.append(l, input);
   return row;
 }
@@ -42,4 +48,31 @@ export function group(title: string): HTMLDetailsElement {
   s.textContent = title;
   d.append(s);
   return d;
+}
+
+const toHex = (c: Rgb): string => '#' + c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
+const fromHex = (hex: string): Rgb => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+];
+
+export function rampRow(label: string, ramp: Rgb[], onChange: (next: Rgb[]) => void): HTMLElement {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const l = document.createElement('label');
+  l.textContent = label;
+  row.append(l);
+  ramp.forEach((stop, i) => {
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = toHex(stop);
+    input.addEventListener('input', () => {
+      const next = ramp.slice();
+      next[i] = fromHex(input.value);
+      onChange(next);
+    });
+    row.append(input);
+  });
+  return row;
 }

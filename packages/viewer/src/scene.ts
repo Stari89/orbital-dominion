@@ -6,6 +6,7 @@ export interface Scene {
   app: Application;
   setParams: (p: BodyParams, version: number) => void;
   setZoom: (z: number) => void;
+  setAutoRotate: (on: boolean) => void;
 }
 
 export async function createScene(host: HTMLElement): Promise<Scene> {
@@ -24,6 +25,7 @@ export async function createScene(host: HTMLElement): Promise<Scene> {
   let version = 0;
   let zoom = 6;
   let cloudPhase = 0;
+  let autoRotate = true;
 
   const center = (): void => {
     container.x = app.renderer.width / 2;
@@ -33,7 +35,7 @@ export async function createScene(host: HTMLElement): Promise<Scene> {
   app.ticker.add((ticker: Ticker) => {
     if (!params) return;
     center();
-    cloudPhase += ticker.deltaMS / 1000;
+    if (autoRotate) cloudPhase += ticker.deltaMS / 1000;
     const diameter = 2 * params.radius * zoom;
     const tier = selectTier(diameter, 'planet'); // viewer uses the larger cap for all bodies
     if (tier === 0) return;
@@ -50,6 +52,9 @@ export async function createScene(host: HTMLElement): Promise<Scene> {
     },
     setZoom: (z) => {
       zoom = z;
+    },
+    setAutoRotate: (on) => {
+      autoRotate = on;
     },
   };
 }
