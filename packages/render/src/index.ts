@@ -9,9 +9,11 @@ export type {
   StarParams,
   TerrestrialParams,
 } from './body-params';
-export { bodyKindFromId } from './body-shading';
+export type { BodyKind, Vec3 } from './body-shading';
+export { bodyKindFromId, featuresForTier, lightDirection, renderBodyPixels, selectTier } from './body-shading';
 export type { BodyVisual } from './body-sprite';
 export { createBodyVisual, updateBodyVisual } from './body-sprite';
+export { BodyTextureCache, getGlowTexture } from './body-texture';
 export type { Camera } from './camera';
 export { createCamera, panCamera, screenToWorld, worldToScreen, zoomCamera } from './camera';
 export { createGrid, updateGrid } from './grid';
