@@ -25,4 +25,6 @@ export {
 } from './interpolation';
 export type { ParticleVisual } from './particle-sprite';
 export { createParticleVisual, setParticleSelected, updateParticleVisual } from './particle-sprite';
+export type { Preset } from './presets';
+export { defaultParamsForPreset, PRESETS } from './presets';
 export { COLORS, FONTS } from './style/theme';
