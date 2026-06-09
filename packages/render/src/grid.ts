@@ -1,8 +1,8 @@
 import { Graphics } from 'pixi.js';
 
-import { COLORS } from '../style/theme';
 import type { Camera } from './camera';
 import { worldToScreen } from './camera';
+import { COLORS } from './style/theme';
 
 /**
  * Create the grid graphics object.

@@ -3,9 +3,7 @@ import { deserializeState, TICK_RATE } from '@the-game/shared';
 import { Application, Container } from 'pixi.js';
 
 type GameState = ReturnType<typeof deserializeState>;
-import { bindInputHandlers, createInputState } from './input';
-import { connect, send } from './network';
-import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
+import type { BodyVisual, InterpolationState, ParticleVisual } from '@the-game/render';
 import {
   bodyKindFromId,
   createBodyVisual,
@@ -22,8 +20,11 @@ import {
   updateBodyVisual,
   updateGrid,
   updateParticleVisual,
-} from './renderer';
-import { COLORS } from './style/theme';
+} from '@the-game/render';
+import { COLORS } from '@the-game/render';
+
+import { bindInputHandlers, createInputState } from './input';
+import { connect, send } from './network';
 import { createHud, updateHud } from './ui';
 
 const BODY_NAMES = [

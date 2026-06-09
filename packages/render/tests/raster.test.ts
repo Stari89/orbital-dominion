@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CITY_LIGHT, featuresForTier, lightDirection, renderBodyPixels } from '../../src/renderer/body-shading';
+import { CITY_LIGHT, featuresForTier, lightDirection, renderBodyPixels } from '../src/body-shading';
 
 function alphaAt(buf: Uint8ClampedArray, res: number, px: number, py: number): number {
   return buf[(py * res + px) * 4 + 3]!;

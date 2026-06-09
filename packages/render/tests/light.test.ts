@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  bodyTextureKey,
-  cloudBucket,
-  LIGHT_BUCKETS,
-  lightBucket,
-  lightDirection,
-} from '../../src/renderer/body-shading';
+import { bodyTextureKey, cloudBucket, LIGHT_BUCKETS, lightBucket, lightDirection } from '../src/body-shading';
 
 describe('lightDirection (image-space: +y is down)', () => {
   it('a body left of the star is lit on its right (+x)', () => {
