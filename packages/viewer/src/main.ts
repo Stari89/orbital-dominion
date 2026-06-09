@@ -23,7 +23,7 @@ async function boot(): Promise<void> {
     }),
   );
   view.append(
-    checkboxRow('auto-rotate', true, (on) => {
+    checkboxRow('animate clouds', true, (on) => {
       scene.setAutoRotate(on);
     }),
   );

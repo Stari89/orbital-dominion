@@ -26,7 +26,6 @@ export interface TerrestrialParams extends BodyParamsBase {
   landThreshold: number;
   noiseScale: number;
   clouds: boolean;
-  cloudDrift: number;
   cityLights: boolean;
 }
 export interface RockyParams extends BodyParamsBase {

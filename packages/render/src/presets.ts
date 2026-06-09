@@ -44,7 +44,6 @@ export function defaultParamsForPreset(preset: Preset): BodyParams {
         landThreshold: 0.52,
         noiseScale: 0.19,
         clouds: true,
-        cloudDrift: 0,
         cityLights: true,
       };
     case 'gasgiant':
