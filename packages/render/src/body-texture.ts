@@ -1,18 +1,7 @@
 import { CanvasSource, Texture } from 'pixi.js';
 
-import type { BodyKind, Vec3 } from './body-shading';
+import type { BodyParams } from './body-params';
 import { bodyTextureKey, cloudBucket, featuresForTier, lightBucket, renderBodyPixels } from './body-shading';
-import { defaultParamsForPreset, type Preset } from './presets';
-
-// Every BodyKind has a like-named preset that reproduces today's look.
-const PRESET_FOR_KIND: Record<BodyKind, Preset> = {
-  star: 'star',
-  planet: 'planet',
-  moon: 'moon',
-  gasgiant: 'gasgiant',
-  desert: 'desert',
-  ice: 'ice',
-};
 
 interface Entry {
   canvas: HTMLCanvasElement;
@@ -30,7 +19,7 @@ interface Entry {
 export class BodyTextureCache {
   private entries = new Map<string, Entry>();
 
-  get(bodyId: number, kind: BodyKind, seed: number, tier: number, light: Vec3, cloudPhase: number): Texture {
+  get(bodyId: number, params: BodyParams, tier: number, cloudPhase: number, paramsVersion: number): Texture {
     const ek = `${bodyId}:${tier}`;
     let e = this.entries.get(ek);
     if (!e) {
@@ -45,15 +34,9 @@ export class BodyTextureCache {
       this.entries.set(ek, e);
     }
 
-    const key = bodyTextureKey(bodyId, tier, lightBucket(light), cloudBucket(cloudPhase));
+    const key = `${bodyTextureKey(bodyId, tier, lightBucket(params.light), cloudBucket(cloudPhase))}:${paramsVersion}`;
     if (e.lastKey !== key) {
-      const params = { ...defaultParamsForPreset(PRESET_FOR_KIND[kind]), seed, light };
-      const pixels = renderBodyPixels({
-        res: tier,
-        params,
-        features: featuresForTier(tier),
-        cloudPhase,
-      });
+      const pixels = renderBodyPixels({ res: tier, params, features: featuresForTier(tier), cloudPhase });
       // renderBodyPixels always allocates a plain ArrayBuffer-backed array; the cast
       // only bridges lib.dom's stricter generic on the ImageData constructor.
       e.ctx.putImageData(new ImageData(pixels as unknown as Uint8ClampedArray<ArrayBuffer>, tier, tier), 0, 0);

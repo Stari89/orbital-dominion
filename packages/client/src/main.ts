@@ -4,6 +4,7 @@ import { Application, Container } from 'pixi.js';
 
 type GameState = ReturnType<typeof deserializeState>;
 import type { BodyVisual, InterpolationState, ParticleVisual } from '@the-game/render';
+import type { Preset } from '@the-game/render';
 import {
   bodyKindFromId,
   createBodyVisual,
@@ -11,6 +12,7 @@ import {
   createGrid,
   createInterpolationState,
   createParticleVisual,
+  defaultParamsForPreset,
   getBodyPosition,
   getParticlePosition,
   pushSnapshot,
@@ -26,6 +28,15 @@ import { COLORS } from '@the-game/render';
 import { bindInputHandlers, createInputState } from './input';
 import { connect, send } from './network';
 import { createHud, updateHud } from './ui';
+
+const PRESET_BY_KIND: Record<number, Preset> = {
+  0: 'star',
+  1: 'planet',
+  2: 'moon',
+  3: 'gasgiant',
+  4: 'desert',
+  5: 'ice',
+};
 
 const BODY_NAMES = [
   'Sol',
@@ -88,7 +99,8 @@ async function boot(): Promise<void> {
       const id = sim.bodies.id[i]!;
       const kind = bodyKindFromId(sim.bodies.kind[i]!);
       const radius = sim.bodies.radius[i]!;
-      const vis = createBodyVisual(id, kind, radius, BODY_NAMES[i] ?? `Body ${id}`);
+      const params = { ...defaultParamsForPreset(PRESET_BY_KIND[sim.bodies.kind[i]!] ?? 'planet'), seed: id, radius };
+      const vis = createBodyVisual(id, kind, radius, params, BODY_NAMES[i] ?? `Body ${id}`);
       worldContainer.addChild(vis.container);
       bodyVisuals.push(vis);
     }

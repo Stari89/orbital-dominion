@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 
-import type { BodyKind, Vec3 } from './body-shading';
+import type { BodyParams } from './body-params';
+import type { BodyKind } from './body-shading';
 import { lightDirection, selectTier } from './body-shading';
 import { BodyTextureCache, getGlowTexture } from './body-texture';
 import type { Camera } from './camera';
@@ -18,10 +19,11 @@ export interface BodyVisual {
   seed: number; // == body id; seeds the surface
   kind: BodyKind;
   worldRadius: number;
+  params: BodyParams;
+  paramsVersion: number;
 }
 
 const cache = new BodyTextureCache();
-const STAR_LIGHT: Vec3 = { x: 1, y: 0, z: 0 }; // stars are self-lit; any constant works
 
 function kindColor(kind: BodyKind): number {
   switch (kind) {
@@ -41,7 +43,13 @@ function kindColor(kind: BodyKind): number {
 }
 
 /** Create a visual for a celestial body. The texture is assigned on first update. */
-export function createBodyVisual(id: number, kind: BodyKind, radius: number, name?: string): BodyVisual {
+export function createBodyVisual(
+  id: number,
+  kind: BodyKind,
+  radius: number,
+  params: BodyParams,
+  name?: string,
+): BodyVisual {
   const container = new Container();
   const color = kindColor(kind);
 
@@ -77,6 +85,8 @@ export function createBodyVisual(id: number, kind: BodyKind, radius: number, nam
     seed: id,
     kind,
     worldRadius: radius,
+    params,
+    paramsVersion: 0,
   };
 }
 
@@ -115,8 +125,9 @@ export function updateBodyVisual(
     return;
   }
 
-  const light = vis.kind === 'star' ? STAR_LIGHT : lightDirection(starX, starY, worldX, worldY);
-  vis.sprite.texture = cache.get(vis.seed, vis.kind, vis.seed, tier, light, 0);
+  const params =
+    vis.params.kind === 'star' ? vis.params : { ...vis.params, light: lightDirection(starX, starY, worldX, worldY) };
+  vis.sprite.texture = cache.get(vis.seed, params, tier, 0, vis.paramsVersion);
   vis.sprite.width = diameter;
   vis.sprite.height = diameter;
   vis.sprite.visible = true;
