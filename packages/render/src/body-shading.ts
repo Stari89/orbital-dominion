@@ -180,8 +180,7 @@ export function renderBodyPixels(req: RenderRequest): Uint8ClampedArray {
   const out = new Uint8ClampedArray(res * res * 4);
   const c = (res - 1) / 2;
   const r = res / 2 - 0.5;
-  const noiseScale =
-    p.kind === 'star' ? 0.115 : p.kind === 'gasgiant' ? 0.19 : ((p as { noiseScale?: number }).noiseScale ?? 0.19);
+  const noiseScale = p.kind === 'star' ? 0.115 : p.kind === 'terrestrial' || p.kind === 'rocky' ? p.noiseScale : 0.19;
   const f1 = res * noiseScale;
   const f2 = res * 0.092;
   const lumpiness = p.kind === 'rocky' || p.kind === 'comet' ? p.lumpiness : 0;
