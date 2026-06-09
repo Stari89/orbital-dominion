@@ -1,3 +1,14 @@
+export type {
+  BodyParams,
+  BodyParamsBase,
+  CometParams,
+  GasGiantParams,
+  RenderKind,
+  Rgb,
+  RockyParams,
+  StarParams,
+  TerrestrialParams,
+} from './body-params';
 export { bodyKindFromId } from './body-shading';
 export type { BodyVisual } from './body-sprite';
 export { createBodyVisual, updateBodyVisual } from './body-sprite';
