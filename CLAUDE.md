@@ -29,7 +29,7 @@ The server requires **Bun** (uses `Bun.serve`, `bun --watch`). The client and sh
 
 ## Architecture
 
-Monorepo with npm workspaces: `@the-game/shared`, `@the-game/server`, `@the-game/client`. Shared is consumed as raw TypeScript (`main` points at `src/index.ts`), so no build step is needed for server/client to use it.
+Monorepo with npm workspaces: `@the-game/shared`, `@the-game/server`, `@the-game/client`, `@the-game/render`, and `@the-game/viewer`. `@the-game/render` is the extracted Pixi renderer — shared rendering logic (`renderBodyPixels`, `BodyParams`, presets, sprites, camera, grid) depended on by both client and viewer. `@the-game/viewer` is a standalone Vite tool for artists/testers to spawn a single celestial body and live-tweak its render params (view-only, no simulation). Shared is consumed as raw TypeScript (`main` points at `src/index.ts`), so no build step is needed for server/client to use it.
 
 ### Entities _are_ particles (the central idea)
 
@@ -54,7 +54,7 @@ The sim is intended to be fully deterministic (see [Design intent](#design-inten
 - Components are plain typed arrays + factory functions — **no classes**. Systems are pure functions mutating state through the store APIs.
 - Strict TS, `"type": "module"` everywhere, no `any` (use `unknown` + type guards when a type genuinely isn't known). `tsconfig` enables `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` — hence the `!` non-null assertions on typed-array reads throughout the renderer/serializer.
 - Immutable config data — use `as const` / `readonly` for game configuration.
-- Each directory has an `index.ts` barrel; import cross-package via `@the-game/shared`. Note `match.ts` reaches into deep paths like `@the-game/shared/src/ecs/game-state` for things not re-exported from the root barrel — prefer adding to the barrel when exposing new shared API.
+- Each directory has an `index.ts` barrel; import cross-package via `@the-game/shared` (and `@the-game/render` for shared rendering API). Note `match.ts` reaches into deep paths like `@the-game/shared/src/ecs/game-state` for things not re-exported from the root barrel — prefer adding to the barrel when exposing new shared API.
 - Files kebab-case, types PascalCase, functions/vars camelCase.
 
 ## Docs

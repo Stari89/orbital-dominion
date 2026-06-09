@@ -15,14 +15,41 @@ interface Entry {
  * Caches one texture per (bodyId, tier). Re-rasterizes in place only when the
  * light/cloud bucket changes. Each entry owns its own canvas so cached textures
  * never alias each other.
+ *
+ * Bounded by an LRU of {@link BodyTextureCache.MAX_ENTRIES}: each `get` marks its
+ * entry most-recently-used, and creating a new entry beyond the cap evicts (and
+ * GPU-destroys) the least-recently-used one. The real game uses far fewer entries
+ * (~one per body per active tier), so the cap never evicts a live game body; it
+ * only bounds tools like the viewer that drive many distinct bodyId/tier combos.
  */
 export class BodyTextureCache {
+  private static readonly MAX_ENTRIES = 64;
+
   private entries = new Map<string, Entry>();
+
+  /** Number of cached entries — exposed for tests/diagnostics. */
+  size(): number {
+    return this.entries.size;
+  }
 
   get(bodyId: number, params: BodyParams, tier: number, cloudPhase: number, paramsVersion: number): Texture {
     const ek = `${bodyId}:${tier}`;
     let e = this.entries.get(ek);
-    if (!e) {
+    if (e) {
+      // Mark most-recently-used: re-insert moves the key to the end of iteration order.
+      this.entries.delete(ek);
+      this.entries.set(ek, e);
+    } else {
+      // Evict the least-recently-used entry (first key) before inserting, so size stays ≤ cap.
+      if (this.entries.size >= BodyTextureCache.MAX_ENTRIES) {
+        const lruKey = this.entries.keys().next().value;
+        if (lruKey !== undefined) {
+          const evicted = this.entries.get(lruKey)!;
+          this.entries.delete(lruKey);
+          evicted.texture.destroy(true);
+          evicted.source.destroy();
+        }
+      }
       const canvas = document.createElement('canvas');
       canvas.width = tier;
       canvas.height = tier;
@@ -57,7 +84,8 @@ export function getGlowTexture(color: number): Texture {
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('2D canvas context unavailable for glow texture');
   const r = size / 2;
   const cr = (color >> 16) & 255,
     cg = (color >> 8) & 255,

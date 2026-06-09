@@ -50,12 +50,20 @@ export function group(title: string): HTMLDetailsElement {
   return d;
 }
 
-const toHex = (c: Rgb): string => '#' + c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
-const fromHex = (hex: string): Rgb => [
-  parseInt(hex.slice(1, 3), 16),
-  parseInt(hex.slice(3, 5), 16),
-  parseInt(hex.slice(5, 7), 16),
-];
+const toHex = (c: Rgb): string =>
+  '#' +
+  c
+    .map((n) =>
+      Math.max(0, Math.min(255, Math.round(n)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
+const channel = (hex: string, from: number, to: number): number => {
+  const v = parseInt(hex.slice(from, to), 16);
+  return Number.isNaN(v) ? 0 : v;
+};
+const fromHex = (hex: string): Rgb => [channel(hex, 1, 3), channel(hex, 3, 5), channel(hex, 5, 7)];
 
 export function rampRow(label: string, ramp: Rgb[], onChange: (next: Rgb[]) => void): HTMLElement {
   const row = document.createElement('div');

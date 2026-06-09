@@ -3,8 +3,7 @@ import { deserializeState, TICK_RATE } from '@the-game/shared';
 import { Application, Container } from 'pixi.js';
 
 type GameState = ReturnType<typeof deserializeState>;
-import type { BodyVisual, InterpolationState, ParticleVisual } from '@the-game/render';
-import type { Preset } from '@the-game/render';
+import type { BodyVisual, InterpolationState, ParticleVisual, Preset } from '@the-game/render';
 import {
   bodyKindFromId,
   createBodyVisual,

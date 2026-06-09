@@ -17,7 +17,8 @@ export function buildPanel(host: HTMLElement, store: Store): void {
     presetSel.append(o);
   }
   presetSel.addEventListener('change', () => {
-    store.selectPreset(presetSel.value as Preset);
+    const v = presetSel.value;
+    if ((PRESETS as string[]).includes(v)) store.selectPreset(v as Preset);
   });
   host.append(presetSel);
 
