@@ -11,6 +11,7 @@
 **Source of truth:** `docs/superpowers/specs/2026-06-09-entity-viewer-design.md`.
 
 **Conventions to honor throughout:**
+
 - No classes for components; pure functions + typed data. No `Math.random()` in the rasterizer.
 - Each dir has an `index.ts` barrel. Files kebab-case, types PascalCase, functions camelCase.
 - Commit after every task. Branch is `feature/entity-viewer` (already created). Never merge to master.
@@ -21,6 +22,7 @@
 ## File Structure
 
 **Phase 1 — extract `@the-game/render`:**
+
 - Create `packages/render/package.json`, `packages/render/tsconfig.json`, `packages/render/src/index.ts`
 - Move (git mv) `packages/client/src/renderer/*.ts` → `packages/render/src/*.ts`
 - Move `packages/client/tests/renderer/*` → `packages/render/tests/*`
@@ -28,6 +30,7 @@
 - Modify root `package.json` (typecheck command)
 
 **Phase 2 — parameterize the renderer (all in `packages/render/src`):**
+
 - Create `body-params.ts` (the `BodyParams` union + `BodyParamsBase` + variants)
 - Create `presets.ts` (`Preset` type, `defaultParamsForPreset`)
 - Modify `body-shading.ts` (`renderBodyPixels` now takes `BodyParams`; constants become defaults)
@@ -35,10 +38,12 @@
 - Create `packages/render/tests/regression.test.ts`
 
 **Phase 3 — new kinds (in `packages/render/src`):**
+
 - Modify `body-shading.ts` (silhouette via `lumpiness`; `comet` render-kind branch)
 - Modify `presets.ts` (add `asteroid`, `comet` presets)
 
 **Phase 4 — `@the-game/viewer`:**
+
 - Create `packages/viewer/{package.json,tsconfig.json,vite.config.ts,index.html}`
 - Create `packages/viewer/src/{main.ts,scene.ts,params-store.ts,panel.ts,controls.ts}`
 - Create `packages/viewer/tests/params-store.test.ts`
@@ -53,6 +58,7 @@
 ### Task 1: Scaffold the `@the-game/render` package
 
 **Files:**
+
 - Create: `packages/render/package.json`
 - Create: `packages/render/tsconfig.json`
 
@@ -124,6 +130,7 @@ git commit -m "chore: scaffold @the-game/render package"
 ### Task 2: Move the renderer files into `@the-game/render`
 
 **Files:**
+
 - Move: `packages/client/src/renderer/{body-shading,body-texture,body-sprite,camera,grid,interpolation,particle-sprite,index}.ts` → `packages/render/src/`
 - Move: `packages/client/tests/renderer/*` → `packages/render/tests/`
 - Modify: `packages/client/src/main.ts`, `packages/client/package.json`, `packages/client/tsconfig.json`, `packages/client/vite.config.ts`
@@ -147,6 +154,7 @@ git mv packages/client/src/renderer/index.ts packages/render/src/index.ts
 ```bash
 git mv packages/client/tests/renderer/body-shading.test.ts packages/render/tests/body-shading.test.ts
 ```
+
 (If other files exist under `packages/client/tests/renderer/`, move them too. Then remove the now-empty `packages/client/tests/renderer/` and `packages/client/src/renderer/` dirs if git left them.)
 
 - [ ] **Step 3: Fix the moved test's import paths**
@@ -231,6 +239,7 @@ Expected: no remaining matches after fixes.
 ```json
     "typecheck": "tsc -b packages/server packages/client",
 ```
+
 No change needed here yet — `tsc -b packages/client` transitively builds `../render` via the new reference. (Viewer is added in Phase 4.)
 
 - [ ] **Step 9: Run install, typecheck, and tests**
@@ -260,6 +269,7 @@ git commit -m "refactor: extract renderer into @the-game/render package"
 > Do this BEFORE refactoring so we have a golden master of today's pixels.
 
 **Files:**
+
 - Create: `packages/render/tests/regression.test.ts`
 
 - [ ] **Step 1: Write the baseline test against the current (old-signature) `renderBodyPixels`**
@@ -341,6 +351,7 @@ git commit -m "test: lock renderer output with regression baseline hashes"
 ### Task 4: Define the `BodyParams` discriminated union
 
 **Files:**
+
 - Create: `packages/render/src/body-params.ts`
 - Modify: `packages/render/src/index.ts` (export it)
 
@@ -397,12 +408,7 @@ export interface CometParams extends BodyParamsBase {
   lumpiness: number;
 }
 
-export type BodyParams =
-  | StarParams
-  | TerrestrialParams
-  | RockyParams
-  | GasGiantParams
-  | CometParams;
+export type BodyParams = StarParams | TerrestrialParams | RockyParams | GasGiantParams | CometParams;
 ```
 
 - [ ] **Step 2: Export from the barrel — append to `packages/render/src/index.ts`**
@@ -440,6 +446,7 @@ git commit -m "feat: add BodyParams discriminated union"
 > Reproduces today's per-kind look as explicit params. Ramp values are copied verbatim from the existing `RAMPS` in `body-shading.ts` so the regression test passes.
 
 **Files:**
+
 - Create: `packages/render/src/presets.ts`
 - Create: `packages/render/tests/presets.test.ts`
 - Modify: `packages/render/src/index.ts`
@@ -491,15 +498,7 @@ Expected: FAIL — `presets` module not found.
 import type { BodyParams, Rgb } from './body-params';
 import type { Vec3 } from './body-shading';
 
-export type Preset =
-  | 'star'
-  | 'planet'
-  | 'gasgiant'
-  | 'desert'
-  | 'ice'
-  | 'moon'
-  | 'asteroid'
-  | 'comet';
+export type Preset = 'star' | 'planet' | 'gasgiant' | 'desert' | 'ice' | 'moon' | 'asteroid' | 'comet';
 
 export const PRESETS: Preset[] = ['star', 'planet', 'gasgiant', 'desert', 'ice', 'moon', 'asteroid', 'comet'];
 
@@ -624,6 +623,7 @@ git commit -m "feat: add presets + defaultParamsForPreset"
 > This is the core refactor. The function reads ramps/thresholds/shading from params instead of internal constants. The regression test (Task 3) guarantees identical output for existing presets.
 
 **Files:**
+
 - Modify: `packages/render/src/body-shading.ts`
 - Modify: `packages/render/tests/regression.test.ts`
 
@@ -673,7 +673,8 @@ export function renderBodyPixels(req: RenderRequest): Uint8ClampedArray {
   const out = new Uint8ClampedArray(res * res * 4);
   const c = (res - 1) / 2;
   const r = res / 2 - 0.5;
-  const noiseScale = p.kind === 'star' ? 0.115 : (p.kind === 'gasgiant' ? 0.19 : (p as { noiseScale?: number }).noiseScale ?? 0.19);
+  const noiseScale =
+    p.kind === 'star' ? 0.115 : p.kind === 'gasgiant' ? 0.19 : ((p as { noiseScale?: number }).noiseScale ?? 0.19);
   const f1 = res * noiseScale;
   const f2 = res * 0.092;
   // lumpiness is only present on rocky/comet variants
@@ -761,7 +762,12 @@ In `packages/render/tests/regression.test.ts`, replace the call with the preset-
 import { defaultParamsForPreset, type Preset } from '../src/presets';
 
 const PRESET_FOR_KIND: Record<string, Preset> = {
-  star: 'star', planet: 'planet', gasgiant: 'gasgiant', desert: 'desert', ice: 'ice', moon: 'moon',
+  star: 'star',
+  planet: 'planet',
+  gasgiant: 'gasgiant',
+  desert: 'desert',
+  ice: 'ice',
+  moon: 'moon',
 };
 
 // inside the it():
@@ -791,6 +797,7 @@ git commit -m "refactor: renderBodyPixels reads from BodyParams (regression-lock
 ### Task 7: Update the texture cache + body-sprite to carry `BodyParams`
 
 **Files:**
+
 - Modify: `packages/render/src/body-texture.ts`
 - Modify: `packages/render/src/body-sprite.ts`
 - Modify: `packages/client/src/main.ts`
@@ -868,7 +875,14 @@ Where the client builds body visuals (around line 86–92), map the sim's numeri
 ```ts
 import { bodyKindFromId, createBodyVisual, defaultParamsForPreset, type Preset } from '@the-game/render';
 
-const PRESET_BY_KIND: Record<number, Preset> = { 0: 'star', 1: 'planet', 2: 'moon', 3: 'gasgiant', 4: 'desert', 5: 'ice' };
+const PRESET_BY_KIND: Record<number, Preset> = {
+  0: 'star',
+  1: 'planet',
+  2: 'moon',
+  3: 'gasgiant',
+  4: 'desert',
+  5: 'ice',
+};
 
 for (let i = 0; i < sim.bodies.count; i++) {
   const id = sim.bodies.id[i]!;
@@ -904,6 +918,7 @@ git commit -m "refactor: thread BodyParams through cache, body-sprite, and clien
 ### Task 8: Test the irregular silhouette and comet branch
 
 **Files:**
+
 - Create: `packages/render/tests/new-kinds.test.ts`
 
 - [ ] **Step 1: Write the tests**
@@ -927,7 +942,12 @@ describe('irregular silhouette', () => {
     const base = defaultParamsForPreset('asteroid');
     if (base.kind !== 'rocky') throw new Error('expected rocky');
     const lumpy = renderBodyPixels({ res: TIER, params: base, features: featuresForTier(TIER), cloudPhase: 0 });
-    const round = renderBodyPixels({ res: TIER, params: { ...base, lumpiness: 0 }, features: featuresForTier(TIER), cloudPhase: 0 });
+    const round = renderBodyPixels({
+      res: TIER,
+      params: { ...base, lumpiness: 0 },
+      features: featuresForTier(TIER),
+      cloudPhase: 0,
+    });
     expect(opaqueCount(lumpy)).toBeLessThan(opaqueCount(round));
   });
 
@@ -965,6 +985,7 @@ git commit -m "test: cover irregular silhouette + comet nucleus"
 ### Task 9: Scaffold `@the-game/viewer` and render one body
 
 **Files:**
+
 - Create: `packages/viewer/package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`
 - Create: `packages/viewer/src/main.ts`, `packages/viewer/src/scene.ts`
 - Modify: root `package.json`
@@ -1049,17 +1070,68 @@ export default defineConfig({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Entity Viewer</title>
     <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a0a; font-family: ui-monospace, monospace; }
-      #app { display: flex; width: 100%; height: 100%; }
-      #panel { width: 320px; height: 100%; overflow-y: auto; background: #0d140d; border-right: 1px solid #2a3a2a; color: #7cfc7c; padding: 8px; }
-      #viewport { flex: 1; position: relative; }
-      canvas { display: block; }
-      .group { border: 1px solid #2a3a2a; margin-bottom: 6px; }
-      .group > summary { cursor: pointer; padding: 4px 6px; color: #aef0ae; }
-      .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 6px; font-size: 12px; }
-      .row label { color: #6aa66a; }
-      select, input[type="range"], input[type="color"], input[type="number"] { background: #0a0f0a; color: #cdeccd; border: 1px solid #2a3a2a; }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0a0a0a;
+        font-family: ui-monospace, monospace;
+      }
+      #app {
+        display: flex;
+        width: 100%;
+        height: 100%;
+      }
+      #panel {
+        width: 320px;
+        height: 100%;
+        overflow-y: auto;
+        background: #0d140d;
+        border-right: 1px solid #2a3a2a;
+        color: #7cfc7c;
+        padding: 8px;
+      }
+      #viewport {
+        flex: 1;
+        position: relative;
+      }
+      canvas {
+        display: block;
+      }
+      .group {
+        border: 1px solid #2a3a2a;
+        margin-bottom: 6px;
+      }
+      .group > summary {
+        cursor: pointer;
+        padding: 4px 6px;
+        color: #aef0ae;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 3px 6px;
+        font-size: 12px;
+      }
+      .row label {
+        color: #6aa66a;
+      }
+      select,
+      input[type='range'],
+      input[type='color'],
+      input[type='number'] {
+        background: #0a0f0a;
+        color: #cdeccd;
+        border: 1px solid #2a3a2a;
+      }
     </style>
   </head>
   <body>
@@ -1121,8 +1193,13 @@ export async function createScene(host: HTMLElement): Promise<Scene> {
 
   return {
     app,
-    setParams: (p, v) => { params = p; version = v; },
-    setZoom: (z) => { zoom = z; },
+    setParams: (p, v) => {
+      params = p;
+      version = v;
+    },
+    setZoom: (z) => {
+      zoom = z;
+    },
   };
 }
 ```
@@ -1178,6 +1255,7 @@ git commit -m "feat: scaffold @the-game/viewer rendering one body"
 ### Task 10: Params store (preset switching + edits) — pure, tested
 
 **Files:**
+
 - Create: `packages/viewer/src/params-store.ts`
 - Create: `packages/viewer/tests/params-store.test.ts`
 
@@ -1210,7 +1288,9 @@ describe('params store', () => {
   it('notifies subscribers on change', () => {
     const s = createStore('planet');
     let calls = 0;
-    s.subscribe(() => { calls++; });
+    s.subscribe(() => {
+      calls++;
+    });
     s.set((p) => ({ ...p, radius: 10 }));
     expect(calls).toBe(1);
   });
@@ -1242,15 +1322,28 @@ export function createStore(initial: Preset): Store {
   let params: BodyParams = defaultParamsForPreset(initial);
   let version = 1;
   const subs: Array<() => void> = [];
-  const notify = (): void => { for (const f of subs) f(); };
+  const notify = (): void => {
+    for (const f of subs) f();
+  };
 
   return {
     params: () => params,
     version: () => version,
     preset: () => preset,
-    selectPreset: (p) => { preset = p; params = defaultParamsForPreset(p); version++; notify(); },
-    set: (fn) => { params = fn(params); version++; notify(); },
-    subscribe: (fn) => { subs.push(fn); },
+    selectPreset: (p) => {
+      preset = p;
+      params = defaultParamsForPreset(p);
+      version++;
+      notify();
+    },
+    set: (fn) => {
+      params = fn(params);
+      version++;
+      notify();
+    },
+    subscribe: (fn) => {
+      subs.push(fn);
+    },
   };
 }
 ```
@@ -1272,6 +1365,7 @@ git commit -m "feat: viewer params store with preset switching"
 ### Task 11: Inspector panel + controls wired to the store
 
 **Files:**
+
 - Create: `packages/viewer/src/controls.ts` (small DOM control helpers)
 - Create: `packages/viewer/src/panel.ts` (builds the variant-aware panel)
 - Modify: `packages/viewer/src/main.ts` (wire store ↔ panel ↔ scene)
@@ -1279,7 +1373,14 @@ git commit -m "feat: viewer params store with preset switching"
 - [ ] **Step 1: `packages/viewer/src/controls.ts` — typed DOM helpers**
 
 ```ts
-export function rangeRow(label: string, value: number, min: number, max: number, step: number, onInput: (v: number) => void): HTMLElement {
+export function rangeRow(
+  label: string,
+  value: number,
+  min: number,
+  max: number,
+  step: number,
+  onInput: (v: number) => void,
+): HTMLElement {
   const row = document.createElement('div');
   row.className = 'row';
   const l = document.createElement('label');
@@ -1335,7 +1436,8 @@ export function buildPanel(host: HTMLElement, store: Store): void {
     const presetSel = document.createElement('select');
     for (const p of PRESETS) {
       const o = document.createElement('option');
-      o.value = p; o.textContent = p;
+      o.value = p;
+      o.textContent = p;
       if (p === store.preset()) o.selected = true;
       presetSel.append(o);
     }
@@ -1353,14 +1455,30 @@ export function buildPanel(host: HTMLElement, store: Store): void {
     // Lighting (angle of the virtual light in the image plane)
     const lit = group('Lighting');
     const ang = Math.atan2(p.light.y, p.light.x);
-    lit.append(rangeRow('light angle', ang, -Math.PI, Math.PI, 0.01, (a) => store.set((q) => {
-      const z = q.light.z;
-      const xy = Math.sqrt(Math.max(0, 1 - z * z));
-      return { ...q, light: { x: Math.cos(a) * xy, y: Math.sin(a) * xy, z } };
-    })));
-    lit.append(rangeRow('terminator', p.shading.terminatorWidth, 0.02, 0.6, 0.01, (v) => store.set((q) => ({ ...q, shading: { ...q.shading, terminatorWidth: v } }))));
-    lit.append(rangeRow('bands', p.shading.shadeBands, 2, 8, 1, (v) => store.set((q) => ({ ...q, shading: { ...q.shading, shadeBands: v } }))));
-    lit.append(rangeRow('ambient', p.shading.ambient, 0, 1, 0.05, (v) => store.set((q) => ({ ...q, shading: { ...q.shading, ambient: v } }))));
+    lit.append(
+      rangeRow('light angle', ang, -Math.PI, Math.PI, 0.01, (a) =>
+        store.set((q) => {
+          const z = q.light.z;
+          const xy = Math.sqrt(Math.max(0, 1 - z * z));
+          return { ...q, light: { x: Math.cos(a) * xy, y: Math.sin(a) * xy, z } };
+        }),
+      ),
+    );
+    lit.append(
+      rangeRow('terminator', p.shading.terminatorWidth, 0.02, 0.6, 0.01, (v) =>
+        store.set((q) => ({ ...q, shading: { ...q.shading, terminatorWidth: v } })),
+      ),
+    );
+    lit.append(
+      rangeRow('bands', p.shading.shadeBands, 2, 8, 1, (v) =>
+        store.set((q) => ({ ...q, shading: { ...q.shading, shadeBands: v } })),
+      ),
+    );
+    lit.append(
+      rangeRow('ambient', p.shading.ambient, 0, 1, 0.05, (v) =>
+        store.set((q) => ({ ...q, shading: { ...q.shading, ambient: v } })),
+      ),
+    );
     host.append(lit);
 
     // Variant-specific surface controls
@@ -1374,19 +1492,49 @@ export function buildPanel(host: HTMLElement, store: Store): void {
 function appendSurface(host: HTMLElement, p: BodyParams, store: Store): void {
   const g = group('Surface');
   if (p.kind === 'terrestrial') {
-    g.append(rangeRow('land threshold', p.landThreshold, 0.2, 0.8, 0.01, (v) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, landThreshold: v } : q))));
-    g.append(checkboxRow('clouds', p.clouds, (v) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, clouds: v } : q))));
-    g.append(checkboxRow('city lights', p.cityLights, (v) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, cityLights: v } : q))));
+    g.append(
+      rangeRow('land threshold', p.landThreshold, 0.2, 0.8, 0.01, (v) =>
+        store.set((q) => (q.kind === 'terrestrial' ? { ...q, landThreshold: v } : q)),
+      ),
+    );
+    g.append(
+      checkboxRow('clouds', p.clouds, (v) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, clouds: v } : q))),
+    );
+    g.append(
+      checkboxRow('city lights', p.cityLights, (v) =>
+        store.set((q) => (q.kind === 'terrestrial' ? { ...q, cityLights: v } : q)),
+      ),
+    );
   } else if (p.kind === 'rocky') {
-    g.append(checkboxRow('craters', p.craters, (v) => store.set((q) => (q.kind === 'rocky' ? { ...q, craters: v } : q))));
-    g.append(checkboxRow('highlands', p.highlands, (v) => store.set((q) => (q.kind === 'rocky' ? { ...q, highlands: v } : q))));
-    g.append(rangeRow('lumpiness', p.lumpiness, 0, 0.6, 0.01, (v) => store.set((q) => (q.kind === 'rocky' ? { ...q, lumpiness: v } : q))));
+    g.append(
+      checkboxRow('craters', p.craters, (v) => store.set((q) => (q.kind === 'rocky' ? { ...q, craters: v } : q))),
+    );
+    g.append(
+      checkboxRow('highlands', p.highlands, (v) => store.set((q) => (q.kind === 'rocky' ? { ...q, highlands: v } : q))),
+    );
+    g.append(
+      rangeRow('lumpiness', p.lumpiness, 0, 0.6, 0.01, (v) =>
+        store.set((q) => (q.kind === 'rocky' ? { ...q, lumpiness: v } : q)),
+      ),
+    );
   } else if (p.kind === 'comet') {
-    g.append(rangeRow('lumpiness', p.lumpiness, 0, 0.6, 0.01, (v) => store.set((q) => (q.kind === 'comet' ? { ...q, lumpiness: v } : q))));
+    g.append(
+      rangeRow('lumpiness', p.lumpiness, 0, 0.6, 0.01, (v) =>
+        store.set((q) => (q.kind === 'comet' ? { ...q, lumpiness: v } : q)),
+      ),
+    );
   } else if (p.kind === 'gasgiant') {
-    g.append(rangeRow('band scale', p.bandScale, 2, 14, 1, (v) => store.set((q) => (q.kind === 'gasgiant' ? { ...q, bandScale: v } : q))));
+    g.append(
+      rangeRow('band scale', p.bandScale, 2, 14, 1, (v) =>
+        store.set((q) => (q.kind === 'gasgiant' ? { ...q, bandScale: v } : q)),
+      ),
+    );
   } else if (p.kind === 'star') {
-    g.append(rangeRow('luminosity', p.luminosity, 0.3, 2, 0.05, (v) => store.set((q) => (q.kind === 'star' ? { ...q, luminosity: v } : q))));
+    g.append(
+      rangeRow('luminosity', p.luminosity, 0.3, 2, 0.05, (v) =>
+        store.set((q) => (q.kind === 'star' ? { ...q, luminosity: v } : q)),
+      ),
+    );
   }
   host.append(g);
 }
@@ -1425,6 +1573,7 @@ Expected: PASS. (The `q.kind === …` guards inside `store.set` are required by 
 
 Run: `npm --prefix packages/viewer run dev`, open `http://localhost:3001`.
 Verify, **looking at the screen** each time:
+
 - Switching the preset dropdown to `moon`, `gasgiant`, `comet`, `asteroid`, `star`, `ice`, `desert` re-renders the correct body and the Surface group shows only that variant's controls.
 - Dragging **light angle** sweeps the terminator.
 - Dragging **terminator**, **bands**, **ambient** changes shading live.
@@ -1443,6 +1592,7 @@ git commit -m "feat: viewer inspector panel with variant-aware controls"
 ### Task 12: Colors group + auto-rotate + zoom control
 
 **Files:**
+
 - Modify: `packages/viewer/src/controls.ts` (color-ramp row), `packages/viewer/src/panel.ts` (Colors + Features groups), `packages/viewer/src/scene.ts` (auto-rotate, zoom), `packages/viewer/src/main.ts` (zoom UI)
 
 - [ ] **Step 1: Add a ramp editor to `controls.ts`**
@@ -1451,7 +1601,11 @@ git commit -m "feat: viewer inspector panel with variant-aware controls"
 import type { Rgb } from '@the-game/render';
 
 const toHex = (c: Rgb): string => '#' + c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
-const fromHex = (hex: string): Rgb => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+const fromHex = (hex: string): Rgb => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+];
 
 export function rampRow(label: string, ramp: Rgb[], onChange: (next: Rgb[]) => void): HTMLElement {
   const row = document.createElement('div');
@@ -1482,8 +1636,12 @@ import { rampRow } from './controls';
 function appendColors(host: HTMLElement, p: BodyParams, store: Store): void {
   const g = group('Colors');
   if (p.kind === 'terrestrial') {
-    g.append(rampRow('land', p.landRamp, (r) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, landRamp: r } : q))));
-    g.append(rampRow('ocean', p.oceanRamp, (r) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, oceanRamp: r } : q))));
+    g.append(
+      rampRow('land', p.landRamp, (r) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, landRamp: r } : q))),
+    );
+    g.append(
+      rampRow('ocean', p.oceanRamp, (r) => store.set((q) => (q.kind === 'terrestrial' ? { ...q, oceanRamp: r } : q))),
+    );
   } else if (p.kind === 'rocky') {
     g.append(rampRow('ramp', p.ramp, (r) => store.set((q) => (q.kind === 'rocky' ? { ...q, ramp: r } : q))));
   } else if (p.kind === 'gasgiant') {

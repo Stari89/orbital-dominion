@@ -1,7 +1,7 @@
 import type { BodyParams } from '@the-game/render';
 import { type Preset, PRESETS } from '@the-game/render';
 
-import { checkboxRow, group, rampRow,rangeRow } from './controls';
+import { checkboxRow, group, rampRow, rangeRow } from './controls';
 import type { Store } from './params-store';
 
 export function buildPanel(host: HTMLElement, store: Store): void {
@@ -91,19 +91,39 @@ function appendColors(host: HTMLElement, p: BodyParams, store: Store): void {
   const g = group('Colors');
   if (p.kind === 'terrestrial') {
     g.append(
-      rampRow('land', p.landRamp, (r) => { store.set((q) => (q.kind === 'terrestrial' ? { ...q, landRamp: r } : q)); }),
+      rampRow('land', p.landRamp, (r) => {
+        store.set((q) => (q.kind === 'terrestrial' ? { ...q, landRamp: r } : q));
+      }),
     );
     g.append(
-      rampRow('ocean', p.oceanRamp, (r) => { store.set((q) => (q.kind === 'terrestrial' ? { ...q, oceanRamp: r } : q)); }),
+      rampRow('ocean', p.oceanRamp, (r) => {
+        store.set((q) => (q.kind === 'terrestrial' ? { ...q, oceanRamp: r } : q));
+      }),
     );
   } else if (p.kind === 'rocky') {
-    g.append(rampRow('ramp', p.ramp, (r) => { store.set((q) => (q.kind === 'rocky' ? { ...q, ramp: r } : q)); }));
+    g.append(
+      rampRow('ramp', p.ramp, (r) => {
+        store.set((q) => (q.kind === 'rocky' ? { ...q, ramp: r } : q));
+      }),
+    );
   } else if (p.kind === 'gasgiant') {
-    g.append(rampRow('ramp', p.ramp, (r) => { store.set((q) => (q.kind === 'gasgiant' ? { ...q, ramp: r } : q)); }));
+    g.append(
+      rampRow('ramp', p.ramp, (r) => {
+        store.set((q) => (q.kind === 'gasgiant' ? { ...q, ramp: r } : q));
+      }),
+    );
   } else if (p.kind === 'comet') {
-    g.append(rampRow('ice', p.iceRamp, (r) => { store.set((q) => (q.kind === 'comet' ? { ...q, iceRamp: r } : q)); }));
+    g.append(
+      rampRow('ice', p.iceRamp, (r) => {
+        store.set((q) => (q.kind === 'comet' ? { ...q, iceRamp: r } : q));
+      }),
+    );
   } else {
-    g.append(rampRow('corona', p.corona, (r) => { store.set((q) => (q.kind === 'star' ? { ...q, corona: r } : q)); }));
+    g.append(
+      rampRow('corona', p.corona, (r) => {
+        store.set((q) => (q.kind === 'star' ? { ...q, corona: r } : q));
+      }),
+    );
   }
   host.append(g);
 }

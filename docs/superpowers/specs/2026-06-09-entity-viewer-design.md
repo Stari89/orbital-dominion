@@ -7,7 +7,7 @@
 Give artists and testers a tool — separate from the game — where they can:
 
 1. **Select a base entity** from a dropdown (V1: eight celestial body presets — star, planet, gas giant, desert, ice, moon, comet, asteroid).
-2. **Spawn it** into a single-entity, centered scene rendered with the *real* game renderer.
+2. **Spawn it** into a single-entity, centered scene rendered with the _real_ game renderer.
 3. **Tweak parameters live** (size, LOD, light direction, colors, biome, surface noise, clouds, night lights, glow, auto-rotate, …) and see the result update in real time.
 
 The tool exists to iterate on look-and-feel fast, without launching the full game. It is **view-only**: nothing is saved or exported back into the game yet.
@@ -16,17 +16,17 @@ A secondary, equally important outcome: the renderer becomes **parameter-driven*
 
 ## Key decisions (from brainstorm)
 
-| Decision | Choice | Rationale |
-| --- | --- | --- |
-| Tool nature | Live sandbox, entity-centered | Watch the entity under motion (rotate, cloud drift), but with direct artist control. |
-| Sim backend | **Local in-browser** | Zero-latency param edits; self-contained single process; still runs the real shared sim/render code. |
-| Scene & lighting | **Entity + virtual-light slider** | One entity centered; lighting is a direct slider (not derived from a star's position); optional auto-rotate / cloud drift. |
-| V1 entity set | 8 **presets** incl. comet + asteroid (new) | 8 selectable presets; comet = irregular icy **nucleus only** (no tail in V1); asteroid = irregular rock. |
-| Param modeling | **Discriminated union, shared base** | Each render-kind carries only its own params (star→luminosity, gas giant→rings, comet→tail); avoids a flat god-object. |
-| Taxonomy | **Render-kinds + presets** | 5 render-kind variants (`star`, `terrestrial`, `rocky`, `gasgiant`, `comet`); Desert/Ice/Moon/Asteroid are presets over the shared `rocky` variant. |
-| Output | **View-only, no persistence** | Lean V1; no game-facing config schema needed yet. |
-| Code structure | **Extract `@the-game/render`** | The renderer is shared rendering logic, not client-app logic; both client and viewer import it. |
-| UI layout | **Inspector (fixed left panel) + viewport** | Simplest to build; matches the CRT/terminal vibe; viewport stays unobstructed. |
+| Decision         | Choice                                      | Rationale                                                                                                                                           |
+| ---------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tool nature      | Live sandbox, entity-centered               | Watch the entity under motion (rotate, cloud drift), but with direct artist control.                                                                |
+| Sim backend      | **Local in-browser**                        | Zero-latency param edits; self-contained single process; still runs the real shared sim/render code.                                                |
+| Scene & lighting | **Entity + virtual-light slider**           | One entity centered; lighting is a direct slider (not derived from a star's position); optional auto-rotate / cloud drift.                          |
+| V1 entity set    | 8 **presets** incl. comet + asteroid (new)  | 8 selectable presets; comet = irregular icy **nucleus only** (no tail in V1); asteroid = irregular rock.                                            |
+| Param modeling   | **Discriminated union, shared base**        | Each render-kind carries only its own params (star→luminosity, gas giant→rings, comet→tail); avoids a flat god-object.                              |
+| Taxonomy         | **Render-kinds + presets**                  | 5 render-kind variants (`star`, `terrestrial`, `rocky`, `gasgiant`, `comet`); Desert/Ice/Moon/Asteroid are presets over the shared `rocky` variant. |
+| Output           | **View-only, no persistence**               | Lean V1; no game-facing config schema needed yet.                                                                                                   |
+| Code structure   | **Extract `@the-game/render`**              | The renderer is shared rendering logic, not client-app logic; both client and viewer import it.                                                     |
+| UI layout        | **Inspector (fixed left panel) + viewport** | Simplest to build; matches the CRT/terminal vibe; viewport stays unobstructed.                                                                      |
 
 ## Architecture & packages
 
@@ -65,19 +65,48 @@ Today `renderBodyPixels` takes `{ res, kind, seed, light, features, cloudPhase }
 A single flat interface would be a god-object: most fields are irrelevant to any given kind (`luminosity` on a moon, `landThreshold` on a star), and nothing prevents nonsensical combinations. Instead, params are a **discriminated union with a shared base**, keyed on the render-kind discriminant `kind`.
 
 ```ts
-interface BodyParamsBase {        // truly universal across all kinds
-  seed: number;                   // surface-noise seed (reseed button)
-  radius: number;                 // visual size (decoupled from mass)
-  light: Vec3;                    // fed by the virtual-light slider
+interface BodyParamsBase {
+  // truly universal across all kinds
+  seed: number; // surface-noise seed (reseed button)
+  radius: number; // visual size (decoupled from mass)
+  light: Vec3; // fed by the virtual-light slider
   shading: { terminatorWidth: number; shadeBands: number; ambient: number };
   glow: { color: Rgb; intensity: number };
 }
 
-interface StarParams       extends BodyParamsBase { kind: 'star';        corona: Rgb[]; luminosity: number }
-interface TerrestrialParams extends BodyParamsBase { kind: 'terrestrial'; oceanRamp: Rgb[]; landRamp: Rgb[]; landThreshold: number; noiseScale: number; clouds: boolean; cloudDrift: number; cityLights: boolean }
-interface RockyParams      extends BodyParamsBase { kind: 'rocky';       ramp: Rgb[]; noiseScale: number; craters: boolean; highlands: boolean; lumpiness: number }
-interface GasGiantParams   extends BodyParamsBase { kind: 'gasgiant';    ramp: Rgb[]; bandScale: number /* rings?: … (deferred) */ }
-interface CometParams      extends BodyParamsBase { kind: 'comet';       iceRamp: Rgb[]; lumpiness: number /* tail?: … (deferred) */ }
+interface StarParams extends BodyParamsBase {
+  kind: 'star';
+  corona: Rgb[];
+  luminosity: number;
+}
+interface TerrestrialParams extends BodyParamsBase {
+  kind: 'terrestrial';
+  oceanRamp: Rgb[];
+  landRamp: Rgb[];
+  landThreshold: number;
+  noiseScale: number;
+  clouds: boolean;
+  cloudDrift: number;
+  cityLights: boolean;
+}
+interface RockyParams extends BodyParamsBase {
+  kind: 'rocky';
+  ramp: Rgb[];
+  noiseScale: number;
+  craters: boolean;
+  highlands: boolean;
+  lumpiness: number;
+}
+interface GasGiantParams extends BodyParamsBase {
+  kind: 'gasgiant';
+  ramp: Rgb[];
+  bandScale: number; /* rings?: … (deferred) */
+}
+interface CometParams extends BodyParamsBase {
+  kind: 'comet';
+  iceRamp: Rgb[];
+  lumpiness: number; /* tail?: … (deferred) */
+}
 
 type BodyParams = StarParams | TerrestrialParams | RockyParams | GasGiantParams | CometParams;
 ```
@@ -88,16 +117,16 @@ type BodyParams = StarParams | TerrestrialParams | RockyParams | GasGiantParams 
 
 The five **render-kinds** above are the only real render paths. The viewer dropdown and the game, however, work in terms of **8 presets** — named default-params:
 
-| Preset | Render-kind | Distinguished by |
-| --- | --- | --- |
-| Star | `star` | — |
-| Planet | `terrestrial` | ocean+land ramps, clouds, city lights |
-| Gas Giant | `gasgiant` | band ramp |
-| Desert | `rocky` | rust ramp, highlands on |
-| Ice | `rocky` | ice ramp |
-| Moon | `rocky` | grey ramp, highlands off |
-| Asteroid | `rocky` | `lumpiness > 0` (irregular silhouette) |
-| Comet | `comet` | ice ramp, `lumpiness > 0` |
+| Preset    | Render-kind   | Distinguished by                       |
+| --------- | ------------- | -------------------------------------- |
+| Star      | `star`        | —                                      |
+| Planet    | `terrestrial` | ocean+land ramps, clouds, city lights  |
+| Gas Giant | `gasgiant`    | band ramp                              |
+| Desert    | `rocky`       | rust ramp, highlands on                |
+| Ice       | `rocky`       | ice ramp                               |
+| Moon      | `rocky`       | grey ramp, highlands off               |
+| Asteroid  | `rocky`       | `lumpiness > 0` (irregular silhouette) |
+| Comet     | `comet`       | ice ramp, `lumpiness > 0`              |
 
 Adding a new rocky biome later is a **one-line preset**, not a new render-kind + render branch + UI.
 
@@ -130,7 +159,7 @@ r(θ) = 1 - lumpiness · noise(θ, seed)        // pixel inside if d² < r(θ)²
 - **Asteroid** — **not a new render-kind**, just a `rocky` preset with `lumpiness > 0`. The silhouette support is added to the `rocky` render path; asteroid is then a one-line preset. Pure rasterizer, no sim.
 - **Comet** — a **new render-kind** (`comet`). **V1: irregular icy nucleus only** (icy ramp + `lumpiness`, same silhouette support). It is its own variant because its eventual params (`tail`, deferred) differ from rocky.
 
-The sim's numeric `kind` field gains ids for any presets the *game* needs to place (e.g. comet); the viewer itself selects presets directly and does not depend on the numeric ids.
+The sim's numeric `kind` field gains ids for any presets the _game_ needs to place (e.g. comet); the viewer itself selects presets directly and does not depend on the numeric ids.
 
 ### Deferred to a later pass (recorded here so the framework leaves room)
 
@@ -153,7 +182,7 @@ A standalone Vite app: fixed **left inspector panel** + **viewport**.
 
 - **Top:** preset dropdown (the 8 presets). Selecting a preset resets the panel to `defaultParamsForPreset(preset)` — which also determines the active render-kind variant.
 - **Below:** collapsible param groups, controls built from plain DOM (repo convention — "vanilla DOM for UI"). Every control writes into the live `BodyParams`, bumps the params-version, and the next ticker frame re-rasterizes.
-- The panel is **variant-aware**: it renders only the controls present on the active union variant (no city lights on a `rocky` body, no land threshold on `gasgiant`, `lumpiness` only on `rocky`/`comet`). This falls out of the discriminated union — the control set *is* the variant's field set.
+- The panel is **variant-aware**: it renders only the controls present on the active union variant (no city lights on a `rocky` body, no land threshold on `gasgiant`, `lumpiness` only on `rocky`/`comet`). This falls out of the discriminated union — the control set _is_ the variant's field set.
 
 ### Control groups
 
