@@ -2,6 +2,17 @@ import { CanvasSource, Texture } from 'pixi.js';
 
 import type { BodyKind, Vec3 } from './body-shading';
 import { bodyTextureKey, cloudBucket, featuresForTier, lightBucket, renderBodyPixels } from './body-shading';
+import { defaultParamsForPreset, type Preset } from './presets';
+
+// Every BodyKind has a like-named preset that reproduces today's look.
+const PRESET_FOR_KIND: Record<BodyKind, Preset> = {
+  star: 'star',
+  planet: 'planet',
+  moon: 'moon',
+  gasgiant: 'gasgiant',
+  desert: 'desert',
+  ice: 'ice',
+};
 
 interface Entry {
   canvas: HTMLCanvasElement;
@@ -36,11 +47,10 @@ export class BodyTextureCache {
 
     const key = bodyTextureKey(bodyId, tier, lightBucket(light), cloudBucket(cloudPhase));
     if (e.lastKey !== key) {
+      const params = { ...defaultParamsForPreset(PRESET_FOR_KIND[kind]), seed, light };
       const pixels = renderBodyPixels({
         res: tier,
-        kind,
-        seed,
-        light,
+        params,
         features: featuresForTier(tier),
         cloudPhase,
       });
