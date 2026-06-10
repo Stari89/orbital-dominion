@@ -1,18 +1,21 @@
-import type { BodyParams } from '@the-game/render';
-import { defaultParamsForPreset, type Preset } from '@the-game/render';
+import type { BodyParams, RenderKind } from '@the-game/render';
+import { paramsFor, presetsForKind } from '@the-game/render';
 
 export interface Store {
   params: () => BodyParams;
   version: () => number;
-  preset: () => Preset;
-  selectPreset: (preset: Preset) => void;
+  kind: () => RenderKind;
+  presetId: () => string;
+  selectKind: (kind: RenderKind) => void;
+  selectPreset: (presetId: string) => void;
   set: (fn: (p: BodyParams) => BodyParams) => void;
   subscribe: (fn: () => void) => void;
 }
 
-export function createStore(initial: Preset): Store {
-  let preset = initial;
-  let params: BodyParams = defaultParamsForPreset(initial);
+export function createStore(initialKind: RenderKind, initialPresetId: string): Store {
+  let kind = initialKind;
+  let presetId = initialPresetId;
+  let params: BodyParams = paramsFor(kind, presetId);
   let version = 1;
   const subs: (() => void)[] = [];
   const notify = (): void => {
@@ -22,10 +25,18 @@ export function createStore(initial: Preset): Store {
   return {
     params: () => params,
     version: () => version,
-    preset: () => preset,
-    selectPreset: (p) => {
-      preset = p;
-      params = defaultParamsForPreset(p);
+    kind: () => kind,
+    presetId: () => presetId,
+    selectKind: (k) => {
+      kind = k;
+      presetId = presetsForKind(k)[0]!.id;
+      params = paramsFor(kind, presetId);
+      version++;
+      notify();
+    },
+    selectPreset: (id) => {
+      presetId = id;
+      params = paramsFor(kind, id);
       version++;
       notify();
     },
