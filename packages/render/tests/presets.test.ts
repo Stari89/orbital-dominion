@@ -1,31 +1,47 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultParamsForPreset, PRESETS } from '../src/presets';
+import { paramsFor, PRESETS_BY_KIND, presetsForKind, RENDER_KINDS } from '../src/presets';
 
-describe('defaultParamsForPreset', () => {
-  it('maps rocky presets to the rocky render-kind', () => {
-    expect(defaultParamsForPreset('desert').kind).toBe('rocky');
-    expect(defaultParamsForPreset('ice').kind).toBe('rocky');
-    expect(defaultParamsForPreset('moon').kind).toBe('rocky');
-    expect(defaultParamsForPreset('asteroid').kind).toBe('rocky');
+describe('preset registry', () => {
+  it('every preset resolves to a valid variant of its kind', () => {
+    for (const kind of RENDER_KINDS) {
+      for (const def of PRESETS_BY_KIND[kind]) {
+        expect(paramsFor(kind, def.id).kind).toBe(kind);
+      }
+    }
   });
 
-  it('maps planet to terrestrial and keeps star/gasgiant/comet distinct', () => {
-    expect(defaultParamsForPreset('planet').kind).toBe('terrestrial');
-    expect(defaultParamsForPreset('star').kind).toBe('star');
-    expect(defaultParamsForPreset('gasgiant').kind).toBe('gasgiant');
-    expect(defaultParamsForPreset('comet').kind).toBe('comet');
-  });
-
-  it('asteroid and comet have a non-zero lumpiness; moon does not', () => {
-    const moon = defaultParamsForPreset('moon');
-    const asteroid = defaultParamsForPreset('asteroid');
-    if (moon.kind !== 'rocky' || asteroid.kind !== 'rocky') throw new Error('expected rocky');
+  it('rocky presets differ as specified', () => {
+    const moon = paramsFor('rocky', 'moon');
+    const desert = paramsFor('rocky', 'desert');
+    const asteroid = paramsFor('rocky', 'asteroid');
+    if (moon.kind !== 'rocky' || desert.kind !== 'rocky' || asteroid.kind !== 'rocky')
+      throw new Error('expected rocky');
+    expect(moon.highlands).toBe(false);
     expect(moon.lumpiness).toBe(0);
+    expect(desert.highlands).toBe(true);
     expect(asteroid.lumpiness).toBeGreaterThan(0);
   });
 
-  it('exposes all 8 presets', () => {
-    expect(PRESETS).toEqual(['star', 'planet', 'gasgiant', 'desert', 'ice', 'moon', 'asteroid', 'comet']);
+  it('star has no shading/light fields', () => {
+    const star = paramsFor('star', 'main-sequence');
+    expect('shading' in star).toBe(false);
+    expect('light' in star).toBe(false);
+  });
+
+  it('paramsFor returns a fresh deep clone (mutation does not leak)', () => {
+    const a = paramsFor('rocky', 'desert');
+    if (a.kind !== 'rocky') throw new Error('expected rocky');
+    a.ramp[0] = [1, 2, 3];
+    a.shading.shadeBands = 99;
+    const b = paramsFor('rocky', 'desert');
+    if (b.kind !== 'rocky') throw new Error('expected rocky');
+    expect(b.ramp[0]).not.toEqual([1, 2, 3]);
+    expect(b.shading.shadeBands).toBe(4);
+  });
+
+  it('presetsForKind lists the kind presets; throws on unknown id', () => {
+    expect(presetsForKind('rocky').map((p) => p.id)).toEqual(['moon', 'desert', 'ice', 'asteroid']);
+    expect(() => paramsFor('rocky', 'nope')).toThrow();
   });
 });

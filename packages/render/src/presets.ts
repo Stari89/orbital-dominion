@@ -1,11 +1,6 @@
-import type { BodyParams, BodyParamsBase, Rgb } from './body-params';
+import type { BodyParams, RenderKind, Rgb } from './body-params';
 import type { Vec3 } from './body-shading';
 
-export type Preset = 'star' | 'planet' | 'gasgiant' | 'desert' | 'ice' | 'moon' | 'asteroid' | 'comet';
-
-export const PRESETS: Preset[] = ['star', 'planet', 'gasgiant', 'desert', 'ice', 'moon', 'asteroid', 'comet'];
-
-// Ramps copied verbatim from the original RAMPS in body-shading.ts (dark -> light).
 const hexToRgb = (hex: string): Rgb => {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -21,79 +16,102 @@ const RUST = ramp(['#3a1505', '#6a2e10', '#a0552a', '#c8824a', '#e0a877']);
 const ICE = ramp(['#2b3340', '#4a5666', '#74879c', '#a6c0d4', '#e0eef6']);
 
 const LIGHT_DEFAULT: Vec3 = { x: 0.6, y: -0.3, z: 0.74 };
+const SHADING = { terminatorWidth: 0.12, shadeBands: 4, ambient: 0 };
 
-// Shading defaults equal to the old module constants (TERMINATOR_WIDTH=0.12, SHADE_BANDS=4).
-const baseDefaults = (radius: number, glow: Rgb): BodyParamsBase => ({
-  seed: 1,
-  radius,
-  light: { ...LIGHT_DEFAULT },
-  shading: { terminatorWidth: 0.12, shadeBands: 4, ambient: 0 },
-  glow: { color: glow, intensity: 0.5 },
-});
+export type ParamsForKind<K extends RenderKind> = Extract<BodyParams, { kind: K }>;
 
-export function defaultParamsForPreset(preset: Preset): BodyParams {
-  switch (preset) {
+/** Full default params for a kind — reproduces v1's per-kind look. */
+function defaultsForKind(kind: RenderKind): BodyParams {
+  switch (kind) {
     case 'star':
-      return { ...baseDefaults(30, [255, 200, 60]), kind: 'star', corona: STAR, luminosity: 1 };
-    case 'planet':
+      return { kind: 'star', seed: 1, radius: 30, corona: STAR, luminosity: 1 };
+    case 'terrestrial':
       return {
-        ...baseDefaults(18, [80, 140, 220]),
         kind: 'terrestrial',
+        seed: 1,
+        radius: 18,
+        light: { ...LIGHT_DEFAULT },
+        shading: { ...SHADING },
+        noiseScale: 0.19,
         oceanRamp: OCEAN,
         landRamp: LAND,
         landThreshold: 0.52,
-        noiseScale: 0.19,
         clouds: true,
         cityLights: true,
       };
+    case 'rocky':
+      return {
+        kind: 'rocky',
+        seed: 1,
+        radius: 8,
+        light: { ...LIGHT_DEFAULT },
+        shading: { ...SHADING },
+        noiseScale: 0.19,
+        ramp: MOON,
+        craters: true,
+        highlands: false,
+        lumpiness: 0,
+      };
     case 'gasgiant':
-      return { ...baseDefaults(24, [217, 184, 122]), kind: 'gasgiant', ramp: GAS, bandScale: 7 };
-    case 'desert':
       return {
-        ...baseDefaults(14, [181, 102, 58]),
-        kind: 'rocky',
-        ramp: RUST,
-        noiseScale: 0.19,
-        craters: true,
-        highlands: true,
-        lumpiness: 0,
-      };
-    case 'ice':
-      return {
-        ...baseDefaults(14, [185, 194, 200]),
-        kind: 'rocky',
-        ramp: ICE,
-        noiseScale: 0.19,
-        craters: true,
-        highlands: true,
-        lumpiness: 0,
-      };
-    case 'moon':
-      return {
-        ...baseDefaults(8, [120, 124, 128]),
-        kind: 'rocky',
-        ramp: MOON,
-        noiseScale: 0.19,
-        craters: true,
-        highlands: false,
-        lumpiness: 0,
-      };
-    case 'asteroid':
-      return {
-        ...baseDefaults(6, [120, 124, 128]),
-        kind: 'rocky',
-        ramp: MOON,
-        noiseScale: 0.19,
-        craters: true,
-        highlands: false,
-        lumpiness: 0.35,
+        kind: 'gasgiant',
+        seed: 1,
+        radius: 24,
+        light: { ...LIGHT_DEFAULT },
+        shading: { ...SHADING },
+        ramp: GAS,
+        bandScale: 7,
       };
     case 'comet':
       return {
-        ...baseDefaults(6, [200, 220, 255]),
         kind: 'comet',
+        seed: 1,
+        radius: 6,
+        light: { ...LIGHT_DEFAULT },
+        shading: { ...SHADING },
         iceRamp: ICE,
         lumpiness: 0.3,
       };
   }
+}
+
+export interface PresetDef<K extends RenderKind = RenderKind> {
+  id: string;
+  label: string;
+  overrides: Partial<ParamsForKind<K>>;
+}
+
+/** Kind-grouped preset registry. First entry per kind is that kind's default. */
+export const PRESETS_BY_KIND: { [K in RenderKind]: PresetDef<K>[] } = {
+  star: [{ id: 'main-sequence', label: 'Main sequence', overrides: {} }],
+  terrestrial: [{ id: 'earthlike', label: 'Earth-like', overrides: {} }],
+  rocky: [
+    { id: 'moon', label: 'Moon', overrides: {} },
+    { id: 'desert', label: 'Desert', overrides: { ramp: RUST, highlands: true, radius: 14 } },
+    { id: 'ice', label: 'Ice', overrides: { ramp: ICE, highlands: true, radius: 14 } },
+    { id: 'asteroid', label: 'Asteroid', overrides: { lumpiness: 0.35, radius: 6 } },
+  ],
+  gasgiant: [{ id: 'banded', label: 'Banded', overrides: {} }],
+  comet: [{ id: 'comet', label: 'Comet', overrides: {} }],
+};
+
+export const RENDER_KINDS: readonly RenderKind[] = ['star', 'terrestrial', 'rocky', 'gasgiant', 'comet'];
+export const RENDER_KIND_LABELS: Record<RenderKind, string> = {
+  star: 'Star',
+  terrestrial: 'Terrestrial',
+  rocky: 'Rocky',
+  gasgiant: 'Gas Giant',
+  comet: 'Comet',
+};
+
+export function presetsForKind(kind: RenderKind): PresetDef[] {
+  return PRESETS_BY_KIND[kind];
+}
+
+/** Resolve (kind, presetId) to a fresh, deep-cloned BodyParams. Throws on unknown id. */
+export function paramsFor(kind: RenderKind, presetId: string): BodyParams {
+  const def = PRESETS_BY_KIND[kind].find((p) => p.id === presetId);
+  if (!def) throw new Error(`unknown preset ${kind}/${presetId}`);
+  // structuredClone both sides so callers never mutate the shared module constants (ramps).
+  return { ...structuredClone(defaultsForKind(kind)), ...structuredClone(def.overrides) } as BodyParams;
 }

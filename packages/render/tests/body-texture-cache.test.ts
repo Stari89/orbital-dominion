@@ -27,7 +27,7 @@ vi.mock('pixi.js', () => {
   return { CanvasSource, Texture };
 });
 
-import { defaultParamsForPreset } from '../src/presets';
+import { paramsFor } from '../src/presets';
 
 // Minimal canvas/document/ImageData stubs so BodyTextureCache can run headless.
 function installDomStubs(): () => void {
@@ -81,7 +81,7 @@ describe('BodyTextureCache LRU eviction', () => {
     // Import after mocks + DOM stubs are in place.
     const { BodyTextureCache } = await import('../src/body-texture');
     const cache = new BodyTextureCache();
-    const params = defaultParamsForPreset('planet');
+    const params = paramsFor('terrestrial', 'earthlike');
 
     const N = 70;
     for (let id = 0; id < N; id++) {
@@ -102,7 +102,7 @@ describe('BodyTextureCache LRU eviction', () => {
   it('does not evict when re-requesting existing keys (LRU recency)', async () => {
     const { BodyTextureCache } = await import('../src/body-texture');
     const cache = new BodyTextureCache();
-    const params = defaultParamsForPreset('planet');
+    const params = paramsFor('terrestrial', 'earthlike');
 
     // Fill exactly to the cap.
     for (let id = 0; id < 64; id++) {

@@ -8,15 +8,15 @@ import {
   renderBodyPixels,
   type SurfaceFeatures,
 } from '../src/body-shading';
-import { defaultParamsForPreset, type Preset } from '../src/presets';
+import { paramsFor, type RenderKind } from '../src/presets';
 
 // The old renderBodyPixels took a kind enum; map it to the like-named preset
 // (overriding seed/light) so these tests keep their original intent.
-const PRESET_FOR_KIND: Record<string, Preset> = {
-  planet: 'planet',
-  gasgiant: 'gasgiant',
-  desert: 'desert',
-  ice: 'ice',
+const PRESET_FOR_KIND: Record<string, { kind: RenderKind; presetId: string }> = {
+  planet: { kind: 'terrestrial', presetId: 'earthlike' },
+  gasgiant: { kind: 'gasgiant', presetId: 'banded' },
+  desert: { kind: 'rocky', presetId: 'desert' },
+  ice: { kind: 'rocky', presetId: 'ice' },
 };
 function render(
   res: number,
@@ -25,7 +25,8 @@ function render(
   light: Vec3,
   features: SurfaceFeatures = featuresForTier(0),
 ): Uint8ClampedArray {
-  const params = { ...defaultParamsForPreset(PRESET_FOR_KIND[kind]!), seed, light };
+  const sel = PRESET_FOR_KIND[kind]!;
+  const params = { ...paramsFor(sel.kind, sel.presetId), seed, light };
   return renderBodyPixels({ res, params, features, cloudPhase: 0 });
 }
 

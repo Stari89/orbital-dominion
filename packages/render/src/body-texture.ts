@@ -61,7 +61,10 @@ export class BodyTextureCache {
       this.entries.set(ek, e);
     }
 
-    const key = `${bodyTextureKey(bodyId, tier, lightBucket(params.light), cloudBucket(cloudPhase))}:${paramsVersion}`;
+    // Stars carry no `light` in the params model (it never affects their rendering),
+    // so bucket them at a fixed 0; every sunlit kind keys off its light direction.
+    const lb = params.kind === 'star' ? 0 : lightBucket(params.light);
+    const key = `${bodyTextureKey(bodyId, tier, lb, cloudBucket(cloudPhase))}:${paramsVersion}`;
     if (e.lastKey !== key) {
       const pixels = renderBodyPixels({ res: tier, params, features: featuresForTier(tier), cloudPhase });
       // renderBodyPixels always allocates a plain ArrayBuffer-backed array; the cast

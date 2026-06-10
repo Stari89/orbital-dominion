@@ -1,12 +1,17 @@
 export type {
+  BodyBase,
   BodyParams,
-  BodyParamsBase,
   CometParams,
   GasGiantParams,
+  Irregular,
+  Noisy,
+  Ramped,
   RenderKind,
   Rgb,
   RockyParams,
   StarParams,
+  Sunlit,
+  SunlitParams,
   TerrestrialParams,
 } from './body-params';
 export type { BodyKind, Vec3 } from './body-shading';
@@ -27,6 +32,6 @@ export {
 } from './interpolation';
 export type { ParticleVisual } from './particle-sprite';
 export { createParticleVisual, setParticleSelected, updateParticleVisual } from './particle-sprite';
-export type { Preset } from './presets';
-export { defaultParamsForPreset, PRESETS } from './presets';
+export type { ParamsForKind, PresetDef } from './presets';
+export { paramsFor, PRESETS_BY_KIND, presetsForKind, RENDER_KIND_LABELS, RENDER_KINDS } from './presets';
 export { COLORS, FONTS } from './style/theme';

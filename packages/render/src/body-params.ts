@@ -5,46 +5,54 @@ export type Rgb = [number, number, number];
 /** The five real render paths. */
 export type RenderKind = 'star' | 'terrestrial' | 'rocky' | 'gasgiant' | 'comet';
 
-/** Fields shared by every body, regardless of render-kind. */
-export interface BodyParamsBase {
+// --- Mixins: any field shared by >=2 kinds lives here ---
+export interface BodyBase {
   seed: number;
   radius: number;
+}
+export interface Sunlit {
   light: Vec3;
   shading: { terminatorWidth: number; shadeBands: number; ambient: number };
-  glow: { color: Rgb; intensity: number };
+}
+export interface Noisy {
+  noiseScale: number;
+}
+export interface Irregular {
+  lumpiness: number;
+}
+export interface Ramped {
+  ramp: Rgb[];
 }
 
-export interface StarParams extends BodyParamsBase {
+// --- Per-kind variants ---
+export interface StarParams extends BodyBase {
   kind: 'star';
   corona: Rgb[];
   luminosity: number;
 }
-export interface TerrestrialParams extends BodyParamsBase {
+export interface TerrestrialParams extends BodyBase, Sunlit, Noisy {
   kind: 'terrestrial';
   oceanRamp: Rgb[];
   landRamp: Rgb[];
   landThreshold: number;
-  noiseScale: number;
   clouds: boolean;
   cityLights: boolean;
 }
-export interface RockyParams extends BodyParamsBase {
+export interface RockyParams extends BodyBase, Sunlit, Noisy, Irregular, Ramped {
   kind: 'rocky';
-  ramp: Rgb[];
-  noiseScale: number;
   craters: boolean;
   highlands: boolean;
-  lumpiness: number;
 }
-export interface GasGiantParams extends BodyParamsBase {
+export interface GasGiantParams extends BodyBase, Sunlit, Ramped {
   kind: 'gasgiant';
-  ramp: Rgb[];
   bandScale: number;
 }
-export interface CometParams extends BodyParamsBase {
+export interface CometParams extends BodyBase, Sunlit, Irregular {
   kind: 'comet';
   iceRamp: Rgb[];
-  lumpiness: number;
 }
 
 export type BodyParams = StarParams | TerrestrialParams | RockyParams | GasGiantParams | CometParams;
+
+/** All params except stars — i.e. the kinds that carry the `Sunlit` mixin. */
+export type SunlitParams = Exclude<BodyParams, { kind: 'star' }>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { featuresForTier, renderBodyPixels } from '../src/body-shading';
-import { defaultParamsForPreset, type Preset } from '../src/presets';
+import { paramsFor, type RenderKind } from '../src/presets';
 
 // Deterministic FNV-1a hash over the RGBA buffer — tiny, stable, detects any pixel change.
 function hashPixels(px: Uint8ClampedArray): string {
@@ -16,16 +16,6 @@ function hashPixels(px: Uint8ClampedArray): string {
 const TIER = 128;
 const LIGHT = { x: 0.6, y: -0.3, z: 0.74 }; // fixed baseline light
 const SEED = 5;
-const KINDS = ['star', 'planet', 'gasgiant', 'desert', 'ice', 'moon'] as const;
-
-const PRESET_FOR_KIND: Record<string, Preset> = {
-  star: 'star',
-  planet: 'planet',
-  gasgiant: 'gasgiant',
-  desert: 'desert',
-  ice: 'ice',
-  moon: 'moon',
-};
 
 // EXPECTED is filled in Step 2 from the first run of the CURRENT code.
 const EXPECTED: Record<string, string> = {
@@ -37,16 +27,22 @@ const EXPECTED: Record<string, string> = {
   moon: '39fefbed',
 };
 
-describe('renderer regression baseline', () => {
-  for (const kind of KINDS) {
-    it(`stable pixels for ${kind}`, () => {
-      const base = defaultParamsForPreset(PRESET_FOR_KIND[kind]!);
-      const params = { ...base, seed: SEED, light: LIGHT };
-      const px = renderBodyPixels({ res: TIER, params, features: featuresForTier(TIER), cloudPhase: 0 });
-      const h = hashPixels(px);
+const CASES: { label: string; kind: RenderKind; presetId: string }[] = [
+  { label: 'star', kind: 'star', presetId: 'main-sequence' },
+  { label: 'planet', kind: 'terrestrial', presetId: 'earthlike' },
+  { label: 'gasgiant', kind: 'gasgiant', presetId: 'banded' },
+  { label: 'desert', kind: 'rocky', presetId: 'desert' },
+  { label: 'ice', kind: 'rocky', presetId: 'ice' },
+  { label: 'moon', kind: 'rocky', presetId: 'moon' },
+];
 
-      console.log(`BASELINE ${kind} = ${h}`);
-      expect(h).toBe(EXPECTED[kind]);
+describe('renderer regression baseline', () => {
+  for (const c of CASES) {
+    it(`stable pixels for ${c.label}`, () => {
+      const base = paramsFor(c.kind, c.presetId);
+      const params = base.kind === 'star' ? { ...base, seed: SEED } : { ...base, seed: SEED, light: LIGHT };
+      const px = renderBodyPixels({ res: TIER, params, features: featuresForTier(TIER), cloudPhase: 0 });
+      expect(hashPixels(px)).toBe(EXPECTED[c.label]);
     });
   }
 });
