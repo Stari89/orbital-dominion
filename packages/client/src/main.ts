@@ -167,6 +167,17 @@ async function boot(): Promise<void> {
   const conn = connect('ws://localhost:4000');
 
   let currentState: GameState | null = null;
+
+  // Dev-only hook for tooling/automation (e.g. driving the canvas in tests).
+  if (import.meta.env.DEV) {
+    (window as unknown as Record<string, unknown>).__game = {
+      camera,
+      inputState,
+      maneuver,
+      getState: () => currentState,
+      getPlayerSlot: () => playerSlot,
+    };
+  }
   let interp: InterpolationState | null = null;
   let lastSnapshotTime = performance.now();
 
