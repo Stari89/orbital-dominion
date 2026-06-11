@@ -3,9 +3,7 @@ import { deserializeState, TICK_RATE } from '@the-game/shared';
 import { Application, Container } from 'pixi.js';
 
 type GameState = ReturnType<typeof deserializeState>;
-import { bindInputHandlers, createInputState } from './input';
-import { connect, send } from './network';
-import type { BodyVisual, InterpolationState, ParticleVisual } from './renderer';
+import type { BodyVisual, InterpolationState, ParticleVisual, RenderKind } from '@the-game/render';
 import {
   bodyKindFromId,
   createBodyVisual,
@@ -15,6 +13,7 @@ import {
   createParticleVisual,
   getBodyPosition,
   getParticlePosition,
+  paramsFor,
   pushSnapshot,
   screenToWorld,
   setAlpha,
@@ -22,9 +21,21 @@ import {
   updateBodyVisual,
   updateGrid,
   updateParticleVisual,
-} from './renderer';
-import { COLORS } from './style/theme';
+} from '@the-game/render';
+import { COLORS } from '@the-game/render';
+
+import { bindInputHandlers, createInputState } from './input';
+import { connect, send } from './network';
 import { createHud, updateHud } from './ui';
+
+const PRESET_BY_KIND: Record<number, { kind: RenderKind; presetId: string }> = {
+  0: { kind: 'star', presetId: 'main-sequence' },
+  1: { kind: 'terrestrial', presetId: 'earthlike' },
+  2: { kind: 'rocky', presetId: 'moon' },
+  3: { kind: 'gasgiant', presetId: 'banded' },
+  4: { kind: 'rocky', presetId: 'desert' },
+  5: { kind: 'rocky', presetId: 'ice' },
+};
 
 const BODY_NAMES = [
   'Sol',
@@ -87,7 +98,9 @@ async function boot(): Promise<void> {
       const id = sim.bodies.id[i]!;
       const kind = bodyKindFromId(sim.bodies.kind[i]!);
       const radius = sim.bodies.radius[i]!;
-      const vis = createBodyVisual(id, kind, radius, BODY_NAMES[i] ?? `Body ${id}`);
+      const sel = PRESET_BY_KIND[sim.bodies.kind[i]!] ?? { kind: 'terrestrial' as const, presetId: 'earthlike' };
+      const params = { ...paramsFor(sel.kind, sel.presetId), seed: id, radius };
+      const vis = createBodyVisual(id, kind, radius, params, BODY_NAMES[i] ?? `Body ${id}`);
       worldContainer.addChild(vis.container);
       bodyVisuals.push(vis);
     }

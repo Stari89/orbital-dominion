@@ -70,8 +70,14 @@ export function setAlpha(interp: InterpolationState, alpha: number): void {
  * Get interpolated position of a body.
  */
 export function getBodyPosition(interp: InterpolationState, index: number): { x: number; y: number } {
+  const validCurr = index < interp.curr.bodies.count;
   if (!interp.prev || index >= interp.prev.bodies.count) {
-    return { x: interp.curr.bodies.x[index]!, y: interp.curr.bodies.y[index]! };
+    // No prev sample — use curr if valid, else a safe zero.
+    return validCurr ? { x: interp.curr.bodies.x[index]!, y: interp.curr.bodies.y[index]! } : { x: 0, y: 0 };
+  }
+  if (!validCurr) {
+    // Body vanished in curr — hold at prev.
+    return { x: interp.prev.bodies.x[index]!, y: interp.prev.bodies.y[index]! };
   }
   const a = interp.alpha;
   return {
@@ -84,8 +90,14 @@ export function getBodyPosition(interp: InterpolationState, index: number): { x:
  * Get interpolated position of a particle.
  */
 export function getParticlePosition(interp: InterpolationState, index: number): { x: number; y: number } {
+  const validCurr = index < interp.curr.particles.count;
   if (!interp.prev || index >= interp.prev.particles.count) {
-    return { x: interp.curr.particles.x[index]!, y: interp.curr.particles.y[index]! };
+    // No prev sample — use curr if valid, else a safe zero.
+    return validCurr ? { x: interp.curr.particles.x[index]!, y: interp.curr.particles.y[index]! } : { x: 0, y: 0 };
+  }
+  if (!validCurr) {
+    // Particle vanished in curr — hold at prev.
+    return { x: interp.prev.particles.x[index]!, y: interp.prev.particles.y[index]! };
   }
   const a = interp.alpha;
   return {

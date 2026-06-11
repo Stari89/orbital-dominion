@@ -1,5 +1,5 @@
-import type { Camera } from '../renderer/camera';
-import { panCamera, zoomCamera } from '../renderer/camera';
+import type { Camera } from '@the-game/render';
+import { panCamera, zoomCamera } from '@the-game/render';
 
 export interface InputState {
   isDragging: boolean;

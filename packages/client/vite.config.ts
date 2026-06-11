@@ -6,6 +6,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@the-game/shared': resolve(__dirname, '../shared/src'),
+      '@the-game/render': resolve(__dirname, '../render/src'),
     },
   },
   server: {

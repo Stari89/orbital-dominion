@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "pixi.js": "^8.6.0",
-    "@the-game/shared": "*"
+    "@the-game/shared": "*",
+    "@the-game/render": "*"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

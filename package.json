@@ -11,7 +11,7 @@
     "build": "npm run -w packages/shared build",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc -b packages/server packages/client",
+    "typecheck": "tsc -b packages/server packages/client packages/viewer",
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
