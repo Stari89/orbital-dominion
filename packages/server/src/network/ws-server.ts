@@ -57,14 +57,38 @@ export function handleMessage(server: GameServer, ws: ServerWebSocket, msg: Clie
       server.match.pendingCommands.push({ entityId: msg.entityId, dvx: msg.dvx, dvy: msg.dvy, slot });
       break;
     }
-    case 'pause':
+    case 'pause': {
+      const slot = server.slots.get(ws) ?? 0;
+      if (slot === 0) {
+        const err: ServerMessage = { type: 'error', message: 'Spectators cannot pause' };
+        ws.send(JSON.stringify(err));
+        return;
+      }
+      if (server.match.paused) {
+        const err: ServerMessage = { type: 'error', message: 'Game is already paused' };
+        ws.send(JSON.stringify(err));
+        return;
+      }
       server.match.paused = true;
-      broadcast(server, { type: 'paused' });
+      server.match.pausedBy = slot;
+      broadcast(server, { type: 'paused', by: slot });
       break;
-    case 'resume':
-      server.match.paused = false;
+    }
+    case 'resume': {
+      const slot = server.slots.get(ws) ?? 0;
+      const { match } = server;
+      // Pauser may resume; after ownership release (pausedBy === 0) any player may.
+      const allowed = match.paused && slot !== 0 && (match.pausedBy === slot || match.pausedBy === 0);
+      if (!allowed) {
+        const err: ServerMessage = { type: 'error', message: 'Cannot resume' };
+        ws.send(JSON.stringify(err));
+        return;
+      }
+      match.paused = false;
+      match.pausedBy = 0;
       broadcast(server, { type: 'resumed' });
       break;
+    }
   }
 }
 

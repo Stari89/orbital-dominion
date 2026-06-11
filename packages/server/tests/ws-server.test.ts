@@ -67,3 +67,85 @@ describe('burn message handling', () => {
     expect(last.type).toBe('error');
   });
 });
+
+describe('pause handling', () => {
+  it('lets a player pause and broadcasts who paused', () => {
+    const server = makeServer();
+    const [a, b] = [fakeWs(), fakeWs()];
+    handleOpen(server, a);
+    handleOpen(server, b);
+
+    handleMessage(server, a, { type: 'pause' });
+
+    expect(server.match.paused).toBe(true);
+    expect(server.match.pausedBy).toBe(1);
+    const last = JSON.parse(b.sent.at(-1)!) as { type: string; by: number };
+    expect(last).toEqual({ type: 'paused', by: 1 });
+  });
+
+  it('rejects a spectator pause with an error and leaves the match running', () => {
+    const server = makeServer();
+    const [a, b, spec] = [fakeWs(), fakeWs(), fakeWs()];
+    handleOpen(server, a);
+    handleOpen(server, b);
+    handleOpen(server, spec);
+
+    handleMessage(server, spec, { type: 'pause' });
+
+    expect(server.match.paused).toBe(false);
+    expect(server.match.pausedBy).toBe(0);
+    expect((JSON.parse(spec.sent.at(-1)!) as { type: string }).type).toBe('error');
+  });
+
+  it('rejects pause while already paused, keeping the original owner', () => {
+    const server = makeServer();
+    const [a, b] = [fakeWs(), fakeWs()];
+    handleOpen(server, a);
+    handleOpen(server, b);
+
+    handleMessage(server, a, { type: 'pause' });
+    handleMessage(server, b, { type: 'pause' });
+
+    expect(server.match.pausedBy).toBe(1);
+    expect((JSON.parse(b.sent.at(-1)!) as { type: string }).type).toBe('error');
+  });
+
+  it('rejects resume from the player who did not pause', () => {
+    const server = makeServer();
+    const [a, b] = [fakeWs(), fakeWs()];
+    handleOpen(server, a);
+    handleOpen(server, b);
+
+    handleMessage(server, a, { type: 'pause' });
+    handleMessage(server, b, { type: 'resume' });
+
+    expect(server.match.paused).toBe(true);
+    expect(server.match.pausedBy).toBe(1);
+    expect((JSON.parse(b.sent.at(-1)!) as { type: string }).type).toBe('error');
+  });
+
+  it('rejects resume while not paused', () => {
+    const server = makeServer();
+    const a = fakeWs();
+    handleOpen(server, a);
+
+    handleMessage(server, a, { type: 'resume' });
+
+    expect(server.match.paused).toBe(false);
+    expect((JSON.parse(a.sent.at(-1)!) as { type: string }).type).toBe('error');
+  });
+
+  it('lets the pauser resume and broadcasts resumed', () => {
+    const server = makeServer();
+    const [a, b] = [fakeWs(), fakeWs()];
+    handleOpen(server, a);
+    handleOpen(server, b);
+
+    handleMessage(server, a, { type: 'pause' });
+    handleMessage(server, a, { type: 'resume' });
+
+    expect(server.match.paused).toBe(false);
+    expect(server.match.pausedBy).toBe(0);
+    expect((JSON.parse(b.sent.at(-1)!) as { type: string }).type).toBe('resumed');
+  });
+});
