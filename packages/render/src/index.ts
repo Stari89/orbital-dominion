@@ -35,3 +35,5 @@ export { createParticleVisual, setParticleSelected, updateParticleVisual } from 
 export type { ParamsForKind, PresetDef } from './presets';
 export { paramsFor, PRESETS_BY_KIND, presetsForKind, RENDER_KIND_LABELS, RENDER_KINDS } from './presets';
 export { COLORS, FONTS } from './style/theme';
+export type { TrajectoryStyle, TrajectoryVisual } from './trajectory';
+export { clearTrajectoryVisual, createTrajectoryVisual, updateBurnArrow, updateTrajectoryVisual } from './trajectory';
