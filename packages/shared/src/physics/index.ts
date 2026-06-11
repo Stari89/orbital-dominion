@@ -5,6 +5,6 @@ export { stepBodies, stepParticles, stepSimulation } from './integrator';
 export type { Point2D } from './lagrange';
 export { computeL1, computeL2, computeL3, computeL4, computeL5 } from './lagrange';
 export type { SimConfig } from './simulation';
-export { addBody, addParticle, createSimState } from './simulation';
+export { addBody, addParticle, createSimState, findParticleIndexById } from './simulation';
 export type { Body, Particle, SimState, ThrustCommand } from './types';
 export { BODY_KIND } from './types';

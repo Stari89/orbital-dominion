@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { stepSimulation } from '../../src/physics/integrator';
-import { addBody, addParticle, createSimState } from '../../src/physics/simulation';
+import { addBody, addParticle, createSimState, findParticleIndexById } from '../../src/physics/simulation';
 
 describe('createSimState', () => {
   it('creates an empty simulation state with given capacity', () => {
@@ -117,5 +117,23 @@ describe('integration with stepSimulation', () => {
     stepSimulation(state, 0.1);
     expect(state.particles.x[0]).toBeLessThan(10.0);
     expect(state.particles.vx[0]).toBeLessThan(0);
+  });
+});
+
+describe('findParticleIndexById', () => {
+  it('finds the index of an active particle by id', () => {
+    const state = createSimState({ maxBodies: 1, maxParticles: 4 });
+    addParticle(state, { id: 100, x: 0, y: 0, vx: 0, vy: 0, fuel: 1, maxFuel: 1 });
+    addParticle(state, { id: 205, x: 1, y: 1, vx: 0, vy: 0, fuel: 1, maxFuel: 1 });
+    expect(findParticleIndexById(state, 205)).toBe(1);
+    expect(findParticleIndexById(state, 100)).toBe(0);
+  });
+
+  it('returns -1 for unknown ids and inactive particles', () => {
+    const state = createSimState({ maxBodies: 1, maxParticles: 4 });
+    addParticle(state, { id: 100, x: 0, y: 0, vx: 0, vy: 0, fuel: 1, maxFuel: 1 });
+    expect(findParticleIndexById(state, 999)).toBe(-1);
+    state.particles.active[0] = 0;
+    expect(findParticleIndexById(state, 100)).toBe(-1);
   });
 });

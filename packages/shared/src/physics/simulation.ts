@@ -79,3 +79,15 @@ export function addParticle(state: SimState, particle: Omit<Particle, 'active'>)
   state.particles.count++;
   return idx;
 }
+
+/**
+ * Find the index of an active particle by entity id. Returns -1 if not found.
+ * Linear scan — particle counts are small (≤ maxParticles, typically 200).
+ */
+export function findParticleIndexById(state: SimState, id: number): number {
+  const { particles } = state;
+  for (let i = 0; i < particles.count; i++) {
+    if (particles.active[i] === 1 && particles.id[i] === id) return i;
+  }
+  return -1;
+}
