@@ -1,11 +1,12 @@
-import type { SerializedSimState, ThrustCommand } from '@the-game/shared';
+import type { SerializedSimState } from '@the-game/shared';
 import {
   addBody,
-  applyThrust,
+  applyBurn,
   BODY_KIND,
   createGameState,
   DT,
   Faction,
+  findParticleIndexById,
   G,
   OWNER_PLAYER1,
   OWNER_PLAYER2,
@@ -21,11 +22,37 @@ import {
 
 type MatchState = ReturnType<typeof createGameState>;
 
+/** A queued burn command awaiting validation + application at tick time. */
+export interface PendingBurn {
+  entityId: number;
+  dvx: number;
+  dvy: number;
+  /** Player slot that issued the command (1 or 2; spectators are filtered at the socket). */
+  slot: number;
+}
+
 export interface Match {
   state: MatchState;
   paused: boolean;
-  pendingCommands: ThrustCommand[];
+  pendingCommands: PendingBurn[];
   onSnapshot: ((state: SerializedSimState) => void) | null;
+}
+
+/**
+ * Validate and apply all queued burns, then clear the queue. Resolution
+ * happens at tick time (not enqueue time) so a despawn between enqueue and
+ * tick cannot redirect a command to a reused particle slot.
+ */
+export function applyPendingBurns(match: Match): void {
+  for (const cmd of match.pendingCommands) {
+    const idx = findParticleIndexById(match.state.sim, cmd.entityId);
+    if (idx === -1) continue;
+    // Owner constants line up with player slots (OWNER_PLAYER1 === 1, OWNER_PLAYER2 === 2).
+    if (match.state.owner[idx] !== cmd.slot) continue;
+    if (match.state.unitType[idx]! >= UnitType.Projectile) continue;
+    applyBurn(match.state, idx, cmd.dvx, cmd.dvy);
+  }
+  match.pendingCommands.length = 0;
 }
 
 export function createMatch(): Match {
@@ -261,10 +288,7 @@ export function serializeState(match: Match): SerializedSimState {
 export function tickMatch(match: Match): void {
   if (match.paused) return;
 
-  for (const cmd of match.pendingCommands) {
-    applyThrust(match.state.sim, cmd);
-  }
-  match.pendingCommands.length = 0;
+  applyPendingBurns(match);
 
   stepSimulation(match.state.sim, DT);
 

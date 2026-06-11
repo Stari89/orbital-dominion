@@ -19,13 +19,12 @@ export function broadcast(server: GameServer, msg: ServerMessage): void {
 
 export function handleMessage(server: GameServer, _ws: ServerWebSocket, msg: ClientMessage): void {
   switch (msg.type) {
-    case 'join':
-      break;
-    case 'thrust':
+    case 'burn':
       server.match.pendingCommands.push({
-        particleIndex: msg.particleIndex,
+        entityId: msg.entityId,
         dvx: msg.dvx,
         dvy: msg.dvy,
+        slot: 1, // TEMPORARY — replaced by real slot lookup in the next commit
       });
       break;
     case 'pause':
@@ -63,7 +62,7 @@ export function createGameServer(match: Match, port: number): GameServer {
       open(ws) {
         server.clients.add(ws);
         const state = serializeState(match);
-        const joinMsg: ServerMessage = { type: 'joined', playerId: 'player1', state };
+        const joinMsg: ServerMessage = { type: 'joined', playerId: 'player1', playerSlot: 1, state };
         ws.send(JSON.stringify(joinMsg));
         console.log(`[server] client connected (${server.clients.size} total)`);
       },
