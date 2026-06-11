@@ -4,6 +4,8 @@ export { computeBodyAccelerations, computeParticleAccelerations } from './gravit
 export { stepBodies, stepParticles, stepSimulation } from './integrator';
 export type { Point2D } from './lagrange';
 export { computeL1, computeL2, computeL3, computeL4, computeL5 } from './lagrange';
+export type { PredictionContext } from './prediction';
+export { createPredictionContext, PREDICTION_STEPS, PREDICTION_STRIDE, predictTrajectory } from './prediction';
 export type { SimConfig } from './simulation';
 export { addBody, addParticle, createSimState, findParticleIndexById } from './simulation';
 export type { Body, Particle, SimState, ThrustCommand } from './types';
