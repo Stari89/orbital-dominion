@@ -8,6 +8,8 @@ export interface GameServer {
   port: number;
   clients: Set<ServerWebSocket>;
   match: Match;
+  /** Player slot per connected socket: 1, 2, or 0 (spectator). */
+  slots: Map<ServerWebSocket, number>;
 }
 
 export function broadcast(server: GameServer, msg: ServerMessage): void {
@@ -17,16 +19,44 @@ export function broadcast(server: GameServer, msg: ServerMessage): void {
   }
 }
 
-export function handleMessage(server: GameServer, _ws: ServerWebSocket, msg: ClientMessage): void {
+/** First free player slot: 1, then 2, else 0 (spectator). */
+function assignSlot(slots: Map<ServerWebSocket, number>): number {
+  const taken = new Set(slots.values());
+  if (!taken.has(1)) return 1;
+  if (!taken.has(2)) return 2;
+  return 0;
+}
+
+export function handleOpen(server: GameServer, ws: ServerWebSocket): void {
+  server.clients.add(ws);
+  const slot = assignSlot(server.slots);
+  server.slots.set(ws, slot);
+  const joinMsg: ServerMessage = {
+    type: 'joined',
+    playerId: slot === 0 ? 'spectator' : `player${slot}`,
+    playerSlot: slot,
+    state: serializeState(server.match),
+  };
+  ws.send(JSON.stringify(joinMsg));
+}
+
+export function handleClose(server: GameServer, ws: ServerWebSocket): void {
+  server.clients.delete(ws);
+  server.slots.delete(ws);
+}
+
+export function handleMessage(server: GameServer, ws: ServerWebSocket, msg: ClientMessage): void {
   switch (msg.type) {
-    case 'burn':
-      server.match.pendingCommands.push({
-        entityId: msg.entityId,
-        dvx: msg.dvx,
-        dvy: msg.dvy,
-        slot: 1, // TEMPORARY — replaced by real slot lookup in the next commit
-      });
+    case 'burn': {
+      const slot = server.slots.get(ws) ?? 0;
+      if (slot === 0) {
+        const err: ServerMessage = { type: 'error', message: 'Spectators cannot issue commands' };
+        ws.send(JSON.stringify(err));
+        return;
+      }
+      server.match.pendingCommands.push({ entityId: msg.entityId, dvx: msg.dvx, dvy: msg.dvy, slot });
       break;
+    }
     case 'pause':
       server.match.paused = true;
       broadcast(server, { type: 'paused' });
@@ -43,6 +73,7 @@ export function createGameServer(match: Match, port: number): GameServer {
     port,
     clients: new Set(),
     match,
+    slots: new Map(),
   };
 
   // Wire snapshot broadcast
@@ -60,11 +91,8 @@ export function createGameServer(match: Match, port: number): GameServer {
     },
     websocket: {
       open(ws) {
-        server.clients.add(ws);
-        const state = serializeState(match);
-        const joinMsg: ServerMessage = { type: 'joined', playerId: 'player1', playerSlot: 1, state };
-        ws.send(JSON.stringify(joinMsg));
-        console.log(`[server] client connected (${server.clients.size} total)`);
+        handleOpen(server, ws);
+        console.log(`[server] client connected as slot ${server.slots.get(ws)} (${server.clients.size} total)`);
       },
       message(ws, raw) {
         try {
@@ -75,7 +103,7 @@ export function createGameServer(match: Match, port: number): GameServer {
         }
       },
       close(ws) {
-        server.clients.delete(ws);
+        handleClose(server, ws);
         console.log(`[server] client disconnected (${server.clients.size} total)`);
       },
     },
