@@ -1,5 +1,7 @@
 export type { InputState } from './controls';
 export { bindInputHandlers, createInputState } from './controls';
+export type { EscapeAction, GameKeyDeps } from './keyboard';
+export { bindGameKeys, resolveEscape, resolvePauseToggle } from './keyboard';
 export type { BurnPlan, ManeuverState } from './maneuver';
 export {
   beginPlanning,
