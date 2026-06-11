@@ -43,11 +43,20 @@ predictTrajectory(
 ): { points: Float64Array; count: number }  // x,y interleaved
 ```
 
-- Copies bodies and the one particle into the scratch state, applies the burn to the particle velocity (clamped to fuel, same rule as `applyThrust`), then runs `stepBodies` + a single-particle step loop for `steps` ticks of `DT`, recording every `stride`-th position.
+- Copies bodies and the one particle into the scratch state, applies the burn delta-v to the particle velocity as given (budget clamping is the caller's job — the client clamps in the maneuver layer, the server in `applyBurn`), then runs `stepBodies` + a single-particle step loop for `steps` ticks of `DT`, recording every `stride`-th position.
 - Bodies must be stepped too — moons and planets move meaningfully within the prediction horizon.
 - Pure function of inputs; no RNG, no Map/Set iteration. Reuses the existing Velocity Verlet integrator path so predicted physics === server physics.
 - Default horizon: 900 steps (90 s at DT = 0.1), stride 3 → 300 points. ~18 bodies × 900 steps is well under a millisecond; recomputing on every drag mousemove and every snapshot is fine.
 - Prediction is ballistic-only: it ignores other ships' future burns, combat, and despawns. That is physically honest and clearly communicated by only drawing the path for the selected unit.
+
+### 1b. Shared: burn application (`packages/shared/src/ecs/burn.ts`)
+
+Hegemony units are energy-based (`fuel: 0` in `units.ts` — "they use energy for movement"), so burns cannot draw from fuel alone. A GameState-level command:
+
+- `getBurnBudget(state, index)` — remaining delta-v budget: `energy[index]` if `maxEnergy[index] > 0`, else `sim.particles.fuel[index]`. One unit of energy buys one unit of delta-v.
+- `applyBurn(state, index, dvx, dvy)` — clamps |Δv| to the budget, applies to velocity, deducts from the owning pool (energy or fuel). Same clamping rule as `applyThrust`; `applyThrust` remains as the raw SimState primitive. Energy-based movement deliberately shares the weapon-energy pool — moving trades off with shooting, which matches the faction design.
+
+The server applies burns via `applyBurn`; the client uses `getBurnBudget` for drag clamping and HUD display.
 
 ### 2. Protocol: id-based burn command + real player identity
 
@@ -70,7 +79,7 @@ predictTrajectory(
   - `state.owner[index]` matches the command's slot (OWNER_PLAYER1 / OWNER_PLAYER2),
   - `state.unitType[index]` is a ship, not a projectile.
   - Invalid commands are silently dropped (no error round-trip needed at tick time; the client UI already prevents them).
-- Valid commands apply via the existing `applyThrust` (fuel clamping unchanged).
+- Valid commands apply via `applyBurn` (budget clamping as described in 1b).
 
 ### 4. Client: drag-to-burn UX
 
@@ -78,9 +87,9 @@ predictTrajectory(
 
 - **Idle:** left-click selects nearest particle (existing behavior). Selecting any unit shows its ballistic path (faint line). HUD shows owner and "yours/enemy".
 - **Planning:** left-button press _on the selected own unit_ (within the existing 5/zoom px pick radius) starts a burn drag instead of a re-select. While dragging:
-  - Δv vector = (drag world-delta) × `BURN_SCALE` (constant, tuned so a ~100 px drag ≈ a few units of Δv), magnitude clamped to the unit's remaining fuel.
+  - Δv vector: direction = drag direction in world space; magnitude = drag length in screen px × `DV_PER_PIXEL` (constant, tuned so a ~100 px drag ≈ 2 units of Δv — meaningful against the ~20 units/s orbital speeds), clamped to the unit's remaining Δv budget (`getBurnBudget`). Screen-px magnitude keeps the gesture feel zoom-independent.
   - Render: an arrow from the ship along the Δv direction, the planned trajectory (bright line) and the ballistic path (faint line), both recomputed each frame from the latest snapshot.
-  - HUD shows planned |Δv| and fuel remaining after the burn.
+  - HUD shows planned |Δv| and Δv budget remaining after the burn.
 - **Commit:** mouse release sends `{ type: 'burn', entityId, dvx, dvy }`. **Cancel:** Escape during drag aborts without sending.
 - Enemy/neutral units can be selected for inspection but never enter Planning.
 - Burn drags use the left button only; camera pan stays on middle/right drag — no conflict.
@@ -93,22 +102,23 @@ predictTrajectory(
 ### 6. HUD additions (`packages/client/src/ui/hud.ts`)
 
 - Selected panel: add owner ("YOURS" / "ENEMY" / "NEUTRAL") and HP.
-- During planning: `ΔV: 3.2 | fuel after: 11.8`.
+- During planning: `ΔV: 3.2 | budget after: 91.8`.
 - Top bar: show `YOU ARE: PLAYER 1` (or 2 / SPECTATOR) from the join message.
 
 ## Error handling
 
 - Server: malformed/unknown entity ids, commands from spectators, commands for enemy or projectile entities → dropped (spectator case answers with an `error` message; the rest are silent drops since the UI prevents them and silence avoids feedback loops from stale snapshots).
 - Client: selection of a despawned particle already cleared on snapshot apply (existing); a drag in progress on a unit that dies mid-drag is cancelled when the snapshot marks it inactive.
-- `applyThrust` already handles zero-fuel and clamping.
+- `applyBurn` handles zero-budget and clamping.
 
 ## Testing
 
-- **shared/prediction:** ballistic prediction over N steps matches actually stepping a cloned full sim N steps (the determinism contract); burn changes the path; fuel clamp respected; stride/point-count math; context reuse produces identical results.
+- **shared/burn:** `getBurnBudget` picks energy for energy units and fuel otherwise; `applyBurn` clamps to budget, deducts from the right pool, rejects inactive/zero-budget entities.
+- **shared/prediction:** ballistic prediction over N steps matches actually stepping a cloned full sim N steps (the determinism contract); burn changes the path; stride/point-count math; context reuse produces identical results.
 - **server:** slot assignment (1st→1, 2nd→2, 3rd→0, slot freed on disconnect); burn from owner applies thrust; burn for enemy unit / projectile / bad id / spectator does nothing.
 - **client:** maneuver state-machine transitions (idle→planning→commit/cancel) as pure-function tests; Δv scaling and fuel clamp.
 - **render:** trajectory visual point-transform smoke test (consistent with existing render test style).
 
 ## Constants
 
-In shared (so both ends agree): `PREDICTION_STEPS = 900`, `PREDICTION_STRIDE = 3`. Client-only: `BURN_SCALE` (drag px → Δv), tuned during implementation.
+In shared (so both ends agree): `PREDICTION_STEPS = 900`, `PREDICTION_STRIDE = 3`. Client-only: `DV_PER_PIXEL = 0.02` (drag px → Δv; 100 px ≈ 2 Δv), adjustable after playtesting.
