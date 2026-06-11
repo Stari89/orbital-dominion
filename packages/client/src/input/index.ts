@@ -9,3 +9,5 @@ export {
   DV_PER_PIXEL,
   updatePlanning,
 } from './maneuver';
+export type { PickableParticles } from './selection';
+export { applySelection, pickParticle } from './selection';
