@@ -185,4 +185,19 @@ describe('pause handling', () => {
     expect(server.match.paused).toBe(true);
     expect(server.match.pausedBy).toBe(1);
   });
+
+  it('reports pause state in the joined message for late joiners', () => {
+    const server = makeServer();
+    const a = fakeWs();
+    handleOpen(server, a);
+    handleMessage(server, a, { type: 'pause' });
+
+    const late = fakeWs();
+    handleOpen(server, late);
+
+    const joined = JSON.parse(late.sent[0]!) as { type: string; paused: boolean; pausedBy: number };
+    expect(joined.type).toBe('joined');
+    expect(joined.paused).toBe(true);
+    expect(joined.pausedBy).toBe(1);
+  });
 });

@@ -36,6 +36,8 @@ export function handleOpen(server: GameServer, ws: ServerWebSocket): void {
     playerId: slot === 0 ? 'spectator' : `player${slot}`,
     playerSlot: slot,
     state: serializeState(server.match),
+    paused: server.match.paused,
+    pausedBy: server.match.pausedBy,
   };
   ws.send(JSON.stringify(joinMsg));
 }
