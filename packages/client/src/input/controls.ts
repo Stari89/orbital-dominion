@@ -66,21 +66,11 @@ export function bindInputHandlers(
     e.preventDefault(); // prevent right-click menu
   };
 
-  const onKeyDown = (e: KeyboardEvent): void => {
-    if (e.code === 'Space') {
-      inputState.paused = !inputState.paused;
-      e.preventDefault();
-    } else if (e.code === 'Escape') {
-      inputState.selectedParticle = null;
-    }
-  };
-
   canvas.addEventListener('mousedown', onMouseDown);
   canvas.addEventListener('mousemove', onMouseMove);
   canvas.addEventListener('mouseup', onMouseUp);
   canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('contextmenu', onContextMenu);
-  window.addEventListener('keydown', onKeyDown);
 
   // Cleanup function
   return (): void => {
@@ -89,6 +79,5 @@ export function bindInputHandlers(
     canvas.removeEventListener('mouseup', onMouseUp);
     canvas.removeEventListener('wheel', onWheel);
     canvas.removeEventListener('contextmenu', onContextMenu);
-    window.removeEventListener('keydown', onKeyDown);
   };
 }

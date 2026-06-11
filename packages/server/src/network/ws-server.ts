@@ -36,13 +36,21 @@ export function handleOpen(server: GameServer, ws: ServerWebSocket): void {
     playerId: slot === 0 ? 'spectator' : `player${slot}`,
     playerSlot: slot,
     state: serializeState(server.match),
+    paused: server.match.paused,
+    pausedBy: server.match.pausedBy,
   };
   ws.send(JSON.stringify(joinMsg));
 }
 
 export function handleClose(server: GameServer, ws: ServerWebSocket): void {
+  const slot = server.slots.get(ws) ?? 0;
   server.clients.delete(ws);
   server.slots.delete(ws);
+  // Pauser left: keep the game paused but let the remaining player resume.
+  if (server.match.paused && slot !== 0 && server.match.pausedBy === slot) {
+    server.match.pausedBy = 0;
+    broadcast(server, { type: 'pause-released' });
+  }
 }
 
 export function handleMessage(server: GameServer, ws: ServerWebSocket, msg: ClientMessage): void {
@@ -57,14 +65,38 @@ export function handleMessage(server: GameServer, ws: ServerWebSocket, msg: Clie
       server.match.pendingCommands.push({ entityId: msg.entityId, dvx: msg.dvx, dvy: msg.dvy, slot });
       break;
     }
-    case 'pause':
+    case 'pause': {
+      const slot = server.slots.get(ws) ?? 0;
+      if (slot === 0) {
+        const err: ServerMessage = { type: 'error', message: 'Spectators cannot pause' };
+        ws.send(JSON.stringify(err));
+        return;
+      }
+      if (server.match.paused) {
+        const err: ServerMessage = { type: 'error', message: 'Game is already paused' };
+        ws.send(JSON.stringify(err));
+        return;
+      }
       server.match.paused = true;
-      broadcast(server, { type: 'paused' });
+      server.match.pausedBy = slot;
+      broadcast(server, { type: 'paused', by: slot });
       break;
-    case 'resume':
-      server.match.paused = false;
+    }
+    case 'resume': {
+      const slot = server.slots.get(ws) ?? 0;
+      const { match } = server;
+      // Pauser may resume; after ownership release (pausedBy === 0) any player may.
+      const allowed = match.paused && slot !== 0 && (match.pausedBy === slot || match.pausedBy === 0);
+      if (!allowed) {
+        const err: ServerMessage = { type: 'error', message: 'Cannot resume' };
+        ws.send(JSON.stringify(err));
+        return;
+      }
+      match.paused = false;
+      match.pausedBy = 0;
       broadcast(server, { type: 'resumed' });
       break;
+    }
   }
 }
 

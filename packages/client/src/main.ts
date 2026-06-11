@@ -45,7 +45,7 @@ import {
   updatePlanning,
 } from './input';
 import { connect, send } from './network';
-import { createHud, updateHud } from './ui';
+import { canResume, createHud, createPauseMenu, updateHud, updatePauseMenu } from './ui';
 
 const PRESET_BY_KIND: Record<number, { kind: RenderKind; presetId: string }> = {
   0: { kind: 'star', presetId: 'main-sequence' },
@@ -162,6 +162,7 @@ async function boot(): Promise<void> {
   const maneuver = createManeuverState();
   let predCtx: PredictionContext | null = null;
   let playerSlot = 0;
+  let pausedBy = 0;
   let suppressClick = false;
 
   const conn = connect('ws://localhost:4000');
@@ -176,6 +177,7 @@ async function boot(): Promise<void> {
       maneuver,
       getState: () => currentState,
       getPlayerSlot: () => playerSlot,
+      getPausedBy: () => pausedBy,
     };
   }
   let interp: InterpolationState | null = null;
@@ -218,8 +220,10 @@ async function boot(): Promise<void> {
     lastSnapshotTime = performance.now();
   };
 
-  conn.onJoined = (slot, serializedState) => {
+  conn.onJoined = (slot, serializedState, paused, pausedBySlot) => {
     playerSlot = slot;
+    inputState.paused = paused;
+    pausedBy = pausedBySlot;
     applyState(deserializeState(serializedState), true);
   };
 
@@ -227,34 +231,58 @@ async function boot(): Promise<void> {
     applyState(deserializeState(serializedState), false);
   };
 
-  conn.onPaused = () => {
+  conn.onPaused = (by) => {
     inputState.paused = true;
+    pausedBy = by;
   };
 
   conn.onResumed = () => {
     inputState.paused = false;
+    pausedBy = 0;
+  };
+
+  conn.onPauseReleased = () => {
+    pausedBy = 0;
   };
 
   conn.onError = (message) => {
     console.error(`[network] ${message}`);
   };
 
+  // The local pause flag changes only on server messages — these handlers just
+  // send requests the server is expected to accept.
+  const togglePause = (): void => {
+    if (!inputState.paused) {
+      if (playerSlot > 0) send(conn, { type: 'pause' });
+    } else if (canResume(playerSlot, pausedBy)) {
+      send(conn, { type: 'resume' });
+    }
+  };
+
+  // Escape is layered: cancel burn-planning -> deselect -> toggle pause menu.
+  // Space stays as a quick pause toggle.
   window.addEventListener(
     'keydown',
     (event) => {
-      if (event.code === 'Escape' && maneuver.phase === 'planning') {
-        cancelPlanning(maneuver);
+      if (event.code === 'Escape') {
         event.preventDefault();
-        event.stopImmediatePropagation(); // keep the unit selected — controls' Escape deselects
+        event.stopImmediatePropagation();
+        if (maneuver.phase === 'planning') {
+          cancelPlanning(maneuver);
+          return;
+        }
+        if (inputState.selectedParticle !== null) {
+          clearSelection();
+          return;
+        }
+        togglePause();
         return;
       }
-      if (event.code !== 'Space') {
-        return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        togglePause();
       }
-
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      send(conn, { type: inputState.paused ? 'resume' : 'pause' });
     },
     { capture: true },
   );
@@ -331,6 +359,15 @@ async function boot(): Promise<void> {
   });
 
   const hudRoot = createHud();
+  const pauseMenu = createPauseMenu({
+    onResume: () => {
+      send(conn, { type: 'resume' });
+    },
+    onQuit: () => {
+      conn.ws.close();
+      location.reload();
+    },
+  });
 
   let lastTime = performance.now();
   let frameCount = 0;
@@ -423,7 +460,6 @@ async function boot(): Promise<void> {
 
     updateHud(hudRoot, {
       time: currentState?.sim.time ?? 0,
-      paused: inputState.paused,
       fps: currentFps,
       playerSlot,
       selectedId: selected !== null ? currentState!.sim.particles.id[selected]! : null,
@@ -432,6 +468,14 @@ async function boot(): Promise<void> {
       selectedMaxHp: selected !== null ? currentState!.maxHp[selected]! : null,
       selectedBudget: selected !== null ? getBurnBudget(currentState!, selected) : null,
       planning,
+    });
+
+    updatePauseMenu(pauseMenu, {
+      paused: inputState.paused,
+      pausedBy,
+      localSlot: playerSlot,
+      tick: currentState?.tick ?? 0,
+      time: currentState?.sim.time ?? 0,
     });
   });
 }

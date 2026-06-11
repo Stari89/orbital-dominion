@@ -61,7 +61,15 @@ export type ClientMessage =
 // Server → Client messages
 export type ServerMessage =
   | { type: 'snapshot'; state: SerializedSimState }
-  | { type: 'joined'; playerId: string; playerSlot: number; state: SerializedSimState }
-  | { type: 'paused' }
+  | {
+      type: 'joined';
+      playerId: string;
+      playerSlot: number;
+      state: SerializedSimState;
+      paused: boolean;
+      pausedBy: number;
+    }
+  | { type: 'paused'; by: number }
+  | { type: 'pause-released' }
   | { type: 'resumed' }
   | { type: 'error'; message: string };

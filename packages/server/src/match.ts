@@ -34,6 +34,8 @@ export interface PendingBurn {
 export interface Match {
   state: MatchState;
   paused: boolean;
+  /** Slot that paused (1/2); 0 = not paused, or ownership released after the pauser disconnected. */
+  pausedBy: number;
   pendingCommands: PendingBurn[];
   onSnapshot: ((state: SerializedSimState) => void) | null;
 }
@@ -228,7 +230,7 @@ export function createMatch(): Match {
     particles.vy[i] = particles.vy[i]! - vcy;
   }
 
-  return { state, paused: false, pendingCommands: [], onSnapshot: null };
+  return { state, paused: false, pausedBy: 0, pendingCommands: [], onSnapshot: null };
 }
 
 export function serializeState(match: Match): SerializedSimState {

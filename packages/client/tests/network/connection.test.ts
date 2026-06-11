@@ -96,15 +96,36 @@ describe('network connection', () => {
     ws.open();
     expect(conn.connected).toBe(true);
 
-    ws.message({ type: 'joined', playerId: 'player1', playerSlot: 1, state: sampleState });
+    ws.message({ type: 'joined', playerId: 'player1', playerSlot: 1, state: sampleState, paused: false, pausedBy: 0 });
     ws.message({ type: 'snapshot', state: sampleState });
-    ws.message({ type: 'paused' });
+    ws.message({ type: 'paused', by: 1 });
     ws.message({ type: 'resumed' });
 
-    expect(joined).toHaveBeenCalledWith(1, sampleState);
+    expect(joined).toHaveBeenCalledWith(1, sampleState, false, 0);
     expect(snapshot).toHaveBeenCalledWith(sampleState);
-    expect(paused).toHaveBeenCalledTimes(1);
+    expect(paused).toHaveBeenCalledWith(1);
     expect(resumed).toHaveBeenCalledTimes(1);
+  });
+
+  it('dispatches pause ownership through paused, pause-released, and joined', () => {
+    const conn = connect('ws://localhost:4000');
+    const ws = MockWebSocket.instances[0]!;
+    const joined = vi.fn();
+    const paused = vi.fn();
+    const released = vi.fn();
+
+    conn.onJoined = joined;
+    conn.onPaused = paused;
+    conn.onPauseReleased = released;
+
+    ws.open();
+    ws.message({ type: 'joined', playerId: 'spectator', playerSlot: 0, state: sampleState, paused: true, pausedBy: 2 });
+    ws.message({ type: 'paused', by: 2 });
+    ws.message({ type: 'pause-released' });
+
+    expect(joined).toHaveBeenCalledWith(0, sampleState, true, 2);
+    expect(paused).toHaveBeenCalledWith(2);
+    expect(released).toHaveBeenCalledTimes(1);
   });
 
   it('sends messages only while the socket is open', () => {
