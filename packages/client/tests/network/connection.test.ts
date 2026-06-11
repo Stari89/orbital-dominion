@@ -96,12 +96,12 @@ describe('network connection', () => {
     ws.open();
     expect(conn.connected).toBe(true);
 
-    ws.message({ type: 'joined', playerId: 'player1', state: sampleState });
+    ws.message({ type: 'joined', playerId: 'player1', playerSlot: 1, state: sampleState });
     ws.message({ type: 'snapshot', state: sampleState });
     ws.message({ type: 'paused' });
     ws.message({ type: 'resumed' });
 
-    expect(joined).toHaveBeenCalledWith(sampleState);
+    expect(joined).toHaveBeenCalledWith(1, sampleState);
     expect(snapshot).toHaveBeenCalledWith(sampleState);
     expect(paused).toHaveBeenCalledTimes(1);
     expect(resumed).toHaveBeenCalledTimes(1);

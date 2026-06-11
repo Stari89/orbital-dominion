@@ -168,7 +168,7 @@ async function boot(): Promise<void> {
     lastSnapshotTime = performance.now();
   };
 
-  conn.onJoined = (serializedState) => {
+  conn.onJoined = (_playerSlot, serializedState) => {
     applyState(deserializeState(serializedState), true);
   };
 
