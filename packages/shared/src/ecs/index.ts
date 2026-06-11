@@ -1,3 +1,4 @@
+export { applyBurn, getBurnBudget } from './burn';
 export * from './combat/index';
 export type { GameConfig } from './game-state';
 export { createGameState } from './game-state';

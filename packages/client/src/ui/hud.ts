@@ -1,10 +1,17 @@
 export interface HudState {
   time: number;
   paused: boolean;
-  selectedId: number | null;
-  selectedFuel: number | null;
-  selectedMaxFuel: number | null;
   fps: number;
+  /** 1 or 2 for players, 0 for spectator/not joined. */
+  playerSlot: number;
+  selectedId: number | null;
+  selectedOwner: 'yours' | 'enemy' | 'neutral' | null;
+  selectedHp: number | null;
+  selectedMaxHp: number | null;
+  /** Remaining delta-v budget (fuel or energy). */
+  selectedBudget: number | null;
+  /** Present while a burn drag is in progress. */
+  planning: { dv: number; budgetAfter: number } | null;
 }
 
 const STYLE = `
@@ -33,6 +40,7 @@ export function createHud(): HTMLElement {
   root.style.cssText = STYLE;
   root.innerHTML = `
     <div id="hud-time" style="${BOX_STYLE} position: absolute; top: 8px; left: 8px;"></div>
+    <div id="hud-player" style="${BOX_STYLE} position: absolute; top: 34px; left: 8px;"></div>
     <div id="hud-fps" style="${BOX_STYLE} position: absolute; top: 8px; right: 8px;"></div>
     <div id="hud-pause" style="${BOX_STYLE} position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: none;">⏸ PAUSED</div>
     <div id="hud-selected" style="${BOX_STYLE} position: absolute; bottom: 8px; left: 8px; display: none;"></div>
@@ -48,20 +56,27 @@ export function updateHud(root: HTMLElement, state: HudState): void {
   const timeEl = root.querySelector<HTMLElement>('#hud-time')!;
   const fpsEl = root.querySelector<HTMLElement>('#hud-fps')!;
   const pauseEl = root.querySelector<HTMLElement>('#hud-pause')!;
+  const playerEl = root.querySelector<HTMLElement>('#hud-player')!;
   const selectedEl = root.querySelector<HTMLElement>('#hud-selected')!;
 
   timeEl.textContent = `T: ${state.time.toFixed(1)}s`;
   fpsEl.textContent = `${state.fps} FPS`;
+  playerEl.textContent = state.playerSlot > 0 ? `YOU ARE: PLAYER ${state.playerSlot}` : 'SPECTATOR';
 
   pauseEl.style.display = state.paused ? 'block' : 'none';
 
   if (state.selectedId !== null) {
     selectedEl.style.display = 'block';
-    const fuelStr =
-      state.selectedFuel !== null && state.selectedMaxFuel !== null
-        ? ` | Fuel: ${state.selectedFuel.toFixed(1)}/${state.selectedMaxFuel.toFixed(0)}`
+    const owner = state.selectedOwner !== null ? ` [${state.selectedOwner.toUpperCase()}]` : '';
+    const hp =
+      state.selectedHp !== null && state.selectedMaxHp !== null
+        ? ` | HP ${state.selectedHp.toFixed(0)}/${state.selectedMaxHp.toFixed(0)}`
         : '';
-    selectedEl.textContent = `Unit #${state.selectedId}${fuelStr}`;
+    const budget = state.selectedBudget !== null ? ` | Δv ${state.selectedBudget.toFixed(1)}` : '';
+    const plan = state.planning
+      ? ` | ΔV ${state.planning.dv.toFixed(1)} → ${state.planning.budgetAfter.toFixed(1)} after`
+      : '';
+    selectedEl.textContent = `Unit #${state.selectedId}${owner}${hp}${budget}${plan}`;
   } else {
     selectedEl.style.display = 'none';
   }

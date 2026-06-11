@@ -51,16 +51,17 @@ export interface SerializedSimState {
 }
 
 // Client → Server messages
+// `burn` is id-based: particle indices can be reused by projectile spawns,
+// entity ids are stable.
 export type ClientMessage =
-  | { type: 'join'; playerId: string }
-  | { type: 'thrust'; particleIndex: number; dvx: number; dvy: number }
+  | { type: 'burn'; entityId: number; dvx: number; dvy: number }
   | { type: 'pause' }
   | { type: 'resume' };
 
 // Server → Client messages
 export type ServerMessage =
   | { type: 'snapshot'; state: SerializedSimState }
-  | { type: 'joined'; playerId: string; state: SerializedSimState }
+  | { type: 'joined'; playerId: string; playerSlot: number; state: SerializedSimState }
   | { type: 'paused' }
   | { type: 'resumed' }
   | { type: 'error'; message: string };

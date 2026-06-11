@@ -3,7 +3,7 @@ import type { ClientMessage, SerializedSimState, ServerMessage } from '@the-game
 export interface Connection {
   ws: WebSocket;
   onSnapshot: ((state: SerializedSimState) => void) | null;
-  onJoined: ((state: SerializedSimState) => void) | null;
+  onJoined: ((playerSlot: number, state: SerializedSimState) => void) | null;
   onPaused: (() => void) | null;
   onResumed: (() => void) | null;
   onError: ((message: string) => void) | null;
@@ -40,7 +40,7 @@ export function connect(url: string): Connection {
         conn.onSnapshot?.(msg.state);
         break;
       case 'joined':
-        conn.onJoined?.(msg.state);
+        conn.onJoined?.(msg.playerSlot, msg.state);
         break;
       case 'paused':
         conn.onPaused?.();
