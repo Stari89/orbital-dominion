@@ -63,5 +63,6 @@ export type ServerMessage =
   | { type: 'snapshot'; state: SerializedSimState }
   | { type: 'joined'; playerId: string; playerSlot: number; state: SerializedSimState }
   | { type: 'paused'; by: number }
+  | { type: 'pause-released' }
   | { type: 'resumed' }
   | { type: 'error'; message: string };

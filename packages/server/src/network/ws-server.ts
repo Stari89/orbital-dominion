@@ -41,8 +41,14 @@ export function handleOpen(server: GameServer, ws: ServerWebSocket): void {
 }
 
 export function handleClose(server: GameServer, ws: ServerWebSocket): void {
+  const slot = server.slots.get(ws) ?? 0;
   server.clients.delete(ws);
   server.slots.delete(ws);
+  // Pauser left: keep the game paused but let the remaining player resume.
+  if (server.match.paused && slot !== 0 && server.match.pausedBy === slot) {
+    server.match.pausedBy = 0;
+    broadcast(server, { type: 'pause-released' });
+  }
 }
 
 export function handleMessage(server: GameServer, ws: ServerWebSocket, msg: ClientMessage): void {
