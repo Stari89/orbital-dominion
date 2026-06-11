@@ -1,6 +1,5 @@
 export interface HudState {
   time: number;
-  paused: boolean;
   fps: number;
   /** 1 or 2 for players, 0 for spectator/not joined. */
   playerSlot: number;
@@ -42,7 +41,6 @@ export function createHud(): HTMLElement {
     <div id="hud-time" style="${BOX_STYLE} position: absolute; top: 8px; left: 8px;"></div>
     <div id="hud-player" style="${BOX_STYLE} position: absolute; top: 34px; left: 8px;"></div>
     <div id="hud-fps" style="${BOX_STYLE} position: absolute; top: 8px; right: 8px;"></div>
-    <div id="hud-pause" style="${BOX_STYLE} position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: none;">⏸ PAUSED</div>
     <div id="hud-selected" style="${BOX_STYLE} position: absolute; bottom: 8px; left: 8px; display: none;"></div>
   `;
   document.body.appendChild(root);
@@ -55,15 +53,12 @@ export function createHud(): HTMLElement {
 export function updateHud(root: HTMLElement, state: HudState): void {
   const timeEl = root.querySelector<HTMLElement>('#hud-time')!;
   const fpsEl = root.querySelector<HTMLElement>('#hud-fps')!;
-  const pauseEl = root.querySelector<HTMLElement>('#hud-pause')!;
   const playerEl = root.querySelector<HTMLElement>('#hud-player')!;
   const selectedEl = root.querySelector<HTMLElement>('#hud-selected')!;
 
   timeEl.textContent = `T: ${state.time.toFixed(1)}s`;
   fpsEl.textContent = `${state.fps} FPS`;
   playerEl.textContent = state.playerSlot > 0 ? `YOU ARE: PLAYER ${state.playerSlot}` : 'SPECTATOR';
-
-  pauseEl.style.display = state.paused ? 'block' : 'none';
 
   if (state.selectedId !== null) {
     selectedEl.style.display = 'block';

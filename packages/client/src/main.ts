@@ -423,7 +423,6 @@ async function boot(): Promise<void> {
 
     updateHud(hudRoot, {
       time: currentState?.sim.time ?? 0,
-      paused: inputState.paused,
       fps: currentFps,
       playerSlot,
       selectedId: selected !== null ? currentState!.sim.particles.id[selected]! : null,
