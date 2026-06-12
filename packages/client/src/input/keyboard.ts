@@ -1,9 +1,10 @@
 import { canResume } from '../ui';
+import type { ManeuverState } from './maneuver';
 
 export type EscapeAction = 'cancel-burn' | 'deselect' | 'toggle-pause';
 
 /** Escape is layered: cancel burn-planning -> deselect -> toggle pause menu. */
-export function resolveEscape(maneuverPhase: 'idle' | 'planning', selectedParticle: number | null): EscapeAction {
+export function resolveEscape(maneuverPhase: ManeuverState['phase'], selectedParticle: number | null): EscapeAction {
   if (maneuverPhase === 'planning') return 'cancel-burn';
   if (selectedParticle !== null) return 'deselect';
   return 'toggle-pause';
@@ -19,7 +20,7 @@ export function resolvePauseToggle(paused: boolean, playerSlot: number, pausedBy
 }
 
 export interface GameKeyDeps {
-  getManeuverPhase(): 'idle' | 'planning';
+  getManeuverPhase(): ManeuverState['phase'];
   getSelectedParticle(): number | null;
   cancelBurn(): void;
   deselect(): void;

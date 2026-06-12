@@ -1,22 +1,24 @@
 import type { SerializedSimState } from '@the-game/shared';
 
 /**
- * Minimal serialized state: one star plus `particleCount` active particles
- * owned by player 1, spaced 10 units apart on the x axis.
+ * Minimal serialized state: bodies with the given kinds (default: one star)
+ * plus `particleCount` active particles owned by player 1, spaced 10 units
+ * apart on the x axis.
  */
-export function makeSerializedState(particleCount: number): SerializedSimState {
+export function makeSerializedState(particleCount: number, bodyKinds: number[] = [0]): SerializedSimState {
   const indices = Array.from({ length: particleCount }, (_, i) => i);
+  const bodyIndices = bodyKinds.map((_, i) => i);
   return {
     bodies: {
-      count: 1,
-      id: [1],
-      mass: [1000],
-      x: [0],
-      y: [0],
-      vx: [0],
-      vy: [0],
-      radius: [10],
-      kind: [0],
+      count: bodyKinds.length,
+      id: bodyIndices.map((i) => i + 1),
+      mass: bodyIndices.map(() => 1000),
+      x: bodyIndices.map((i) => i * 100),
+      y: bodyIndices.map(() => 0),
+      vx: bodyIndices.map(() => 0),
+      vy: bodyIndices.map(() => 0),
+      radius: bodyIndices.map(() => 10),
+      kind: [...bodyKinds],
     },
     particles: {
       count: particleCount,

@@ -21,14 +21,13 @@ describe('tickFps', () => {
 });
 
 describe('findStarIndex', () => {
-  it('finds the body with kind 0', () => {
-    const state = deserializeState(makeSerializedState(0));
-    expect(findStarIndex(state.sim)).toBe(0);
+  it('finds the body with kind 0 wherever it sits', () => {
+    expect(findStarIndex(deserializeState(makeSerializedState(0)).sim)).toBe(0);
+    expect(findStarIndex(deserializeState(makeSerializedState(0, [1, 0, 3])).sim)).toBe(1);
   });
 
   it('falls back to index 0 when no star exists', () => {
-    const state = deserializeState(makeSerializedState(0));
-    state.sim.bodies.kind[0] = 1;
+    const state = deserializeState(makeSerializedState(0, [1, 3]));
     expect(findStarIndex(state.sim)).toBe(0);
   });
 });
