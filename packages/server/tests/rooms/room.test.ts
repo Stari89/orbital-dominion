@@ -95,3 +95,46 @@ describe('room disconnect/reconnect', () => {
     expect(() => room.reattach(id, sock(), () => 1000 + GRACE_MS + 1)).toThrow();
   });
 });
+
+describe('room takeover and start gate', () => {
+  it('canStart only when both player slots are filled', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    expect(room.canStart()).toBe(false);
+    room.addMember('Linus', sock(), () => 0);
+    expect(room.canStart()).toBe(true);
+  });
+
+  it('lets a spectator accept an invite into a vacated slot, inheriting faction', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    const linus = room.addMember('Linus', sock(), () => 0); // ownerId 2
+    room.setFaction(linus.sessionId, 2);
+    const guest = room.addMember('Guest', sock(), () => 0); // spectator
+    room.state = 'playing';
+    room.markDisconnected(linus.sessionId, () => 1000);
+
+    room.inviteSpectator(guest.sessionId);
+    expect(room.invitedSessionId).toBe(guest.sessionId);
+    room.acceptInvite(guest.sessionId);
+
+    const promoted = room.find(guest.sessionId)!;
+    expect(promoted.role).toBe('player');
+    expect(promoted.ownerId).toBe(2);
+    expect(promoted.faction).toBe(2); // inherited the vacated slot's faction
+    expect(room.disconnectPaused).toBe(false);
+    expect(room.invitedSessionId).toBeNull();
+  });
+
+  it('demotes the original player to spectator if they return after a takeover', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    const linus = room.addMember('Linus', sock(), () => 0);
+    const guest = room.addMember('Guest', sock(), () => 0);
+    room.state = 'playing';
+    room.markDisconnected(linus.sessionId, () => 1000);
+    room.inviteSpectator(guest.sessionId);
+    room.acceptInvite(guest.sessionId);
+
+    const back = room.reattach(linus.sessionId, sock(), () => 1500);
+    expect(back.role).toBe('spectator');
+    expect(back.ownerId).toBeNull();
+  });
+});

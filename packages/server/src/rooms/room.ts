@@ -132,6 +132,39 @@ export class Room {
     return m;
   }
 
+  canStart(): boolean {
+    return this.playerCount() === this.config.capacity;
+  }
+
+  /** Mark a spectator as invited to fill a currently-vacated player slot. */
+  inviteSpectator(sessionId: string): void {
+    const m = this.find(sessionId);
+    if (m?.role !== 'spectator') throw new Error('inviteSpectator: not a spectator');
+    this.invitedSessionId = sessionId;
+  }
+
+  /** Promote the invited spectator into the disconnected slot, inheriting its faction. */
+  acceptInvite(sessionId: string): RoomMember {
+    if (this.invitedSessionId !== sessionId) throw new Error('acceptInvite: not invited');
+    const m = this.find(sessionId)!;
+    const vacated = this.members.find((p) => p.role === 'player' && !p.connected);
+    if (!vacated) throw new Error('acceptInvite: no vacated slot');
+    m.role = 'player';
+    m.ownerId = vacated.ownerId;
+    m.team = vacated.team;
+    m.faction = vacated.faction;
+    // The original occupant loses its claim; it becomes a spectator on return.
+    vacated.role = 'spectator';
+    vacated.ownerId = null;
+    vacated.team = null;
+    if (this.pauseCausedBy === vacated.sessionId) {
+      this.disconnectPaused = false;
+      this.pauseCausedBy = null;
+    }
+    this.invitedSessionId = null;
+    return m;
+  }
+
   /** True if every member is disconnected and past the grace window. */
   allExpired(clock: Clock): boolean {
     if (this.members.length === 0) return true;
