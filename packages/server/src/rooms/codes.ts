@@ -16,14 +16,6 @@ export function generateCode(isTaken: (code: string) => boolean, rng: () => numb
       code += ALPHABET[idx]!;
     }
     if (!isTaken(code)) return code;
-    // If the rng-generated code is taken, try offsetting each character by the attempt
-    // number before the next draw. This lets a constant rng escape a collision without
-    // disturbing the rng sequence when the natural code is already free.
-    const escaped = code
-      .split('')
-      .map((ch) => ALPHABET[(ALPHABET.indexOf(ch) + attempt + 1) % ALPHABET.length]!)
-      .join('');
-    if (!isTaken(escaped)) return escaped;
   }
   throw new Error('generateCode: exhausted attempts finding a free code');
 }
