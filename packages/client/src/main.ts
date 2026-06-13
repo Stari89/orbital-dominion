@@ -74,6 +74,8 @@ async function initGame(
   session.pausedBy = pausedBy;
   applySnapshot(session, maneuver, inputState, deserializeState(initialState), true, snapshotDeps);
 
+  // TODO: snapshots arriving during the `await app.init` above are dropped until
+  // this handler is registered; the next 10Hz tick recovers. Fine for v1.
   conn.onSnapshot = (serializedState) => {
     applySnapshot(session, maneuver, inputState, deserializeState(serializedState), false, snapshotDeps);
   };
@@ -181,6 +183,10 @@ function boot(): void {
     lobby = next;
     view.render(lobby);
   };
+
+  // Paint the initial menu immediately — a first-time visitor (no saved session)
+  // never receives a server event to trigger the first render otherwise.
+  view.render(lobby);
 
   const saved = loadSession();
 
