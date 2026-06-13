@@ -15,7 +15,7 @@ A unit's entity index **is** its index into `particles`, and every ECS component
 
 ## Repository layout
 
-Monorepo with npm workspaces. `@the-game/shared` is consumed as raw TypeScript (no build step needed for server/client to use it).
+Monorepo with npm workspaces. `@orbital-dominion/shared` is consumed as raw TypeScript (no build step needed for server/client to use it).
 
 ```
 packages/

@@ -1,5 +1,5 @@
-import type { BodyParams } from '@the-game/render';
-import { BodyTextureCache, selectTier } from '@the-game/render';
+import type { BodyParams } from '@orbital-dominion/render';
+import { BodyTextureCache, selectTier } from '@orbital-dominion/render';
 import { Application, Container, Sprite, Ticker } from 'pixi.js';
 
 export interface Scene {

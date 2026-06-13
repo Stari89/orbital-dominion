@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Rename the npm scope `@the-game/*` to `@orbital-dominion/*` and update stale `the-game` references across the repo, then rename the GitHub repo.
+**Goal:** Rename the npm scope `@orbital-dominion/*` to `@orbital-dominion/*` and update stale `the-game` references across the repo, then rename the GitHub repo.
 
-**Architecture:** Pure naming refactor — no logic changes. The scope token `@the-game/` is unique, so a global token replace is safe; a few bare references get targeted edits; the lockfile is regenerated. Verification is the existing test/typecheck/lint suite plus a clean grep.
+**Architecture:** Pure naming refactor — no logic changes. The scope token `@orbital-dominion/` is unique, so a global token replace is safe; a few bare references get targeted edits; the lockfile is regenerated. Verification is the existing test/typecheck/lint suite plus a clean grep.
 
 **Tech Stack:** npm workspaces, TypeScript, Vitest, Bun (server), Vite (client/viewer), `gh` CLI.
 
@@ -23,7 +23,7 @@ Spec: `docs/superpowers/specs/2026-06-13-rename-packages-orbital-dominion-design
 
 ### Task 1: Global scope-token replace
 
-**Files:** every tracked file containing `@the-game/`.
+**Files:** every tracked file containing `@orbital-dominion/`.
 
 - [ ] **Step 1: Confirm the literal folder-path references that must be preserved**
 
@@ -33,7 +33,7 @@ Run:
 grep -rn "development[\\/]the-game" --include=*.md . | head
 ```
 
-Expected: any hits are literal `d:\development\the-game` folder paths (the working directory). These must NOT change — the folder is not renamed. Note the files so Step 2 can avoid them. The token `@the-game/` never appears in a folder path, so the scope replace in Step 2 won't touch these; this step just confirms that.
+Expected: any hits are literal `d:\development\the-game` folder paths (the working directory). These must NOT change — the folder is not renamed. Note the files so Step 2 can avoid them. The token `@orbital-dominion/` never appears in a folder path, so the scope replace in Step 2 won't touch these; this step just confirms that.
 
 - [ ] **Step 2: Replace the scope token across all tracked files**
 
@@ -41,18 +41,18 @@ Run (PowerShell-safe via Bash tool, git-tracked files only):
 
 ```bash
 git ls-files -z | grep -zZ -v '^package-lock.json$' | \
-  xargs -0 grep -lZ '@the-game/' | \
-  xargs -0 sed -i 's|@the-game/|@orbital-dominion/|g'
+  xargs -0 grep -lZ '@orbital-dominion/' | \
+  xargs -0 sed -i 's|@orbital-dominion/|@orbital-dominion/|g'
 ```
 
-This rewrites `@the-game/` → `@orbital-dominion/` in every tracked file except the lockfile (regenerated in Task 3).
+This rewrites `@orbital-dominion/` → `@orbital-dominion/` in every tracked file except the lockfile (regenerated in Task 3).
 
 - [ ] **Step 3: Verify zero scope-token matches remain**
 
 Run:
 
 ```bash
-grep -rn "@the-game/" --include=*.ts --include=*.json --include=*.md . | grep -v package-lock.json
+grep -rn "@orbital-dominion/" --include=*.ts --include=*.json --include=*.md . | grep -v package-lock.json
 ```
 
 Expected: no output (empty).
@@ -154,7 +154,7 @@ Expected: install succeeds; new `package-lock.json` references `@orbital-dominio
 Run:
 
 ```bash
-grep -c "@the-game/" package-lock.json
+grep -c "@orbital-dominion/" package-lock.json
 ```
 
 Expected: `0`.
@@ -185,7 +185,7 @@ Expected: all suites PASS.
 Run: `npm run lint`
 Expected: PASS, no errors.
 
-If any step fails: the failure will reference an unresolved `@the-game/...` import or a workspace name mismatch — fix the offending file, re-run, and amend the relevant commit.
+If any step fails: the failure will reference an unresolved `@orbital-dominion/...` import or a workspace name mismatch — fix the offending file, re-run, and amend the relevant commit.
 
 ---
 
@@ -211,6 +211,6 @@ Expected: `origin` now points at `.../orbital-dominion.git`.
 ## Verification (whole-plan)
 
 - `npm run typecheck`, `npm run test`, `npm run lint` all pass.
-- `grep -rn "@the-game/"` over `*.ts/*.json/*.md` returns nothing.
+- `grep -rn "@orbital-dominion/"` over `*.ts/*.json/*.md` returns nothing.
 - `git remote -v` shows the `orbital-dominion` repo.
 - Local folder `d:\development\the-game` intentionally unchanged.

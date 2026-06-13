@@ -1,4 +1,4 @@
-import type { SerializedSimState } from '@the-game/shared';
+import type { SerializedSimState } from '@orbital-dominion/shared';
 import {
   addBody,
   applyBurn,
@@ -18,7 +18,7 @@ import {
   tickProjectiles,
   UnitType,
   updateTargeting,
-} from '@the-game/shared';
+} from '@orbital-dominion/shared';
 
 type MatchState = ReturnType<typeof createGameState>;
 

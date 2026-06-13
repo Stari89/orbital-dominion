@@ -234,7 +234,7 @@ const moonV = Math.sqrt((G * 1000) / moonR);
 addBody(state.sim, { id: 2, mass: 10, x: planetR + moonR, y: 0, vx: 0, vy: planetV + moonV });
 ```
 
-Replace that block with (also add `BODY_KIND` to the `@the-game/shared` import at the top of the file):
+Replace that block with (also add `BODY_KIND` to the `@orbital-dominion/shared` import at the top of the file):
 
 ```ts
 const STAR_MASS = 3_900_000;
@@ -268,7 +268,7 @@ addBody(state.sim, {
 });
 ```
 
-Add `BODY_KIND` to the existing top-of-file import from `@the-game/shared` (it's a value export, so it goes in the value import list alongside `addBody`, `G`, etc.):
+Add `BODY_KIND` to the existing top-of-file import from `@orbital-dominion/shared` (it's a value export, so it goes in the value import list alongside `addBody`, `G`, etc.):
 
 ```ts
 import {
@@ -289,7 +289,7 @@ import {
   processAttacks,
   spawnProjectiles,
   tickProjectiles,
-} from '@the-game/shared';
+} from '@orbital-dominion/shared';
 ```
 
 (The unit `spawnEntity` calls below this block already use `planetR`/`planetV`, so they automatically follow the planet to its new orbit. Units near the now-heavy planet will fall toward it — that's the accepted, out-of-scope "unit retune" cost; it does not affect this task's tests.)

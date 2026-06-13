@@ -1,4 +1,4 @@
-import { TICK_RATE } from '@the-game/shared';
+import { TICK_RATE } from '@orbital-dominion/shared';
 
 import { createMatch, startMatchLoop } from './match';
 import { createGameServer } from './network/ws-server';

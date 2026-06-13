@@ -59,7 +59,7 @@ packages/server/
 
 ```json
 {
-  "name": "@the-game/server",
+  "name": "@orbital-dominion/server",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -69,7 +69,7 @@ packages/server/
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@the-game/shared": "*"
+    "@orbital-dominion/shared": "*"
   },
   "devDependencies": {
     "@types/bun": "latest",
@@ -192,8 +192,17 @@ export type ServerMessage =
 The match manages the simulation lifecycle: creates the demo scenario, runs the fixed-rate game loop, collects commands, and produces snapshots.
 
 ```typescript
-import { createSimState, addBody, addParticle, stepSimulation, applyThrust, G, DT, TICK_RATE } from '@the-game/shared';
-import type { SimState, ThrustCommand } from '@the-game/shared';
+import {
+  createSimState,
+  addBody,
+  addParticle,
+  stepSimulation,
+  applyThrust,
+  G,
+  DT,
+  TICK_RATE,
+} from '@orbital-dominion/shared';
+import type { SimState, ThrustCommand } from '@orbital-dominion/shared';
 import type { SerializedSimState } from './network/protocol';
 
 export interface Match {

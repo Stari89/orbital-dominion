@@ -1,4 +1,4 @@
-import type { BodyVisual, Camera, ParticleVisual, RenderKind, TrajectoryVisual } from '@the-game/render';
+import type { BodyVisual, Camera, ParticleVisual, RenderKind, TrajectoryVisual } from '@orbital-dominion/render';
 import {
   bodyKindFromId,
   createBodyVisual,
@@ -8,8 +8,8 @@ import {
   createTrajectoryVisual,
   paramsFor,
   setParticleSelected,
-} from '@the-game/render';
-import type { SimState } from '@the-game/shared';
+} from '@orbital-dominion/render';
+import type { SimState } from '@orbital-dominion/shared';
 import type { Application } from 'pixi.js';
 import { Container } from 'pixi.js';
 

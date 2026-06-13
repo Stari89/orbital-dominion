@@ -1,4 +1,4 @@
-import { deserializeState, getBurnBudget, OWNER_NEUTRAL } from '@the-game/shared';
+import { deserializeState, getBurnBudget, OWNER_NEUTRAL } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { buildHudModel, classifyOwner, createFpsCounter, findStarIndex, tickFps } from '../src/loop';

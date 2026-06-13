@@ -6,7 +6,7 @@
 
 **Architecture:** Each module follows the codebase convention: plain state object + `createXState()` factory + pure functions mutating state (no classes). Pure decision logic (particle picking, Escape layering, pause-toggle resolution, HUD model assembly, FPS counting, snapshot lifecycle) is separated from Pixi/DOM binding layers so it is unit-testable in node. `main.ts` becomes a composition root that wires narrow dependencies between modules.
 
-**Tech Stack:** TypeScript (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Pixi.js v8, Vitest, existing `@the-game/shared` + `@the-game/render` APIs. No new dependencies.
+**Tech Stack:** TypeScript (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Pixi.js v8, Vitest, existing `@orbital-dominion/shared` + `@orbital-dominion/render` APIs. No new dependencies.
 
 **Branch:** `feature/client-decomposition` (already created off `master`).
 
@@ -23,8 +23,8 @@
 - `packages/client/src/input/maneuver.ts` — `ManeuverState { phase: 'idle' | 'planning', particleIndex, startWorldX/Y, currentWorldX/Y }`, `createManeuverState()`, `beginPlanning(ms, idx, wx, wy)`, `updatePlanning(ms, wx, wy)`, `cancelPlanning(ms)`, `computeBurn(ms, zoom, budget): { dvx, dvy, mag }`.
 - `packages/client/src/network/connection.ts` — `connect(url): Connection` (callback fields `onJoined`, `onSnapshot`, `onPaused`, `onPauseReleased`, `onResumed`, `onError`), `send(conn, msg)`.
 - `packages/client/src/ui/` — `createHud(): HTMLElement`, `updateHud(root, state: HudState)`, `HudState`, `createPauseMenu(handlers): HTMLElement`, `updatePauseMenu(root, state)`, `canResume(localSlot, pausedBy): boolean`.
-- `@the-game/shared` — `GameState`, `SimState`, `SerializedSimState`, `PredictionContext`, `deserializeState`, `createPredictionContext`, `predictTrajectory`, `getBurnBudget`, `OWNER_NEUTRAL`, `TICK_RATE`.
-- `@the-game/render` — `Camera`, `createCamera`, `screenToWorld`, `createGrid`, `updateGrid`, `InterpolationState`, `createInterpolationState`, `pushSnapshot`, `setAlpha`, `getBodyPosition`, `getParticlePosition`, `BodyVisual`, `createBodyVisual`, `updateBodyVisual`, `ParticleVisual`, `createParticleVisual`, `updateParticleVisual`, `setParticleSelected`, `TrajectoryVisual`, `createTrajectoryVisual`, `updateTrajectoryVisual`, `clearTrajectoryVisual`, `updateBurnArrow`, `bodyKindFromId`, `paramsFor`, `RenderKind`, `COLORS`.
+- `@orbital-dominion/shared` — `GameState`, `SimState`, `SerializedSimState`, `PredictionContext`, `deserializeState`, `createPredictionContext`, `predictTrajectory`, `getBurnBudget`, `OWNER_NEUTRAL`, `TICK_RATE`.
+- `@orbital-dominion/render` — `Camera`, `createCamera`, `screenToWorld`, `createGrid`, `updateGrid`, `InterpolationState`, `createInterpolationState`, `pushSnapshot`, `setAlpha`, `getBodyPosition`, `getParticlePosition`, `BodyVisual`, `createBodyVisual`, `updateBodyVisual`, `ParticleVisual`, `createParticleVisual`, `updateParticleVisual`, `setParticleSelected`, `TrajectoryVisual`, `createTrajectoryVisual`, `updateTrajectoryVisual`, `clearTrajectoryVisual`, `updateBurnArrow`, `bodyKindFromId`, `paramsFor`, `RenderKind`, `COLORS`.
 
 ---
 
@@ -377,7 +377,7 @@ This extracts the session variables (main.ts:163-165, 170, 183-184) and `applySt
 Create `packages/client/tests/fixtures.ts`:
 
 ```typescript
-import type { SerializedSimState } from '@the-game/shared';
+import type { SerializedSimState } from '@orbital-dominion/shared';
 
 /**
  * Minimal serialized state: one star plus `particleCount` active particles
@@ -437,7 +437,7 @@ export function makeSerializedState(particleCount: number): SerializedSimState {
 Create `packages/client/tests/session.test.ts`:
 
 ```typescript
-import { deserializeState } from '@the-game/shared';
+import { deserializeState } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { createInputState } from '../src/input/controls';
@@ -609,10 +609,10 @@ Expected: FAIL — cannot resolve `../src/session`.
 Create `packages/client/src/session.ts`:
 
 ```typescript
-import type { GameState, PredictionContext, SimState } from '@the-game/shared';
-import { createPredictionContext } from '@the-game/shared';
-import type { InterpolationState } from '@the-game/render';
-import { createInterpolationState, pushSnapshot } from '@the-game/render';
+import type { GameState, PredictionContext, SimState } from '@orbital-dominion/shared';
+import { createPredictionContext } from '@orbital-dominion/shared';
+import type { InterpolationState } from '@orbital-dominion/render';
+import { createInterpolationState, pushSnapshot } from '@orbital-dominion/render';
 
 import type { InputState, ManeuverState } from './input';
 import { cancelPlanning } from './input';
@@ -710,8 +710,8 @@ This moves the Pixi layer out of main.ts verbatim: `PRESET_BY_KIND`/`BODY_NAMES`
 Create `packages/client/src/scene.ts`:
 
 ```typescript
-import type { SimState } from '@the-game/shared';
-import type { BodyVisual, Camera, ParticleVisual, RenderKind, TrajectoryVisual } from '@the-game/render';
+import type { SimState } from '@orbital-dominion/shared';
+import type { BodyVisual, Camera, ParticleVisual, RenderKind, TrajectoryVisual } from '@orbital-dominion/render';
 import {
   bodyKindFromId,
   createBodyVisual,
@@ -721,7 +721,7 @@ import {
   createTrajectoryVisual,
   paramsFor,
   setParticleSelected,
-} from '@the-game/render';
+} from '@orbital-dominion/render';
 import type { Application } from 'pixi.js';
 import { Container } from 'pixi.js';
 
@@ -873,7 +873,7 @@ This extracts the ticker callback (main.ts:372-480), `findStarIndex` (main.ts:76
 Create `packages/client/tests/loop.test.ts`:
 
 ```typescript
-import { deserializeState, getBurnBudget, OWNER_NEUTRAL } from '@the-game/shared';
+import { deserializeState, getBurnBudget, OWNER_NEUTRAL } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { buildHudModel, classifyOwner, createFpsCounter, findStarIndex, tickFps } from '../src/loop';
@@ -961,8 +961,8 @@ Expected: FAIL — cannot resolve `../src/loop`.
 Create `packages/client/src/loop.ts`:
 
 ```typescript
-import type { GameState, SimState } from '@the-game/shared';
-import { getBurnBudget, OWNER_NEUTRAL, predictTrajectory, TICK_RATE } from '@the-game/shared';
+import type { GameState, SimState } from '@orbital-dominion/shared';
+import { getBurnBudget, OWNER_NEUTRAL, predictTrajectory, TICK_RATE } from '@orbital-dominion/shared';
 import {
   clearTrajectoryVisual,
   getBodyPosition,
@@ -973,7 +973,7 @@ import {
   updateGrid,
   updateParticleVisual,
   updateTrajectoryVisual,
-} from '@the-game/render';
+} from '@orbital-dominion/render';
 
 import type { InputState, ManeuverState } from './input';
 import { computeBurn } from './input';
@@ -1180,10 +1180,10 @@ This extracts the left-mouse handlers (main.ts:290-359): burn-drag begin/update/
 Create `packages/client/src/game-input.ts`:
 
 ```typescript
-import type { GameState } from '@the-game/shared';
-import { getBurnBudget } from '@the-game/shared';
-import type { Camera } from '@the-game/render';
-import { screenToWorld } from '@the-game/render';
+import type { GameState } from '@orbital-dominion/shared';
+import { getBurnBudget } from '@orbital-dominion/shared';
+import type { Camera } from '@orbital-dominion/render';
+import { screenToWorld } from '@orbital-dominion/render';
 
 import type { InputState, ManeuverState } from './input';
 import { applySelection, beginPlanning, cancelPlanning, computeBurn, pickParticle, updatePlanning } from './input';
@@ -1297,9 +1297,9 @@ Wires the modules together. Behavior notes preserved from the original: the loca
 - [ ] **Step 1: Replace the entire content of `packages/client/src/main.ts` with:**
 
 ```typescript
-import type { SimState } from '@the-game/shared';
-import { deserializeState } from '@the-game/shared';
-import { COLORS } from '@the-game/render';
+import type { SimState } from '@orbital-dominion/shared';
+import { deserializeState } from '@orbital-dominion/shared';
+import { COLORS } from '@orbital-dominion/render';
 import { Application } from 'pixi.js';
 
 import { bindGameMouse } from './game-input';

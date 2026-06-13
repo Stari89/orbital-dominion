@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@the-game/shared': resolve(__dirname, 'src'),
+      '@orbital-dominion/shared': resolve(__dirname, 'src'),
     },
   },
   test: {

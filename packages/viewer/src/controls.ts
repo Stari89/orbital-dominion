@@ -1,4 +1,4 @@
-import type { Rgb } from '@the-game/render';
+import type { Rgb } from '@orbital-dominion/render';
 
 export function rangeRow(
   label: string,

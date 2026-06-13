@@ -1,4 +1,4 @@
-import { G } from '@the-game/shared';
+import { G } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { createMatch } from '../src/match';

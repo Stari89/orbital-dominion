@@ -80,7 +80,7 @@ Replace the contents of `package.json` at the repo root:
 
 ```json
 {
-  "name": "@the-game/shared",
+  "name": "@orbital-dominion/shared",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -127,7 +127,7 @@ import { resolve } from 'path';
 export default defineConfig({
   resolve: {
     alias: {
-      '@the-game/shared': resolve(__dirname, 'src'),
+      '@orbital-dominion/shared': resolve(__dirname, 'src'),
     },
   },
   test: {
@@ -148,7 +148,7 @@ Run: `cd C:\private\the-game && rm -rf node_modules package-lock.json && npm ins
 
 Expected: Clean install with workspace symlinks.
 
-Run: `npm run typecheck -w @the-game/shared`
+Run: `npm run typecheck -w @orbital-dominion/shared`
 
 Expected: No errors (empty barrel export is valid).
 
@@ -274,7 +274,7 @@ export type { Body, Particle, SimState, ThrustCommand } from './types';
 
 - [ ] **Step 4: Verify typecheck**
 
-Run: `npm run typecheck -w @the-game/shared`
+Run: `npm run typecheck -w @orbital-dominion/shared`
 
 Expected: No errors.
 

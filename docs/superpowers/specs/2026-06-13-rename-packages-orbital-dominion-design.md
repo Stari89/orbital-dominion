@@ -7,7 +7,7 @@
 
 The project was scaffolded under the placeholder name `the-game` — the original
 folder name. It now has a real name, **Orbital Dominion**. The npm scope
-`@the-game/*` and assorted bare `the-game` references are stale and should be
+`@orbital-dominion/*` and assorted bare `the-game` references are stale and should be
 updated for consistency across the whole repo.
 
 ## Decisions
@@ -23,13 +23,13 @@ updated for consistency across the whole repo.
 
 Five workspace packages are renamed:
 
-- `@the-game/shared` → `@orbital-dominion/shared`
-- `@the-game/server` → `@orbital-dominion/server`
-- `@the-game/client` → `@orbital-dominion/client`
-- `@the-game/render` → `@orbital-dominion/render`
-- `@the-game/viewer` → `@orbital-dominion/viewer`
+- `@orbital-dominion/shared` → `@orbital-dominion/shared`
+- `@orbital-dominion/server` → `@orbital-dominion/server`
+- `@orbital-dominion/client` → `@orbital-dominion/client`
+- `@orbital-dominion/render` → `@orbital-dominion/render`
+- `@orbital-dominion/viewer` → `@orbital-dominion/viewer`
 
-The scope token `@the-game/` is unique (187 occurrences across 48 files):
+The scope token `@orbital-dominion/` is unique (187 occurrences across 48 files):
 package.json `name` fields, every cross-package import, and config/doc prose. A
 global token replace is safe.
 
@@ -50,7 +50,7 @@ Additional bare references handled individually:
 
 ## Implementation steps
 
-1. Global replace `@the-game/` → `@orbital-dominion/` across all tracked files
+1. Global replace `@orbital-dominion/` → `@orbital-dominion/` across all tracked files
    (src, tests, configs, docs). Scan for and preserve any literal
    `d:\development\the-game` folder-path references.
 2. Targeted edits: root `package.json` name, `.gitignore` comment, `CLAUDE.md`
@@ -67,5 +67,5 @@ All must pass before the work is considered complete:
 - `npm run test`
 - `npm run lint`
 
-A clean grep for `@the-game/` (zero matches) and for non-path `the-game`
+A clean grep for `@orbital-dominion/` (zero matches) and for non-path `the-game`
 references confirms completeness.

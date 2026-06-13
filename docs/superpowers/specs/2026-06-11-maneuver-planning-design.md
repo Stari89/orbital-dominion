@@ -97,7 +97,7 @@ The server applies burns via `applyBurn`; the client uses `getBurnBudget` for dr
 ### 5. Rendering: trajectory overlay (`packages/render`)
 
 - `createTrajectoryVisual()` / `updateTrajectoryVisual(vis, points, count, camera, w, h, style)` — a Pixi `Graphics` polyline converting predicted world points to screen space each frame, consistent with how body/particle visuals work. Two style variants: `planned` (bright phosphor green) and `ballistic` (dim).
-- Lives in `@the-game/render` next to the particle/body visuals; the client owns _when_ to show it, the render package owns _how_.
+- Lives in `@orbital-dominion/render` next to the particle/body visuals; the client owns _when_ to show it, the render package owns _how_.
 
 ### 6. HUD additions (`packages/client/src/ui/hud.ts`)
 
