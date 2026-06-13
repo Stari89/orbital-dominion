@@ -1,131 +1,152 @@
 import type { SerializedSimState } from '@orbital-dominion/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { connect, send } from '../../src/network';
+import type { Connection } from '../../src/network';
+import { connect, dispatchServerMessage, send } from '../../src/network';
 
 class MockWebSocket {
   static instances: MockWebSocket[] = [];
-
   url: string;
   sent: string[] = [];
   onopen: (() => void) | null = null;
   onmessage: ((event: MessageEvent<string>) => void) | null = null;
   onclose: (() => void) | null = null;
   onerror: (() => void) | null = null;
-
   constructor(url: string) {
     this.url = url;
     MockWebSocket.instances.push(this);
   }
-
   send(data: string): void {
     this.sent.push(data);
   }
-
   open(): void {
     this.onopen?.();
   }
-
   close(): void {
     this.onclose?.();
   }
-
   error(): void {
     this.onerror?.();
   }
-
   message(data: unknown): void {
     this.onmessage?.({ data: JSON.stringify(data) } as MessageEvent<string>);
   }
 }
 
-const sampleState: SerializedSimState = {
-  bodies: {
-    count: 1,
-    id: [0],
-    mass: [1],
-    x: [0],
-    y: [0],
-    vx: [0],
-    vy: [0],
-  },
-  particles: {
-    count: 1,
-    maxCount: 1,
-    id: [100],
-    x: [10],
-    y: [20],
-    vx: [0],
-    vy: [0],
-    fuel: [50],
-    maxFuel: [50],
-    active: [1],
-  },
-  owner: [1],
-  unitType: [1],
-  hp: [100],
-  maxHp: [100],
-  energy: [50],
-  maxEnergy: [50],
-  time: 12,
-  tick: 120,
-  players: [{ id: 1, faction: 0, minerals: 500, drift: 100, alive: true }],
-};
+const STATE = {} as SerializedSimState;
 
-describe('network connection', () => {
+function stub(): Connection {
+  return {
+    ws: {} as WebSocket,
+    connected: true,
+    onSnapshot: null,
+    onRoomCreated: null,
+    onRoomJoined: null,
+    onLobbyUpdate: null,
+    onGameStarted: null,
+    onReconnected: null,
+    onInvited: null,
+    onPaused: null,
+    onPauseReleased: null,
+    onResumed: null,
+    onError: null,
+  };
+}
+
+describe('dispatchServerMessage', () => {
+  it('routes room-created to onRoomCreated', () => {
+    const conn = stub();
+    const cb = vi.fn();
+    conn.onRoomCreated = cb;
+    dispatchServerMessage(conn, { type: 'room-created', code: 'WXYZ', sessionId: 'tok', ownerId: 1 });
+    expect(cb).toHaveBeenCalledWith('WXYZ', 'tok', 1);
+  });
+
+  it('routes room-joined to onRoomJoined', () => {
+    const conn = stub();
+    const cb = vi.fn();
+    conn.onRoomJoined = cb;
+    dispatchServerMessage(conn, {
+      type: 'room-joined',
+      code: 'WXYZ',
+      sessionId: 'tok',
+      role: 'spectator',
+      ownerId: null,
+    });
+    expect(cb).toHaveBeenCalledWith('WXYZ', 'tok', 'spectator', null);
+  });
+
+  it('routes lobby-update with the structured payload (no type field)', () => {
+    const conn = stub();
+    const cb = vi.fn();
+    conn.onLobbyUpdate = cb;
+    dispatchServerMessage(conn, { type: 'lobby-update', state: 'waiting', capacity: 2, members: [] });
+    expect(cb).toHaveBeenCalledWith({ state: 'waiting', capacity: 2, members: [] });
+  });
+
+  it('routes game-started to onGameStarted', () => {
+    const conn = stub();
+    const cb = vi.fn();
+    conn.onGameStarted = cb;
+    dispatchServerMessage(conn, { type: 'game-started', state: STATE, ownerId: 1, paused: false, pausedBy: 0 });
+    expect(cb).toHaveBeenCalledWith(1, STATE, false, 0);
+  });
+
+  it('routes reconnected to onReconnected', () => {
+    const conn = stub();
+    const cb = vi.fn();
+    conn.onReconnected = cb;
+    dispatchServerMessage(conn, { type: 'reconnected', state: STATE, ownerId: 2, paused: true, pausedBy: 0 });
+    expect(cb).toHaveBeenCalledWith(2, STATE, true, 0);
+  });
+
+  it('routes invited to onInvited', () => {
+    const conn = stub();
+    const cb = vi.fn();
+    conn.onInvited = cb;
+    dispatchServerMessage(conn, { type: 'invited', fromName: 'Ada' });
+    expect(cb).toHaveBeenCalledWith('Ada');
+  });
+
+  it('routes snapshot/paused/resumed/error to their callbacks', () => {
+    const conn = stub();
+    const snap = vi.fn();
+    const paused = vi.fn();
+    const resumed = vi.fn();
+    const err = vi.fn();
+    conn.onSnapshot = snap;
+    conn.onPaused = paused;
+    conn.onResumed = resumed;
+    conn.onError = err;
+    dispatchServerMessage(conn, { type: 'snapshot', state: STATE });
+    dispatchServerMessage(conn, { type: 'paused', by: 1 });
+    dispatchServerMessage(conn, { type: 'resumed' });
+    dispatchServerMessage(conn, { type: 'error', message: 'boom' });
+    expect(snap).toHaveBeenCalledWith(STATE);
+    expect(paused).toHaveBeenCalledWith(1);
+    expect(resumed).toHaveBeenCalledTimes(1);
+    expect(err).toHaveBeenCalledWith('boom');
+  });
+});
+
+describe('connect (WebSocket lifecycle)', () => {
   beforeEach(() => {
     MockWebSocket.instances = [];
     vi.stubGlobal('WebSocket', MockWebSocket);
   });
 
-  it('connects and dispatches joined/snapshot lifecycle messages', () => {
+  it('marks connected on open and routes incoming messages to callbacks', () => {
     const conn = connect('ws://localhost:4000');
     const ws = MockWebSocket.instances[0]!;
-    const joined = vi.fn();
-    const snapshot = vi.fn();
-    const paused = vi.fn();
-    const resumed = vi.fn();
-
-    conn.onJoined = joined;
-    conn.onSnapshot = snapshot;
-    conn.onPaused = paused;
-    conn.onResumed = resumed;
+    const started = vi.fn();
+    conn.onGameStarted = started;
 
     expect(conn.connected).toBe(false);
-
     ws.open();
     expect(conn.connected).toBe(true);
 
-    ws.message({ type: 'joined', playerId: 'player1', playerSlot: 1, state: sampleState, paused: false, pausedBy: 0 });
-    ws.message({ type: 'snapshot', state: sampleState });
-    ws.message({ type: 'paused', by: 1 });
-    ws.message({ type: 'resumed' });
-
-    expect(joined).toHaveBeenCalledWith(1, sampleState, false, 0);
-    expect(snapshot).toHaveBeenCalledWith(sampleState);
-    expect(paused).toHaveBeenCalledWith(1);
-    expect(resumed).toHaveBeenCalledTimes(1);
-  });
-
-  it('dispatches pause ownership through paused, pause-released, and joined', () => {
-    const conn = connect('ws://localhost:4000');
-    const ws = MockWebSocket.instances[0]!;
-    const joined = vi.fn();
-    const paused = vi.fn();
-    const released = vi.fn();
-
-    conn.onJoined = joined;
-    conn.onPaused = paused;
-    conn.onPauseReleased = released;
-
-    ws.open();
-    ws.message({ type: 'joined', playerId: 'spectator', playerSlot: 0, state: sampleState, paused: true, pausedBy: 2 });
-    ws.message({ type: 'paused', by: 2 });
-    ws.message({ type: 'pause-released' });
-
-    expect(joined).toHaveBeenCalledWith(0, sampleState, true, 2);
-    expect(paused).toHaveBeenCalledWith(2);
-    expect(released).toHaveBeenCalledTimes(1);
+    ws.message({ type: 'game-started', state: STATE, ownerId: 1, paused: false, pausedBy: 0 });
+    expect(started).toHaveBeenCalledWith(1, STATE, false, 0);
   });
 
   it('sends messages only while the socket is open', () => {
@@ -143,19 +164,12 @@ describe('network connection', () => {
     expect(ws.sent).toEqual([JSON.stringify({ type: 'resume' })]);
   });
 
-  it('surfaces server error messages and stops sending after socket errors', () => {
+  it('stops sending after a socket error', () => {
     const conn = connect('ws://localhost:4000');
     const ws = MockWebSocket.instances[0]!;
-    const onError = vi.fn();
-
-    conn.onError = onError;
-
     ws.open();
-    ws.message({ type: 'error', message: 'Invalid message' });
     ws.error();
     send(conn, { type: 'resume' });
-
-    expect(onError).toHaveBeenCalledWith('Invalid message');
     expect(ws.sent).toEqual([]);
   });
 });
