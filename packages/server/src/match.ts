@@ -61,7 +61,7 @@ export function applyPendingBurns(match: Match): void {
   for (const cmd of match.pendingCommands) {
     const idx = findParticleIndexById(match.state.sim, cmd.entityId);
     if (idx === -1) continue;
-    // Owner constants line up with player slots (OWNER_PLAYER1 === 1, OWNER_PLAYER2 === 2).
+    // Player slots are 1-based owner ids; cmd.slot carries the issuing player's ownerId.
     if (match.state.owner[idx] !== cmd.slot) continue;
     if (match.state.unitType[idx]! >= UnitType.Projectile) continue;
     applyBurn(match.state, idx, cmd.dvx, cmd.dvy);
