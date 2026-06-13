@@ -1,4 +1,4 @@
-import type { SerializedSimState, SpawnAnchor } from '@orbital-dominion/shared';
+import type { FactionChoice, SerializedSimState, SpawnAnchor } from '@orbital-dominion/shared';
 import {
   addBody,
   applyBurn,
@@ -51,6 +51,18 @@ export const DEFAULT_ROSTER: readonly RosterEntry[] = [
   { ownerId: 1, faction: Faction.Hegemony, minerals: 500, drift: 200 },
   { ownerId: 2, faction: Faction.Dominion, minerals: 800, drift: 50 },
 ];
+
+/** Factions a player may pick (the Collective uses modular ships — not yet selectable). */
+export const SELECTABLE_FACTIONS: readonly Faction[] = [Faction.Hegemony, Faction.Dominion];
+
+/** Resolve a faction choice; "random" picks from the selectable set via rng. */
+export function resolveFaction(choice: FactionChoice, rng: () => number = Math.random): Faction {
+  if (choice === 'random') {
+    const idx = Math.min(SELECTABLE_FACTIONS.length - 1, Math.floor(rng() * SELECTABLE_FACTIONS.length));
+    return SELECTABLE_FACTIONS[idx]!;
+  }
+  return choice as Faction;
+}
 
 /**
  * Validate and apply all queued burns, then clear the queue. Resolution

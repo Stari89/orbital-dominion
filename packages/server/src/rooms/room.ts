@@ -1,6 +1,7 @@
 import type { FactionChoice, RoomMemberView } from '@orbital-dominion/shared';
 
-import type { Match } from '../match';
+import type { Match, RosterEntry } from '../match';
+import { createMatch, resolveFaction } from '../match';
 
 /** Minimal socket surface a room needs (Bun's ServerWebSocket satisfies it). */
 export interface RoomSocket {
@@ -134,6 +135,17 @@ export class Room {
 
   canStart(): boolean {
     return this.playerCount() === this.config.capacity;
+  }
+
+  /** Build the match from the current player roster and begin playing. */
+  start(rng: () => number = Math.random): void {
+    if (!this.canStart()) throw new Error('start: roster not full');
+    const roster: RosterEntry[] = this.members
+      .filter((m) => m.role === 'player' && m.ownerId !== null)
+      .sort((a, b) => a.ownerId! - b.ownerId!)
+      .map((m) => ({ ownerId: m.ownerId!, faction: resolveFaction(m.faction, rng) }));
+    this.match = createMatch(roster);
+    this.state = 'playing';
   }
 
   /** Mark a spectator as invited to fill a currently-vacated player slot. */

@@ -1,7 +1,7 @@
 import { Faction, G, UnitType } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
-import { createMatch, DEFAULT_ROSTER } from '../src/match';
+import { createMatch, DEFAULT_ROSTER, resolveFaction, SELECTABLE_FACTIONS } from '../src/match';
 
 describe('createMatch', () => {
   it('produces zero net momentum so the system does not drift off-screen', () => {
@@ -98,5 +98,16 @@ describe('createMatch roster', () => {
     expect(state.owner[0]).toBe(1);
     expect(state.unitType[0]).toBe(UnitType.FrameA); // first Dominion unit
     expect(state.players[0]).toMatchObject({ id: 1, faction: Faction.Dominion });
+  });
+});
+
+describe('resolveFaction', () => {
+  it('passes a concrete faction through unchanged', () => {
+    expect(resolveFaction(Faction.Hegemony, () => 0)).toBe(Faction.Hegemony);
+  });
+  it('maps "random" deterministically via rng across the selectable set', () => {
+    expect(SELECTABLE_FACTIONS).toEqual([Faction.Hegemony, Faction.Dominion]);
+    expect(resolveFaction('random', () => 0)).toBe(Faction.Hegemony);
+    expect(resolveFaction('random', () => 0.99)).toBe(Faction.Dominion);
   });
 });

@@ -138,3 +138,23 @@ describe('room takeover and start gate', () => {
     expect(back.ownerId).toBeNull();
   });
 });
+
+describe('room start', () => {
+  it('creates a playing match from the player roster, resolving random factions', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    room.setFaction(room.members[0]!.sessionId, 1); // Hegemony
+    const linus = room.addMember('Linus', sock(), () => 0);
+    room.setFaction(linus.sessionId, 'random');
+
+    room.start(() => 0); // rng 0 -> first selectable faction
+
+    expect(room.state).toBe('playing');
+    expect(room.match).not.toBeNull();
+    expect(room.match!.state.players.map((p) => p.id)).toEqual([1, 2]);
+  });
+
+  it('throws if started without a full roster', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    expect(() => room.start(() => 0)).toThrow();
+  });
+});
