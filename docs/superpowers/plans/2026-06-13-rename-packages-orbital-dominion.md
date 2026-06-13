@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Rename the npm scope `@orbital-dominion/*` to `@orbital-dominion/*` and update stale `the-game` references across the repo, then rename the GitHub repo.
+**Goal:** Rename the npm scope `@the-game/*` to `@orbital-dominion/*` and update stale `the-game` references across the repo, then rename the GitHub repo.
 
 **Architecture:** Pure naming refactor — no logic changes. The scope token `@orbital-dominion/` is unique, so a global token replace is safe; a few bare references get targeted edits; the lockfile is regenerated. Verification is the existing test/typecheck/lint suite plus a clean grep.
 

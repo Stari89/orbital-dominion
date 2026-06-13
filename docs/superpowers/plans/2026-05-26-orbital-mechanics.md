@@ -55,7 +55,7 @@ Replace the contents of `package.json` at the repo root:
 
 ```json
 {
-  "name": "the-game",
+  "name": "orbital-dominion",
   "version": "0.1.0",
   "private": true,
   "workspaces": ["packages/*"],

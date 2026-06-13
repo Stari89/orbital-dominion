@@ -7,7 +7,7 @@
 
 The project was scaffolded under the placeholder name `the-game` — the original
 folder name. It now has a real name, **Orbital Dominion**. The npm scope
-`@orbital-dominion/*` and assorted bare `the-game` references are stale and should be
+`@the-game/*` and assorted bare `the-game` references are stale and should be
 updated for consistency across the whole repo.
 
 ## Decisions
@@ -67,5 +67,5 @@ All must pass before the work is considered complete:
 - `npm run test`
 - `npm run lint`
 
-A clean grep for `@orbital-dominion/` (zero matches) and for non-path `the-game`
+A clean grep for `@the-game/` (zero matches) and for non-path `the-game`
 references confirms completeness.
