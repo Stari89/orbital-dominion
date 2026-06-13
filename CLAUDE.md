@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**The Game** — a faction-based 1v1 RTS with realistic restricted n-body orbital mechanics. Web client (Pixi.js) + authoritative Bun server, sharing simulation code.
+**Orbital Dominion** — a faction-based 1v1 RTS with realistic restricted n-body orbital mechanics. Web client (Pixi.js) + authoritative Bun server, sharing simulation code.
 
 This file documents how the code **actually works today** and where it diverges from the original design intent. That intent, and the rationale behind the key technical choices, are captured in [Design intent](#design-intent) and [Decision log](#decision-log) at the end of this file.
 
