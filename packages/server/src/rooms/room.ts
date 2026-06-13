@@ -10,6 +10,7 @@ export interface RoomSocket {
 export type Clock = () => number;
 
 export const ROOM_CAPACITY = 2;
+export const GRACE_MS = 60_000;
 
 export interface RoomMember {
   sessionId: string;
@@ -101,6 +102,40 @@ export class Room {
     const m = this.find(sessionId);
     if (!m) throw new Error('setFaction: unknown member');
     m.faction = faction;
+  }
+
+  markDisconnected(sessionId: string, clock: Clock): void {
+    const m = this.find(sessionId);
+    if (!m) return;
+    m.connected = false;
+    m.disconnectedAt = clock();
+    m.socket = null;
+    if (m.role === 'player' && this.state === 'playing') {
+      this.disconnectPaused = true;
+      this.pauseCausedBy = sessionId;
+    }
+  }
+
+  reattach(sessionId: string, socket: RoomSocket, clock: Clock): RoomMember {
+    const m = this.find(sessionId);
+    if (!m) throw new Error('reattach: unknown member');
+    if (m.disconnectedAt !== null && clock() - m.disconnectedAt > GRACE_MS) {
+      throw new Error('reattach: grace window expired');
+    }
+    m.connected = true;
+    m.disconnectedAt = null;
+    m.socket = socket;
+    if (this.pauseCausedBy === sessionId) {
+      this.disconnectPaused = false;
+      this.pauseCausedBy = null;
+    }
+    return m;
+  }
+
+  /** True if every member is disconnected and past the grace window. */
+  allExpired(clock: Clock): boolean {
+    if (this.members.length === 0) return true;
+    return this.members.every((m) => m.disconnectedAt !== null && clock() - m.disconnectedAt > GRACE_MS);
   }
 
   view(): RoomMemberView[] {

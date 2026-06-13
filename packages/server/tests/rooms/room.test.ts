@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { RoomSocket } from '../../src/rooms/room';
-import { createRoom } from '../../src/rooms/room';
+import { createRoom, GRACE_MS } from '../../src/rooms/room';
 
 const sock = (): RoomSocket => ({ send: () => {} });
 
@@ -46,5 +46,52 @@ describe('room membership', () => {
     const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
     room.setFaction(room.members[0]!.sessionId, 'random');
     expect(room.members[0]!.faction).toBe('random');
+  });
+});
+
+describe('room disconnect/reconnect', () => {
+  it('marks a member disconnected and clears its socket', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    const id = room.members[0]!.sessionId;
+    room.markDisconnected(id, () => 1000);
+    const m = room.find(id)!;
+    expect(m.connected).toBe(false);
+    expect(m.disconnectedAt).toBe(1000);
+    expect(m.socket).toBeNull();
+  });
+
+  it('auto-pauses when a player drops while playing, and clears on their return', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    room.addMember('Linus', sock(), () => 0);
+    room.state = 'playing';
+    const id = room.members[1]!.sessionId;
+    room.markDisconnected(id, () => 1000);
+    expect(room.disconnectPaused).toBe(true);
+    room.reattach(id, sock(), () => 1500);
+    expect(room.find(id)!.connected).toBe(true);
+    expect(room.disconnectPaused).toBe(false);
+  });
+
+  it('does not auto-pause when a spectator drops', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    room.addMember('Linus', sock(), () => 0);
+    const spec = room.addMember('Guest', sock(), () => 0);
+    room.state = 'playing';
+    room.markDisconnected(spec.sessionId, () => 1000);
+    expect(room.disconnectPaused).toBe(false);
+  });
+
+  it('reports when all members are disconnected past the grace window', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    room.markDisconnected(room.members[0]!.sessionId, () => 1000);
+    expect(room.allExpired(() => 1000 + GRACE_MS - 1)).toBe(false);
+    expect(room.allExpired(() => 1000 + GRACE_MS + 1)).toBe(true);
+  });
+
+  it('reconnect throws if the grace window expired', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    const id = room.members[0]!.sessionId;
+    room.markDisconnected(id, () => 1000);
+    expect(() => room.reattach(id, sock(), () => 1000 + GRACE_MS + 1)).toThrow();
   });
 });
