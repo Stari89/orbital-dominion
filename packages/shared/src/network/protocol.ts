@@ -84,7 +84,14 @@ export type ClientMessage =
 export type ServerMessage =
   // lobby
   | { type: 'room-created'; code: string; sessionId: string; ownerId: number }
-  | { type: 'room-joined'; code: string; sessionId: string; role: 'player' | 'spectator'; ownerId: number | null }
+  | {
+      type: 'room-joined';
+      code: string;
+      sessionId: string;
+      role: 'player' | 'spectator';
+      ownerId: number | null;
+      isHost: boolean;
+    }
   | { type: 'lobby-update'; state: 'waiting' | 'playing'; capacity: number; members: RoomMemberView[] }
   | { type: 'invited'; fromName: string }
   // game lifecycle (ownerId is null for spectators)

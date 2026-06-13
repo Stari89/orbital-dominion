@@ -11,10 +11,17 @@ const rooms = new RoomManager();
 createGameServer(rooms, PORT);
 
 // Single scheduler: tick every playing, non-paused room and broadcast its snapshot.
+// Each room is isolated in its own try/catch so a fault in one match cannot abort
+// the interval and freeze every other concurrent room (or crash the process).
 const tickInterval = setInterval(() => {
   rooms.tickRooms((room) => {
-    tickMatch(room.match!);
-    broadcastRoom(room, { type: 'snapshot', state: serializeState(room.match!) });
+    try {
+      tickMatch(room.match!);
+      broadcastRoom(room, { type: 'snapshot', state: serializeState(room.match!) });
+    } catch (err) {
+      console.error(`[server] tick error in room ${room.code}; pausing it:`, err);
+      room.match!.paused = true;
+    }
   });
 }, 1000 / TICK_RATE);
 

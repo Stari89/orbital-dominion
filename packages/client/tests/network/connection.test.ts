@@ -72,8 +72,9 @@ describe('dispatchServerMessage', () => {
       sessionId: 'tok',
       role: 'spectator',
       ownerId: null,
+      isHost: false,
     });
-    expect(cb).toHaveBeenCalledWith('WXYZ', 'tok', 'spectator', null);
+    expect(cb).toHaveBeenCalledWith('WXYZ', 'tok', 'spectator', null, false);
   });
 
   it('routes lobby-update with the structured payload (no type field)', () => {

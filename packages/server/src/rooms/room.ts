@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import type { FactionChoice, RoomMemberView } from '@orbital-dominion/shared';
 
 import type { Match, RosterEntry } from '../match';
@@ -25,11 +27,9 @@ export interface RoomMember {
   disconnectedAt: number | null;
 }
 
-let sessionCounter = 0;
-/** Opaque, unguessable-enough session token. Non-sim code, so Math.random is fine. */
+/** Opaque, unguessable session token (a reconnecting client must present it). */
 function newSessionId(): string {
-  sessionCounter += 1;
-  return `s_${sessionCounter}_${Math.random().toString(36).slice(2, 10)}`;
+  return randomUUID();
 }
 
 export class Room {
@@ -40,13 +40,27 @@ export class Room {
   hostSessionId = '';
   match: Match | null = null;
   disconnectPaused = false;
-  /** sessionId whose disconnect set disconnectPaused (so only their return clears it). */
-  private pauseCausedBy: string | null = null;
   /** sessionId currently invited to take over a slot. */
   invitedSessionId: string | null = null;
 
   constructor(code: string) {
     this.code = code;
+  }
+
+  /**
+   * A playing match is disconnect-paused exactly while any player slot is currently
+   * disconnected. Derived (not a latch) so it stays correct when multiple players
+   * drop/return or a takeover fills one of several vacated slots.
+   */
+  private recomputeDisconnectPause(): void {
+    this.disconnectPaused = this.state === 'playing' && this.members.some((m) => m.role === 'player' && !m.connected);
+  }
+
+  /** Hand the host role to another connected member (preferring a player) when the host leaves. */
+  private reassignHost(): void {
+    const players = this.members.filter((m) => m.connected && m.role === 'player');
+    const next = players[0] ?? this.members.find((m) => m.connected);
+    if (next) this.hostSessionId = next.sessionId;
   }
 
   private freeOwnerId(): number | null {
@@ -111,25 +125,26 @@ export class Room {
     m.connected = false;
     m.disconnectedAt = clock();
     m.socket = null;
-    if (m.role === 'player' && this.state === 'playing') {
-      this.disconnectPaused = true;
-      this.pauseCausedBy = sessionId;
-    }
+    if (this.hostSessionId === sessionId) this.reassignHost();
+    this.recomputeDisconnectPause();
   }
 
   reattach(sessionId: string, socket: RoomSocket, clock: Clock): RoomMember {
     const m = this.find(sessionId);
     if (!m) throw new Error('reattach: unknown member');
+    // Reject seizing a slot whose member is still live on another socket (hijack guard).
+    // A normal same-tab reload closes the old socket first, so the member is already
+    // disconnected by the time the reconnect arrives.
+    if (m.connected && m.socket && m.socket !== socket) {
+      throw new Error('reattach: session already active');
+    }
     if (m.disconnectedAt !== null && clock() - m.disconnectedAt > GRACE_MS) {
       throw new Error('reattach: grace window expired');
     }
     m.connected = true;
     m.disconnectedAt = null;
     m.socket = socket;
-    if (this.pauseCausedBy === sessionId) {
-      this.disconnectPaused = false;
-      this.pauseCausedBy = null;
-    }
+    this.recomputeDisconnectPause();
     return m;
   }
 
@@ -169,11 +184,10 @@ export class Room {
     vacated.role = 'spectator';
     vacated.ownerId = null;
     vacated.team = null;
-    if (this.pauseCausedBy === vacated.sessionId) {
-      this.disconnectPaused = false;
-      this.pauseCausedBy = null;
-    }
     this.invitedSessionId = null;
+    // Filling this slot may or may not clear the pause — only if no OTHER player is
+    // still disconnected (e.g. when both players dropped and only one is replaced).
+    this.recomputeDisconnectPause();
     return m;
   }
 

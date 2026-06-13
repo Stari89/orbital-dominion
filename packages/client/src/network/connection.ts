@@ -6,7 +6,7 @@ export interface Connection {
   onSnapshot: ((state: SerializedSimState) => void) | null;
   onRoomCreated: ((code: string, sessionId: string, ownerId: number) => void) | null;
   onRoomJoined:
-    | ((code: string, sessionId: string, role: 'player' | 'spectator', ownerId: number | null) => void)
+    | ((code: string, sessionId: string, role: 'player' | 'spectator', ownerId: number | null, isHost: boolean) => void)
     | null;
   onLobbyUpdate: ((msg: { state: 'waiting' | 'playing'; capacity: number; members: RoomMemberView[] }) => void) | null;
   onGameStarted:
@@ -32,7 +32,7 @@ export function dispatchServerMessage(conn: Connection, msg: ServerMessage): voi
       conn.onRoomCreated?.(msg.code, msg.sessionId, msg.ownerId);
       break;
     case 'room-joined':
-      conn.onRoomJoined?.(msg.code, msg.sessionId, msg.role, msg.ownerId);
+      conn.onRoomJoined?.(msg.code, msg.sessionId, msg.role, msg.ownerId, msg.isHost);
       break;
     case 'lobby-update':
       conn.onLobbyUpdate?.({ state: msg.state, capacity: msg.capacity, members: msg.members });

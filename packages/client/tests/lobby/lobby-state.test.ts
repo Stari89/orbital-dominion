@@ -31,6 +31,7 @@ describe('lobbyReducer', () => {
       sessionId: 'tok2',
       role: 'player',
       ownerId: 2,
+      isHost: false,
     } as ServerMessage);
     expect(s.screen).toBe('waiting');
     expect(s.isHost).toBe(false);
@@ -78,6 +79,7 @@ describe('lobbyReducer', () => {
       sessionId: 't',
       role: 'spectator',
       ownerId: null,
+      isHost: false,
     } as ServerMessage);
     s = lobbyReducer(s, { type: 'invited', fromName: 'Ada' } as ServerMessage);
     expect(s.invitedBy).toBe('Ada');

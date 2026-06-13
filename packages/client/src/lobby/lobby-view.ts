@@ -28,13 +28,52 @@ function errorLine(text: string): HTMLParagraphElement {
   return p;
 }
 
-/** Create the lobby root and return a render function driven by LobbyState. */
-export function createLobbyView(actions: LobbyActions): { root: HTMLElement; render: (state: LobbyState) => void } {
+/**
+ * Create the lobby UI. `root` is the full-screen menu/waiting panel (hidden in-game).
+ * `overlay` is a small always-present corner panel used in-game for the spectator-takeover
+ * prompt (the inviter side), which must remain visible while `root` is hidden.
+ * Both must be appended to the document by the caller.
+ */
+export function createLobbyView(actions: LobbyActions): {
+  root: HTMLElement;
+  overlay: HTMLElement;
+  render: (state: LobbyState) => void;
+} {
   const root = el('div', { className: 'lobby' });
   root.style.cssText =
     'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:monospace;color:#cfe;background:#001018;z-index:10;';
 
+  const overlay = el('div', { className: 'lobby-overlay' });
+  overlay.style.cssText =
+    'position:fixed;top:8px;right:8px;font-family:monospace;color:#cfe;background:rgba(0,16,24,0.9);padding:8px;border:1px solid #2a4;z-index:11;display:none;';
+
+  // In-game takeover prompt for a present player when an opponent has dropped.
+  const renderOverlay = (state: LobbyState): void => {
+    overlay.replaceChildren();
+    const iAmPlayer = state.ownerId !== null;
+    const anyPlayerDisconnected = state.members.some((m) => m.role === 'player' && !m.connected);
+    const spectators = state.members.filter((m) => m.role === 'spectator');
+    if (state.screen === 'in-game' && iAmPlayer && anyPlayerDisconnected) {
+      overlay.style.display = 'block';
+      overlay.append(el('div', { textContent: 'Opponent disconnected — match paused.' }));
+      if (spectators.length > 0) {
+        overlay.append(el('div', { textContent: 'Invite a spectator to take over:' }));
+        state.members.forEach((m, index) => {
+          if (m.role !== 'spectator') return;
+          const invite = el('button', { textContent: `Invite ${m.name}` });
+          invite.onclick = () => {
+            actions.onInvite(index);
+          };
+          overlay.append(invite);
+        });
+      }
+    } else {
+      overlay.style.display = 'none';
+    }
+  };
+
   const render = (state: LobbyState): void => {
+    renderOverlay(state);
     if (state.screen === 'in-game') {
       root.style.display = 'none';
       return;
@@ -69,21 +108,15 @@ export function createLobbyView(actions: LobbyActions): { root: HTMLElement; ren
       el('p', { textContent: 'Share this code with your opponent.' }),
     );
 
+    // Member list only (takeover invites happen in-game, via the overlay, not here).
     const list = el('ul');
-    state.members.forEach((m, index) => {
-      const li = el('li', {
-        textContent: `${m.name} — ${m.role}${m.role === 'player' ? ` (P${m.ownerId})` : ''}${m.connected ? '' : ' [disconnected]'}`,
-      });
-      // A player may invite a spectator (by their index) to fill a vacated slot.
-      if (state.ownerId !== null && m.role === 'spectator') {
-        const invite = el('button', { textContent: 'Invite' });
-        invite.onclick = () => {
-          actions.onInvite(index);
-        };
-        li.append(invite);
-      }
-      list.append(li);
-    });
+    for (const m of state.members) {
+      list.append(
+        el('li', {
+          textContent: `${m.name} — ${m.role}${m.role === 'player' ? ` (P${m.ownerId})` : ''}${m.connected ? '' : ' [disconnected]'}`,
+        }),
+      );
+    }
     panel.append(list);
 
     const playerSlotsFull = state.members.filter((m) => m.role === 'player').length >= state.capacity;
@@ -126,5 +159,5 @@ export function createLobbyView(actions: LobbyActions): { root: HTMLElement; ren
     root.append(panel);
   };
 
-  return { root, render };
+  return { root, overlay, render };
 }

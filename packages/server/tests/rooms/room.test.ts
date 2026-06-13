@@ -158,3 +158,35 @@ describe('room start', () => {
     expect(() => room.start(() => 0)).toThrow();
   });
 });
+
+describe('room reconnect/host/pause hardening', () => {
+  it('rejects reattach while the member is still live on a different socket', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    const id = room.members[0]!.sessionId;
+    // Still connected on its original socket → a second socket cannot seize it.
+    expect(() => room.reattach(id, sock(), () => 1000)).toThrow();
+  });
+
+  it('hands the host role to a remaining player when the host disconnects', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    const linus = room.addMember('Linus', sock(), () => 0);
+    room.markDisconnected(room.hostSessionId, () => 1000);
+    expect(room.hostSessionId).toBe(linus.sessionId);
+  });
+
+  it('keeps the match paused after a takeover if another player is still disconnected', () => {
+    const room = createRoom('WXYZ', 'Ada', sock(), () => 0);
+    const linus = room.addMember('Linus', sock(), () => 0); // P2
+    const guest = room.addMember('Guest', sock(), () => 0); // spectator
+    room.state = 'playing';
+    room.markDisconnected(room.members[0]!.sessionId, () => 1000); // P1 (Ada) drops
+    room.markDisconnected(linus.sessionId, () => 1000); // P2 (Linus) drops
+    expect(room.disconnectPaused).toBe(true);
+
+    room.inviteSpectator(guest.sessionId);
+    room.acceptInvite(guest.sessionId); // fills the first vacated slot only
+
+    // One player slot is still disconnected → stay paused.
+    expect(room.disconnectPaused).toBe(true);
+  });
+});

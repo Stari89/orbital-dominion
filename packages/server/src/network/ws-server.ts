@@ -1,6 +1,6 @@
 import type { ServerWebSocket } from 'bun';
 
-import { serializeState } from '../match';
+import { SELECTABLE_FACTIONS, serializeState } from '../match';
 import type { Room, RoomMember, RoomSocket } from '../rooms/room';
 import { RoomManager } from '../rooms/room-manager';
 import type { ClientMessage, ServerMessage } from './protocol';
@@ -37,6 +37,23 @@ function memberOf(room: Room, ws: RoomSocket): RoomMember | undefined {
   return room.members.find((m) => m.socket === ws);
 }
 
+/**
+ * Detach a socket from whatever room it currently belongs to before it
+ * creates/joins/reconnects elsewhere. Without this, re-issuing create/join on an
+ * already-assigned socket leaves a ghost member that keeps the old room alive and
+ * receives stray broadcasts.
+ */
+function evictFromCurrentRoom(server: GameServer, ws: RoomSocket): void {
+  const code = server.socketRoom.get(ws);
+  if (!code) return;
+  server.socketRoom.delete(ws);
+  const room = server.rooms.get(code);
+  if (!room) return;
+  const member = memberOf(room, ws);
+  if (member) room.markDisconnected(member.sessionId, () => Date.now());
+  broadcastRoom(room, lobbyUpdate(room));
+}
+
 export function handleOpen(server: GameServer, ws: RoomSocket): void {
   server.clients.add(ws);
   // No room yet — the client must create/join/reconnect.
@@ -56,6 +73,7 @@ export function handleClose(server: GameServer, ws: RoomSocket): void {
 export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMessage): void {
   switch (msg.type) {
     case 'create': {
+      evictFromCurrentRoom(server, ws);
       const { room, member } = server.rooms.create(msg.name, ws);
       server.socketRoom.set(ws, room.code);
       // Send lobby-update first (host receives it as a broadcast member), then room-created
@@ -65,6 +83,7 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
       break;
     }
     case 'join': {
+      evictFromCurrentRoom(server, ws);
       let joined;
       try {
         joined = server.rooms.join(msg.code, msg.name, ws);
@@ -79,11 +98,13 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
         sessionId: joined.member.sessionId,
         role: joined.member.role,
         ownerId: joined.member.ownerId,
+        isHost: joined.member.sessionId === joined.room.hostSessionId,
       });
       broadcastRoom(joined.room, lobbyUpdate(joined.room));
       break;
     }
     case 'reconnect': {
+      evictFromCurrentRoom(server, ws);
       let r;
       try {
         r = server.rooms.reconnect(msg.code, msg.sessionId, ws);
@@ -92,6 +113,16 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
         return;
       }
       server.socketRoom.set(ws, r.room.code);
+      // Always restore the client's identity + waiting-room view (also covers a host
+      // reconnecting). For a playing room, the follow-up `reconnected` moves it in-game.
+      sendTo(ws, {
+        type: 'room-joined',
+        code: r.room.code,
+        sessionId: r.member.sessionId,
+        role: r.member.role,
+        ownerId: r.member.ownerId,
+        isHost: r.member.sessionId === r.room.hostSessionId,
+      });
       if (r.room.state === 'playing' && r.room.match) {
         sendTo(ws, {
           type: 'reconnected',
@@ -102,20 +133,36 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
         });
       }
       broadcastRoom(r.room, lobbyUpdate(r.room));
-      // Reconnecting the dropped player clears the auto-pause; tell the room to resume.
-      if (r.room.state === 'playing' && !r.room.disconnectPaused) broadcastRoom(r.room, { type: 'resumed' });
+      // Resume only when the match is genuinely runnable: no player still missing AND no manual pause.
+      if (r.room.state === 'playing' && r.room.match && !r.room.disconnectPaused && !r.room.match.paused) {
+        broadcastRoom(r.room, { type: 'resumed' });
+      }
       break;
     }
     case 'set-role': {
       const room = resolveRoom(server, ws);
       const member = room && memberOf(room, ws);
       if (!room || !member) return;
+      if (room.state === 'playing') {
+        sendTo(ws, { type: 'error', message: 'Cannot change role during a match' });
+        return;
+      }
       try {
         room.setRole(member.sessionId, msg.role);
       } catch {
         sendTo(ws, { type: 'error', message: 'Cannot change role' });
         return;
       }
+      // Echo the caller's new role/ownerId/host so its own lobby view updates —
+      // the broadcast lobby-update intentionally omits per-recipient identity.
+      sendTo(ws, {
+        type: 'room-joined',
+        code: room.code,
+        sessionId: member.sessionId,
+        role: member.role,
+        ownerId: member.ownerId,
+        isHost: member.sessionId === room.hostSessionId,
+      });
       broadcastRoom(room, lobbyUpdate(room));
       break;
     }
@@ -123,6 +170,14 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
       const room = resolveRoom(server, ws);
       const member = room && memberOf(room, ws);
       if (!room || !member) return;
+      if (room.state === 'playing') {
+        sendTo(ws, { type: 'error', message: 'Cannot change faction during a match' });
+        return;
+      }
+      if (msg.faction !== 'random' && !(SELECTABLE_FACTIONS as readonly number[]).includes(msg.faction)) {
+        sendTo(ws, { type: 'error', message: 'Invalid faction' });
+        return;
+      }
       room.setFaction(member.sessionId, msg.faction);
       broadcastRoom(room, lobbyUpdate(room));
       break;
@@ -133,6 +188,10 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
       if (!room || !member) return;
       if (member.sessionId !== room.hostSessionId) {
         sendTo(ws, { type: 'error', message: 'Only the host can start' });
+        return;
+      }
+      if (room.state === 'playing') {
+        sendTo(ws, { type: 'error', message: 'Match already started' });
         return;
       }
       if (!room.canStart()) {
@@ -201,7 +260,8 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
         pausedBy: match.pausedBy,
       });
       broadcastRoom(room, lobbyUpdate(room));
-      if (!room.disconnectPaused) broadcastRoom(room, { type: 'resumed' });
+      // Resume only when nothing else keeps the match paused (another missing player or a manual pause).
+      if (!room.disconnectPaused && !match.paused) broadcastRoom(room, { type: 'resumed' });
       break;
     }
     case 'leave': {

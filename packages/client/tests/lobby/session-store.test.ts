@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { clearSession, loadSession, saveSession } from '../../src/lobby/session-store';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => sessionStorage.clear());
 
 describe('session-store', () => {
   it('returns null when nothing is stored', () => {
@@ -22,7 +22,7 @@ describe('session-store', () => {
   });
 
   it('returns null on corrupt storage', () => {
-    localStorage.setItem('orbital-dominion:session', '{not json');
+    sessionStorage.setItem('orbital-dominion:session', '{not json');
     expect(loadSession()).toBeNull();
   });
 });

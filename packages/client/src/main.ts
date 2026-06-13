@@ -177,7 +177,7 @@ function boot(): void {
       send(conn, { type: 'accept-invite' });
     },
   });
-  document.body.append(view.root);
+  document.body.append(view.root, view.overlay);
 
   const apply = (next: LobbyState): void => {
     lobby = next;
@@ -189,14 +189,20 @@ function boot(): void {
   view.render(lobby);
 
   const saved = loadSession();
+  // Set only while an auto-reconnect attempt is outstanding, so a server error
+  // caused by that attempt clears the stale session — but an unrelated error
+  // (e.g. a bad join code typed on the menu) does NOT wipe a valid session.
+  let reconnecting = false;
 
   conn.onRoomCreated = (code, sessionId, ownerId) => {
+    reconnecting = false;
     saveSession({ code, sessionId });
     apply(lobbyReducer(lobby, { type: 'room-created', code, sessionId, ownerId }));
   };
-  conn.onRoomJoined = (code, sessionId, role, ownerId) => {
+  conn.onRoomJoined = (code, sessionId, role, ownerId, isHost) => {
+    reconnecting = false;
     saveSession({ code, sessionId });
-    apply(lobbyReducer(lobby, { type: 'room-joined', code, sessionId, role, ownerId }));
+    apply(lobbyReducer(lobby, { type: 'room-joined', code, sessionId, role, ownerId, isHost }));
   };
   conn.onLobbyUpdate = (msg) => {
     apply(lobbyReducer(lobby, { type: 'lobby-update', ...msg }));
@@ -206,27 +212,37 @@ function boot(): void {
     if (confirm(`${fromName} invites you to take over a slot. Accept?`)) send(conn, { type: 'accept-invite' });
   };
   conn.onError = (message) => {
-    // A failed reconnect on a fresh load: drop the stale session so the menu shows.
-    if (saved && lobby.screen === 'menu') clearSession();
+    // Only a failed auto-reconnect should drop the stored session.
+    if (reconnecting) {
+      reconnecting = false;
+      clearSession();
+    }
     apply(lobbyReducer(lobby, { type: 'error', message }));
   };
 
+  // Enter (and lazily initialize) the game. A reconnect after a fresh page load
+  // initializes the game; a reconnect within the same page just refreshes state.
   const enterGame = (ownerId: number | null, state: SerializedSimState, paused: boolean, pausedBy: number): void => {
-    apply(lobbyReducer(lobby, { type: 'game-started', state, ownerId, paused, pausedBy }));
-    if (gameStarted) return; // a reconnect re-enters but the game is already initialized
+    if (gameStarted) return;
     gameStarted = true;
     void initGame(conn, ownerId, state, paused, pausedBy);
   };
   conn.onGameStarted = (ownerId, state, paused, pausedBy) => {
+    apply(lobbyReducer(lobby, { type: 'game-started', state, ownerId, paused, pausedBy }));
     enterGame(ownerId, state, paused, pausedBy);
   };
   conn.onReconnected = (ownerId, state, paused, pausedBy) => {
+    reconnecting = false;
+    apply(lobbyReducer(lobby, { type: 'reconnected', state, ownerId, paused, pausedBy }));
     enterGame(ownerId, state, paused, pausedBy);
   };
 
-  // Auto-reconnect on reload if we have a stored session.
+  // Auto-reconnect on reload if we have a stored session (this tab's, via sessionStorage).
   conn.ws.addEventListener('open', () => {
-    if (saved) send(conn, { type: 'reconnect', code: saved.code, sessionId: saved.sessionId });
+    if (saved) {
+      reconnecting = true;
+      send(conn, { type: 'reconnect', code: saved.code, sessionId: saved.sessionId });
+    }
   });
 }
 

@@ -24,7 +24,7 @@ describe('room protocol shapes', () => {
     ];
     const msgs: ServerMessage[] = [
       { type: 'room-created', code: 'WXYZ', sessionId: 'tok', ownerId: 1 },
-      { type: 'room-joined', code: 'WXYZ', sessionId: 'tok', role: 'player', ownerId: 2 },
+      { type: 'room-joined', code: 'WXYZ', sessionId: 'tok', role: 'player', ownerId: 2, isHost: false },
       { type: 'lobby-update', state: 'waiting', capacity: 2, members },
       { type: 'invited', fromName: 'Ada' },
     ];

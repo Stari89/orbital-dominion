@@ -109,3 +109,51 @@ describe('in-game commands are room-scoped', () => {
     expect(types).toContain('reconnected');
   });
 });
+
+describe('reconnect and state guards', () => {
+  it('restores identity (room-joined, isHost) when reconnecting to a WAITING room', () => {
+    const s = server();
+    const host = fakeWs();
+    handleMessage(s, host, { type: 'create', name: 'Ada' });
+    const created = JSON.parse(host.sent.at(-1)!) as { code: string; sessionId: string };
+    handleClose(s, host); // host drops before starting
+
+    const host2 = fakeWs();
+    handleMessage(s, host2, { type: 'reconnect', code: created.code, sessionId: created.sessionId });
+
+    const joined = host2.sent
+      .map((d) => JSON.parse(d) as { type: string; isHost?: boolean })
+      .find((m) => m.type === 'room-joined');
+    expect(joined).toBeDefined();
+    expect(joined!.isHost).toBe(true);
+  });
+
+  it('rejects set-role while the match is playing', () => {
+    const s = server();
+    const host = fakeWs();
+    const guest = fakeWs();
+    handleMessage(s, host, { type: 'create', name: 'Ada' });
+    const code = (JSON.parse(host.sent.at(-1)!) as { code: string }).code;
+    handleMessage(s, guest, { type: 'join', code, name: 'Linus' });
+    handleMessage(s, host, { type: 'start' });
+
+    handleMessage(s, host, { type: 'set-role', role: 'spectator' });
+    expect(s.rooms.get(code)!.members[0]!.role).toBe('player');
+    expect((JSON.parse(host.sent.at(-1)!) as { type: string }).type).toBe('error');
+  });
+
+  it('rejects a second start once playing (does not wipe the match)', () => {
+    const s = server();
+    const host = fakeWs();
+    const guest = fakeWs();
+    handleMessage(s, host, { type: 'create', name: 'Ada' });
+    const code = (JSON.parse(host.sent.at(-1)!) as { code: string }).code;
+    handleMessage(s, guest, { type: 'join', code, name: 'Linus' });
+    handleMessage(s, host, { type: 'start' });
+    const match1 = s.rooms.get(code)!.match;
+
+    handleMessage(s, host, { type: 'start' });
+    expect(s.rooms.get(code)!.match).toBe(match1); // same match instance, not replaced
+    expect((JSON.parse(host.sent.at(-1)!) as { type: string }).type).toBe('error');
+  });
+});

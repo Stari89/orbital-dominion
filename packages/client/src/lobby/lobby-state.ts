@@ -43,13 +43,15 @@ export function lobbyReducer(state: LobbyState, msg: ServerMessage): LobbyState 
         error: null,
       };
     case 'room-joined':
+      // Also used to restore a reconnecting client (incl. a returning host) and to
+      // echo a role change, so `isHost`/`ownerId` come from the message, not assumptions.
       return {
         ...state,
         screen: 'waiting',
         code: msg.code,
         sessionId: msg.sessionId,
         ownerId: msg.ownerId,
-        isHost: false,
+        isHost: msg.isHost,
         error: null,
       };
     case 'lobby-update':
@@ -58,7 +60,7 @@ export function lobbyReducer(state: LobbyState, msg: ServerMessage): LobbyState 
     case 'game-started':
       return { ...state, screen: 'in-game', ownerId: msg.ownerId, invitedBy: null, error: null };
     case 'reconnected':
-      return { ...state, screen: 'in-game', ownerId: msg.ownerId, error: null };
+      return { ...state, screen: 'in-game', ownerId: msg.ownerId, invitedBy: null, error: null };
     case 'invited':
       return { ...state, invitedBy: msg.fromName };
     case 'error':

@@ -5,9 +5,13 @@ export interface StoredSession {
   sessionId: string;
 }
 
+// Per-tab storage: sessionStorage is scoped to a single tab and survives reloads,
+// but is NOT shared across tabs. localStorage would be shared, which lets a second
+// tab on the same machine auto-reconnect with the first tab's token and hijack its
+// player slot — breaking local two-player testing.
 export function loadSession(): StoredSession | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = sessionStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredSession>;
     if (typeof parsed.code === 'string' && typeof parsed.sessionId === 'string') {
@@ -20,9 +24,9 @@ export function loadSession(): StoredSession | null {
 }
 
 export function saveSession(session: StoredSession): void {
-  localStorage.setItem(KEY, JSON.stringify(session));
+  sessionStorage.setItem(KEY, JSON.stringify(session));
 }
 
 export function clearSession(): void {
-  localStorage.removeItem(KEY);
+  sessionStorage.removeItem(KEY);
 }
