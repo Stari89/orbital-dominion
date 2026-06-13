@@ -7,7 +7,11 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "echo 'TODO: orchestrate dev'",
+    "dev": "concurrently --kill-others --names \"server,client\" --prefix-colors \"cyan,green\" \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:all": "concurrently --kill-others --names \"server,client,viewer\" --prefix-colors \"cyan,green,magenta\" \"npm:dev:server\" \"npm:dev:client\" \"npm:dev:viewer\"",
+    "dev:server": "npm run -w packages/server dev",
+    "dev:client": "npm run -w packages/client dev",
+    "dev:viewer": "npm run -w packages/viewer dev",
     "build": "npm run -w packages/shared build",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
