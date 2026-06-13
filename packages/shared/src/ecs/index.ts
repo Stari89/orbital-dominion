@@ -1,5 +1,7 @@
 export { applyBurn, getBurnBudget } from './burn';
 export * from './combat/index';
+export type { FleetUnit, SpawnAnchor, SpawnFleetParams } from './fleets';
+export { FACTION_FLEETS, spawnFleet } from './fleets';
 export type { GameConfig } from './game-state';
 export { createGameState } from './game-state';
 export { applyDamage, heal, isAlive } from './health';
