@@ -12,7 +12,6 @@ import {
   spawnFleet,
   spawnProjectiles,
   stepSimulation,
-  TICK_RATE,
   tickProjectiles,
   UnitType,
   updateTargeting,
@@ -35,7 +34,6 @@ export interface Match {
   /** Slot that paused (1/2); 0 = not paused, or ownership released after the pauser disconnected. */
   pausedBy: number;
   pendingCommands: PendingBurn[];
-  onSnapshot: ((state: SerializedSimState) => void) | null;
 }
 
 /** One player's launch configuration for a match. */
@@ -240,7 +238,7 @@ export function createMatch(roster: readonly RosterEntry[] = DEFAULT_ROSTER): Ma
     particles.vy[i] = particles.vy[i]! - vcy;
   }
 
-  return { state, paused: false, pausedBy: 0, pendingCommands: [], onSnapshot: null };
+  return { state, paused: false, pausedBy: 0, pendingCommands: [] };
 }
 
 export function serializeState(match: Match): SerializedSimState {
@@ -313,17 +311,4 @@ export function tickMatch(match: Match): void {
   tickProjectiles(match.state, DT);
 
   match.state.tick++;
-
-  if (match.onSnapshot) {
-    match.onSnapshot(serializeState(match));
-  }
-}
-
-export function startMatchLoop(match: Match): () => void {
-  const interval = setInterval(() => {
-    tickMatch(match);
-  }, 1000 / TICK_RATE);
-  return () => {
-    clearInterval(interval);
-  };
 }
