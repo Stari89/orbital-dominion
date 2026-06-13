@@ -50,25 +50,47 @@ export interface SerializedSimState {
   players: SerializedPlayerState[];
 }
 
+/** A faction id (see ecs/types Faction) or "random" (resolved server-side at start). */
+export type FactionChoice = number | 'random';
+
+/** A room member as shown to clients in the lobby. */
+export interface RoomMemberView {
+  name: string;
+  role: 'player' | 'spectator';
+  ownerId: number | null;
+  faction: FactionChoice;
+  team: number | null;
+  connected: boolean;
+}
+
 // Client → Server messages
-// `burn` is id-based: particle indices can be reused by projectile spawns,
-// entity ids are stable.
 export type ClientMessage =
+  // lobby
+  | { type: 'create'; name: string }
+  | { type: 'join'; code: string; name: string }
+  | { type: 'set-role'; role: 'player' | 'spectator' }
+  | { type: 'set-faction'; faction: FactionChoice }
+  | { type: 'reconnect'; code: string; sessionId: string }
+  | { type: 'start' }
+  | { type: 'invite-spectator'; targetIndex: number }
+  | { type: 'accept-invite' }
+  | { type: 'leave' }
+  // in-game (now resolved against the socket's room)
   | { type: 'burn'; entityId: number; dvx: number; dvy: number }
   | { type: 'pause' }
   | { type: 'resume' };
 
 // Server → Client messages
 export type ServerMessage =
+  // lobby
+  | { type: 'room-created'; code: string; sessionId: string; ownerId: number }
+  | { type: 'room-joined'; code: string; sessionId: string; role: 'player' | 'spectator'; ownerId: number | null }
+  | { type: 'lobby-update'; state: 'waiting' | 'playing'; capacity: number; members: RoomMemberView[] }
+  | { type: 'invited'; fromName: string }
+  // game lifecycle (ownerId is null for spectators)
+  | { type: 'game-started'; state: SerializedSimState; ownerId: number | null; paused: boolean; pausedBy: number }
+  | { type: 'reconnected'; state: SerializedSimState; ownerId: number | null; paused: boolean; pausedBy: number }
   | { type: 'snapshot'; state: SerializedSimState }
-  | {
-      type: 'joined';
-      playerId: string;
-      playerSlot: number;
-      state: SerializedSimState;
-      paused: boolean;
-      pausedBy: number;
-    }
   | { type: 'paused'; by: number }
   | { type: 'pause-released' }
   | { type: 'resumed' }
