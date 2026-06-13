@@ -92,4 +92,20 @@ describe('in-game commands are room-scoped', () => {
     handleClose(s, guest);
     expect(s.rooms.get(code)!.disconnectPaused).toBe(true);
   });
+
+  it('reconnects a dropped player, clears auto-pause, and replays state', () => {
+    const { s, guest, code } = playingRoom();
+    const room = s.rooms.get(code)!;
+    const guestSession = room.members[1]!.sessionId;
+
+    handleClose(s, guest);
+    expect(room.disconnectPaused).toBe(true);
+
+    const guest2 = fakeWs();
+    handleMessage(s, guest2, { type: 'reconnect', code, sessionId: guestSession });
+
+    expect(room.disconnectPaused).toBe(false);
+    const types = guest2.sent.map((d) => (JSON.parse(d) as { type: string }).type);
+    expect(types).toContain('reconnected');
+  });
 });

@@ -1,7 +1,7 @@
 import type { ServerWebSocket } from 'bun';
 
 import { serializeState } from '../match';
-import type { Room, RoomSocket } from '../rooms/room';
+import type { Room, RoomMember, RoomSocket } from '../rooms/room';
 import { RoomManager } from '../rooms/room-manager';
 import type { ClientMessage, ServerMessage } from './protocol';
 
@@ -33,7 +33,7 @@ function resolveRoom(server: GameServer, ws: RoomSocket): Room | undefined {
   return code ? server.rooms.get(code) : undefined;
 }
 
-function memberOf(room: Room, ws: RoomSocket) {
+function memberOf(room: Room, ws: RoomSocket): RoomMember | undefined {
   return room.members.find((m) => m.socket === ws);
 }
 
@@ -158,6 +158,10 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
       const room = resolveRoom(server, ws);
       const inviter = room && memberOf(room, ws);
       if (!room || inviter?.role !== 'player') return;
+      if (room.state !== 'playing') {
+        sendTo(ws, { type: 'error', message: 'Cannot invite outside a match' });
+        return;
+      }
       // targetIndex is the position in room.members — the same order the client
       // receives in lobby-update (room.view()), so indices line up. Tokens stay private.
       const invitee = room.members[msg.targetIndex];
@@ -184,7 +188,11 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
         sendTo(ws, { type: 'error', message: 'No pending invite' });
         return;
       }
-      const match = room.match!;
+      const match = room.match;
+      if (!match) {
+        sendTo(ws, { type: 'error', message: 'No active match' });
+        return;
+      }
       sendTo(ws, {
         type: 'game-started',
         state: serializeState(match),
@@ -228,6 +236,10 @@ export function handleMessage(server: GameServer, ws: RoomSocket, msg: ClientMes
         match.pausedBy = member.ownerId;
         broadcastRoom(room, { type: 'paused', by: member.ownerId });
       } else {
+        if (room.disconnectPaused) {
+          sendTo(ws, { type: 'error', message: 'Cannot resume: waiting for a player to reconnect' });
+          return;
+        }
         const allowed = match.paused && (match.pausedBy === member.ownerId || match.pausedBy === 0);
         if (!allowed) {
           sendTo(ws, { type: 'error', message: 'Cannot resume' });
