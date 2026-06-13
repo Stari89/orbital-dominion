@@ -20,9 +20,17 @@ npm run build                 # emit .d.ts for packages/shared only
 cd packages/shared && npx vitest run tests/physics/gravity.test.ts
 cd packages/shared && npx vitest tests/physics/gravity.test.ts   # watch mode
 
-# Run the pieces (no root orchestrator yet — `npm run dev` is a TODO stub):
+# Run individual pieces:
 cd packages/server && bun --watch src/main.ts   # WS server on ws://localhost:4000, ticks at 10Hz
 cd packages/client && npx vite                   # Vite dev server; connects to ws://localhost:4000
+```
+
+Orchestrated dev (one command, prefixed logs, Ctrl-C kills all):
+
+```bash
+npm run dev        # server (:4000) + client (:3000)
+npm run dev:all    # the above + viewer (:3001)
+npm run dev:viewer # viewer alone
 ```
 
 The server requires **Bun** (uses `Bun.serve`, `bun --watch`). The client and shared package run under Node/Vite. Tests live in `packages/<pkg>/tests/` mirroring `src/`, not alongside source.
