@@ -27,23 +27,15 @@ docs/          # design specs and implementation plans
 
 ## Getting started
 
-Prerequisites: **Node 24+** and **[Bun](https://bun.sh)** (the server uses `Bun.serve`).
+Prerequisites: **Node 24+** and **[Bun](https://bun.sh)** (the server uses `Bun.serve`; client and viewer run under Vite/Node).
 
 ```bash
 npm install
+npm run dev        # server :4000 + client :3000
+npm run dev:all    # also starts the viewer on :3001
 ```
 
-There is no root dev orchestrator yet, so run the two processes separately. **Start the server first** — the client connects to `ws://localhost:4000` on load.
-
-```bash
-# Terminal 1 — authoritative server (WebSocket on :4000, ticks at 10 Hz)
-cd packages/server && bun --watch src/main.ts
-
-# Terminal 2 — client dev server (Vite on http://localhost:3000)
-cd packages/client && npm run dev
-```
-
-Open <http://localhost:3000>: scroll to zoom, drag (middle/right mouse) to pan, click a body to select it.
+One command starts everything with prefixed logs; Ctrl-C kills all processes. Open <http://localhost:3000>: scroll to zoom, drag (middle/right mouse) to pan, click a body to select it.
 
 ## Scripts
 
