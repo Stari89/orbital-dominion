@@ -1,7 +1,7 @@
-import { G } from '@orbital-dominion/shared';
+import { Faction, G, UnitType } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
-import { createMatch } from '../src/match';
+import { createMatch, DEFAULT_ROSTER } from '../src/match';
 
 describe('createMatch', () => {
   it('produces zero net momentum so the system does not drift off-screen', () => {
@@ -78,5 +78,25 @@ describe('createMatch', () => {
       expect(e).toBeGreaterThan(0.7);
       expect(e).toBeLessThan(0.97);
     }
+  });
+});
+
+describe('createMatch roster', () => {
+  it('still defaults to Hegemony (owner 1) vs Dominion (owner 2)', () => {
+    const { state } = createMatch();
+    expect(DEFAULT_ROSTER[0]).toMatchObject({ ownerId: 1, faction: Faction.Hegemony });
+    expect(DEFAULT_ROSTER[1]).toMatchObject({ ownerId: 2, faction: Faction.Dominion });
+    expect(state.owner[0]).toBe(1); // owner 1 units spawned first
+    expect(state.players.map((p) => p.id)).toEqual([1, 2]);
+  });
+
+  it('spawns from a custom roster (Dominion as owner 1)', () => {
+    const { state } = createMatch([
+      { ownerId: 1, faction: Faction.Dominion },
+      { ownerId: 2, faction: Faction.Hegemony },
+    ]);
+    expect(state.owner[0]).toBe(1);
+    expect(state.unitType[0]).toBe(UnitType.FrameA); // first Dominion unit
+    expect(state.players[0]).toMatchObject({ id: 1, faction: Faction.Dominion });
   });
 });
