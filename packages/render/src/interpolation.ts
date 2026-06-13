@@ -1,4 +1,4 @@
-import type { SimState } from '@the-game/shared';
+import type { SimState } from '@orbital-dominion/shared';
 
 /** A pair of snapshots to interpolate between */
 export interface InterpolationState {

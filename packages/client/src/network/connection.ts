@@ -1,4 +1,4 @@
-import type { ClientMessage, SerializedSimState, ServerMessage } from '@the-game/shared';
+import type { ClientMessage, SerializedSimState, ServerMessage } from '@orbital-dominion/shared';
 
 export interface Connection {
   ws: WebSocket;

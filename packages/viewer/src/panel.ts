@@ -1,5 +1,5 @@
-import type { BodyParams, RenderKind, SunlitParams } from '@the-game/render';
-import { presetsForKind, RENDER_KIND_LABELS, RENDER_KINDS } from '@the-game/render';
+import type { BodyParams, RenderKind, SunlitParams } from '@orbital-dominion/render';
+import { presetsForKind, RENDER_KIND_LABELS, RENDER_KINDS } from '@orbital-dominion/render';
 
 import { checkboxRow, group, rampRow, rangeRow } from './controls';
 import type { Store } from './params-store';

@@ -1,6 +1,6 @@
-import { COLORS } from '@the-game/render';
-import type { SimState } from '@the-game/shared';
-import { deserializeState } from '@the-game/shared';
+import { COLORS } from '@orbital-dominion/render';
+import type { SimState } from '@orbital-dominion/shared';
+import { deserializeState } from '@orbital-dominion/shared';
 import { Application } from 'pixi.js';
 
 import { bindGameMouse } from './game-input';

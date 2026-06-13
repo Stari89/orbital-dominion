@@ -1,4 +1,4 @@
-import { deserializeState } from '@the-game/shared';
+import { deserializeState } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { createInputState } from '../src/input/controls';

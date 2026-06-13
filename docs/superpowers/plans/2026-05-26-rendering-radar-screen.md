@@ -48,7 +48,7 @@ packages/client/
 
 - `pixi.js` ^8.x (WebGL2 renderer)
 - `@pixi/filter-glow` or custom bloom (evaluate at task time)
-- `@the-game/shared` (workspace dependency for physics types)
+- `@orbital-dominion/shared` (workspace dependency for physics types)
 
 ---
 
@@ -67,7 +67,7 @@ packages/client/
 
 ```json
 {
-  "name": "@the-game/client",
+  "name": "@orbital-dominion/client",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -79,7 +79,7 @@ packages/client/
   },
   "dependencies": {
     "pixi.js": "^8.6.0",
-    "@the-game/shared": "workspace:*"
+    "@orbital-dominion/shared": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
@@ -122,7 +122,7 @@ export default defineConfig({
   root: __dirname,
   resolve: {
     alias: {
-      '@the-game/shared': resolve(__dirname, '../shared/src'),
+      '@orbital-dominion/shared': resolve(__dirname, '../shared/src'),
     },
   },
   server: {
@@ -418,7 +418,7 @@ Behavior:
 Interpolate between two simulation snapshots for smooth rendering between server ticks.
 
 ```typescript
-import type { SimState } from '@the-game/shared';
+import type { SimState } from '@orbital-dominion/shared';
 
 /** A pair of snapshots to interpolate between */
 export interface InterpolationState {

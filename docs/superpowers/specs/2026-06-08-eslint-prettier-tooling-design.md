@@ -40,7 +40,7 @@ arrays, and it handles the per-package environment differences (Bun / browser / 
 
 Rejected alternatives:
 
-- **Shared `@the-game/eslint-config` package + per-package configs** — maximally modular but adds a
+- **Shared `@orbital-dominion/eslint-config` package + per-package configs** — maximally modular but adds a
   4th workspace and 3 extra config files for a 3-package repo that shares one ruleset. YAGNI.
 - **Root config without type-awareness** — rejected; we want `strictTypeChecked`.
 

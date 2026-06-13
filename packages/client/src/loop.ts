@@ -8,9 +8,9 @@ import {
   updateGrid,
   updateParticleVisual,
   updateTrajectoryVisual,
-} from '@the-game/render';
-import type { GameState, SimState } from '@the-game/shared';
-import { getBurnBudget, OWNER_NEUTRAL, predictTrajectory, TICK_RATE } from '@the-game/shared';
+} from '@orbital-dominion/render';
+import type { GameState, SimState } from '@orbital-dominion/shared';
+import { getBurnBudget, OWNER_NEUTRAL, predictTrajectory, TICK_RATE } from '@orbital-dominion/shared';
 
 import type { InputState, ManeuverState } from './input';
 import { computeBurn } from './input';

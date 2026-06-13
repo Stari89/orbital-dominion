@@ -500,7 +500,7 @@ export type ServerMessage =
 
 ```ts
 // packages/server/tests/commands.test.ts
-import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '@the-game/shared';
+import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { applyPendingBurns, createMatch } from '../src/match';
@@ -568,7 +568,7 @@ Expected: FAIL — `applyPendingBurns` is not exported (and `PendingBurn` doesn'
 Replace the import block's `applyThrust` with `applyBurn` + `findParticleIndexById`, and drop the `ThrustCommand` type import:
 
 ```ts
-import type { SerializedSimState } from '@the-game/shared';
+import type { SerializedSimState } from '@orbital-dominion/shared';
 import {
   addBody,
   applyBurn,
@@ -588,7 +588,7 @@ import {
   tickProjectiles,
   UnitType,
   updateTargeting,
-} from '@the-game/shared';
+} from '@orbital-dominion/shared';
 ```
 
 Replace the `Match` interface and add `PendingBurn` + `applyPendingBurns`:
@@ -874,7 +874,7 @@ export function createGameServer(match: Match, port: number): GameServer {
 }
 ```
 
-Note: `packages/server/src/network/protocol.ts` — check whether this file re-exports the shared protocol or defines its own; the import above keeps whatever exists today (`./protocol`). If it re-exports `@the-game/shared`, nothing else to do.
+Note: `packages/server/src/network/protocol.ts` — check whether this file re-exports the shared protocol or defines its own; the import above keeps whatever exists today (`./protocol`). If it re-exports `@orbital-dominion/shared`, nothing else to do.
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -1377,7 +1377,7 @@ export function updateHud(root: HTMLElement, state: HudState): void {
 Imports — extend the existing import lists:
 
 ```ts
-import type { PredictionContext, SimState } from '@the-game/shared';
+import type { PredictionContext, SimState } from '@orbital-dominion/shared';
 import {
   createPredictionContext,
   deserializeState,
@@ -1385,10 +1385,10 @@ import {
   OWNER_NEUTRAL,
   predictTrajectory,
   TICK_RATE,
-} from '@the-game/shared';
+} from '@orbital-dominion/shared';
 ```
 
-From `@the-game/render`, also import `clearTrajectoryVisual`, `createTrajectoryVisual`, `updateBurnArrow`, `updateTrajectoryVisual`.
+From `@orbital-dominion/render`, also import `clearTrajectoryVisual`, `createTrajectoryVisual`, `updateBurnArrow`, `updateTrajectoryVisual`.
 
 From `./input`, also import `beginPlanning`, `cancelPlanning`, `computeBurn`, `createManeuverState`, `updatePlanning`.
 

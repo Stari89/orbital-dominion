@@ -1,4 +1,4 @@
-import type { SerializedSimState } from '@the-game/shared';
+import type { SerializedSimState } from '@orbital-dominion/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { connect, send } from '../../src/network';

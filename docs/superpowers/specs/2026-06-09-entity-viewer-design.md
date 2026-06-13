@@ -25,7 +25,7 @@ A secondary, equally important outcome: the renderer becomes **parameter-driven*
 | Param modeling   | **Discriminated union, shared base**        | Each render-kind carries only its own params (star→luminosity, gas giant→rings, comet→tail); avoids a flat god-object.                              |
 | Taxonomy         | **Render-kinds + presets**                  | 5 render-kind variants (`star`, `terrestrial`, `rocky`, `gasgiant`, `comet`); Desert/Ice/Moon/Asteroid are presets over the shared `rocky` variant. |
 | Output           | **View-only, no persistence**               | Lean V1; no game-facing config schema needed yet.                                                                                                   |
-| Code structure   | **Extract `@the-game/render`**              | The renderer is shared rendering logic, not client-app logic; both client and viewer import it.                                                     |
+| Code structure   | **Extract `@orbital-dominion/render`**      | The renderer is shared rendering logic, not client-app logic; both client and viewer import it.                                                     |
 | UI layout        | **Inspector (fixed left panel) + viewport** | Simplest to build; matches the CRT/terminal vibe; viewport stays unobstructed.                                                                      |
 
 ## Architecture & packages
@@ -35,22 +35,22 @@ Two new workspace packages, plus a mechanical refactor of the existing renderer.
 ```
 packages/
   shared/    (unchanged — pure sim)
-  render/    NEW  @the-game/render   ← renderer extracted from client, made parameter-driven
-  client/    (now imports @the-game/render instead of ./renderer)
+  render/    NEW  @orbital-dominion/render   ← renderer extracted from client, made parameter-driven
+  client/    (now imports @orbital-dominion/render instead of ./renderer)
   server/    (unchanged)
-  viewer/    NEW  @the-game/viewer   ← the standalone tool (Vite app)
+  viewer/    NEW  @orbital-dominion/viewer   ← the standalone tool (Vite app)
 ```
 
-### `@the-game/render`
+### `@orbital-dominion/render`
 
 - Receives the current `client/src/renderer/*` files: `body-shading`, `body-texture`, `body-sprite`, `camera`, `grid`, `interpolation`, `particle-sprite`, and the `index.ts` barrel.
-- Depends on `pixi.js` + `@the-game/shared`. `main` points at `src/index.ts` (raw TS, consumed unbuilt — same convention as `shared`).
-- The client changes its renderer imports from `./renderer` → `@the-game/render`. No other client code moves.
+- Depends on `pixi.js` + `@orbital-dominion/shared`. `main` points at `src/index.ts` (raw TS, consumed unbuilt — same convention as `shared`).
+- The client changes its renderer imports from `./renderer` → `@orbital-dominion/render`. No other client code moves.
 - Existing renderer tests (`client/tests/renderer/*`) move with the code.
 
-### `@the-game/viewer`
+### `@orbital-dominion/viewer`
 
-- A Vite app structured like the client (`vite` dev server, `pixi.js`, depends on `@the-game/render` + `@the-game/shared`).
+- A Vite app structured like the client (`vite` dev server, `pixi.js`, depends on `@orbital-dominion/render` + `@orbital-dominion/shared`).
 - Runs its own minimal in-browser loop: a single-entity Pixi scene, a `ticker` advancing time-based motion (rotation, cloud drift), and a left-panel DOM UI whose controls write into a live `BodyParams` object that drives the renderer.
 - No server, no networking.
 
@@ -200,7 +200,7 @@ The renderer is client-side and not bound by the sim's determinism rules, but bo
 
 Tests use Vitest and mirror `src/` per repo convention.
 
-### `@the-game/render` (the testable core — pure functions)
+### `@orbital-dominion/render` (the testable core — pure functions)
 
 - **Regression lock:** for every existing preset (star, planet, gas giant, desert, ice, moon), `renderBodyPixels(defaultParamsForPreset(preset))` equals the pre-refactor output (RGBA-buffer snapshot). Guarantees the game's look is unchanged by the refactor.
 - **Determinism:** same `BodyParams` → byte-identical buffer.
@@ -209,7 +209,7 @@ Tests use Vitest and mirror `src/` per repo convention.
 - **Silhouette:** `rocky`/`comet` at `lumpiness = 0` ≈ a disc; `lumpiness > 0` carves the expected pixels transparent.
 - Existing renderer tests move over and keep passing.
 
-### `@the-game/viewer` (mostly manual — it's a visual tool)
+### `@orbital-dominion/viewer` (mostly manual — it's a visual tool)
 
 - Unit-test the pure bits only: the `BodyParams` reducer (control edit → new params), preset-switch resetting to defaults, and which controls a given variant exposes.
 - Visuals are verified by **running the tool** and looking.

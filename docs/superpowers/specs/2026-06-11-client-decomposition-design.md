@@ -33,7 +33,7 @@ thin composition root (~100 lines). **No behavior change.**
 ## Non-goals
 
 - No new features, no rendering changes, no networking changes.
-- No changes to `@the-game/shared` or `@the-game/render` beyond what imports require
+- No changes to `@orbital-dominion/shared` or `@orbital-dominion/render` beyond what imports require
   (expected: none).
 - Client-side prediction, delta networking, etc. remain future work.
 

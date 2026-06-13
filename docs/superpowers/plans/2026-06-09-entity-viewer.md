@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a standalone browser tool (`@the-game/viewer`) where artists/testers spawn a single celestial body and live-tweak its rendering parameters, by first extracting the renderer into a shared `@the-game/render` package and making it parameter-driven.
+**Goal:** Build a standalone browser tool (`@orbital-dominion/viewer`) where artists/testers spawn a single celestial body and live-tweak its rendering parameters, by first extracting the renderer into a shared `@orbital-dominion/render` package and making it parameter-driven.
 
-**Architecture:** Extract `client/src/renderer/*` into a new `@the-game/render` workspace package. Rewrite `renderBodyPixels` to take a discriminated-union `BodyParams` (5 render-kinds: star/terrestrial/rocky/gasgiant/comet) instead of deriving look from a kind enum; a `defaultParamsForPreset` factory reproduces today's look (8 presets) so the game is pixel-identical. Then a new Vite app imports `@the-game/render` + `@the-game/shared` and runs an in-browser single-entity scene with a DOM inspector panel.
+**Architecture:** Extract `client/src/renderer/*` into a new `@orbital-dominion/render` workspace package. Rewrite `renderBodyPixels` to take a discriminated-union `BodyParams` (5 render-kinds: star/terrestrial/rocky/gasgiant/comet) instead of deriving look from a kind enum; a `defaultParamsForPreset` factory reproduces today's look (8 presets) so the game is pixel-identical. Then a new Vite app imports `@orbital-dominion/render` + `@orbital-dominion/shared` and runs an in-browser single-entity scene with a DOM inspector panel.
 
 **Tech Stack:** TypeScript (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Pixi.js v8, Vite, Vitest, npm workspaces with TS project references.
 
@@ -21,12 +21,12 @@
 
 ## File Structure
 
-**Phase 1 — extract `@the-game/render`:**
+**Phase 1 — extract `@orbital-dominion/render`:**
 
 - Create `packages/render/package.json`, `packages/render/tsconfig.json`, `packages/render/src/index.ts`
 - Move (git mv) `packages/client/src/renderer/*.ts` → `packages/render/src/*.ts`
 - Move `packages/client/tests/renderer/*` → `packages/render/tests/*`
-- Modify `packages/client/src/main.ts` (import from `@the-game/render`), `packages/client/package.json` (dep), `packages/client/tsconfig.json` (reference), `packages/client/vite.config.ts` (alias)
+- Modify `packages/client/src/main.ts` (import from `@orbital-dominion/render`), `packages/client/package.json` (dep), `packages/client/tsconfig.json` (reference), `packages/client/vite.config.ts` (alias)
 - Modify root `package.json` (typecheck command)
 
 **Phase 2 — parameterize the renderer (all in `packages/render/src`):**
@@ -42,7 +42,7 @@
 - Modify `body-shading.ts` (silhouette via `lumpiness`; `comet` render-kind branch)
 - Modify `presets.ts` (add `asteroid`, `comet` presets)
 
-**Phase 4 — `@the-game/viewer`:**
+**Phase 4 — `@orbital-dominion/viewer`:**
 
 - Create `packages/viewer/{package.json,tsconfig.json,vite.config.ts,index.html}`
 - Create `packages/viewer/src/{main.ts,scene.ts,params-store.ts,panel.ts,controls.ts}`
@@ -51,11 +51,11 @@
 
 ---
 
-# Phase 1 — Extract `@the-game/render`
+# Phase 1 — Extract `@orbital-dominion/render`
 
 > Pure mechanical move. Zero behavior change. The game must look and run identically afterward.
 
-### Task 1: Scaffold the `@the-game/render` package
+### Task 1: Scaffold the `@orbital-dominion/render` package
 
 **Files:**
 
@@ -66,7 +66,7 @@
 
 ```json
 {
-  "name": "@the-game/render",
+  "name": "@orbital-dominion/render",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -78,7 +78,7 @@
   },
   "dependencies": {
     "pixi.js": "^8.6.0",
-    "@the-game/shared": "*"
+    "@orbital-dominion/shared": "*"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
@@ -116,18 +116,18 @@
 - [ ] **Step 3: Install so the workspace symlink is created**
 
 Run: `npm install`
-Expected: completes without error; `node_modules/@the-game/render` symlink exists.
+Expected: completes without error; `node_modules/@orbital-dominion/render` symlink exists.
 
 - [ ] **Step 4: Commit**
 
 ```bash
 git add packages/render/package.json packages/render/tsconfig.json package-lock.json
-git commit -m "chore: scaffold @the-game/render package"
+git commit -m "chore: scaffold @orbital-dominion/render package"
 ```
 
 ---
 
-### Task 2: Move the renderer files into `@the-game/render`
+### Task 2: Move the renderer files into `@orbital-dominion/render`
 
 **Files:**
 
@@ -167,13 +167,13 @@ import { bodyKind, bodyKindFromId, massToRadius, maxTier, nextPow2, selectTier }
 
 - [ ] **Step 4: Point the client at the new package — `packages/client/package.json`**
 
-Add `@the-game/render` to dependencies:
+Add `@orbital-dominion/render` to dependencies:
 
 ```json
   "dependencies": {
     "pixi.js": "^8.6.0",
-    "@the-game/shared": "*",
-    "@the-game/render": "*"
+    "@orbital-dominion/shared": "*",
+    "@orbital-dominion/render": "*"
   },
 ```
 
@@ -187,8 +187,8 @@ export default defineConfig({
   root: __dirname,
   resolve: {
     alias: {
-      '@the-game/shared': resolve(__dirname, '../shared/src'),
-      '@the-game/render': resolve(__dirname, '../render/src'),
+      '@orbital-dominion/shared': resolve(__dirname, '../shared/src'),
+      '@orbital-dominion/render': resolve(__dirname, '../render/src'),
     },
   },
   server: {
@@ -206,10 +206,10 @@ export default defineConfig({
 
 - [ ] **Step 7: Update client imports — `packages/client/src/main.ts`**
 
-Change the two renderer imports (lines ~8–25) from `./renderer` to `@the-game/render`:
+Change the two renderer imports (lines ~8–25) from `./renderer` to `@orbital-dominion/render`:
 
 ```ts
-import type { BodyVisual, InterpolationState, ParticleVisual } from '@the-game/render';
+import type { BodyVisual, InterpolationState, ParticleVisual } from '@orbital-dominion/render';
 import {
   bodyKindFromId,
   createBodyVisual,
@@ -226,7 +226,7 @@ import {
   updateBodyVisual,
   updateGrid,
   updateParticleVisual,
-} from '@the-game/render';
+} from '@orbital-dominion/render';
 ```
 
 Then search the rest of the client for any other `./renderer` import and repoint it:
@@ -255,7 +255,7 @@ Run the server and client (see CLAUDE.md), open `http://localhost:3000`, confirm
 
 ```bash
 git add -A
-git commit -m "refactor: extract renderer into @the-game/render package"
+git commit -m "refactor: extract renderer into @orbital-dominion/render package"
 ```
 
 ---
@@ -873,7 +873,7 @@ vis.sprite.texture = cache.get(/* bodyId */ vis.params.seed, vis.params, tier, 0
 Where the client builds body visuals (around line 86–92), map the sim's numeric kind to a preset and build params:
 
 ```ts
-import { bodyKindFromId, createBodyVisual, defaultParamsForPreset, type Preset } from '@the-game/render';
+import { bodyKindFromId, createBodyVisual, defaultParamsForPreset, type Preset } from '@orbital-dominion/render';
 
 const PRESET_BY_KIND: Record<number, Preset> = {
   0: 'star',
@@ -894,7 +894,7 @@ for (let i = 0; i < sim.bodies.count; i++) {
 }
 ```
 
-Add `defaultParamsForPreset` and `Preset` to the `@the-game/render` import list. The game sets `paramsVersion` to a constant `0` (params never change at runtime).
+Add `defaultParamsForPreset` and `Preset` to the `@orbital-dominion/render` import list. The game sets `paramsVersion` to a constant `0` (params never change at runtime).
 
 - [ ] **Step 4: Typecheck + regression + run the game**
 
@@ -982,7 +982,7 @@ git commit -m "test: cover irregular silhouette + comet nucleus"
 
 # Phase 4 — The viewer app
 
-### Task 9: Scaffold `@the-game/viewer` and render one body
+### Task 9: Scaffold `@orbital-dominion/viewer` and render one body
 
 **Files:**
 
@@ -994,7 +994,7 @@ git commit -m "test: cover irregular silhouette + comet nucleus"
 
 ```json
 {
-  "name": "@the-game/viewer",
+  "name": "@orbital-dominion/viewer",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -1006,8 +1006,8 @@ git commit -m "test: cover irregular silhouette + comet nucleus"
   },
   "dependencies": {
     "pixi.js": "^8.6.0",
-    "@the-game/shared": "*",
-    "@the-game/render": "*"
+    "@orbital-dominion/shared": "*",
+    "@orbital-dominion/render": "*"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
@@ -1052,8 +1052,8 @@ export default defineConfig({
   root: __dirname,
   resolve: {
     alias: {
-      '@the-game/shared': resolve(__dirname, '../shared/src'),
-      '@the-game/render': resolve(__dirname, '../render/src'),
+      '@orbital-dominion/shared': resolve(__dirname, '../shared/src'),
+      '@orbital-dominion/render': resolve(__dirname, '../render/src'),
     },
   },
   server: { port: 3001, open: false },
@@ -1148,8 +1148,8 @@ export default defineConfig({
 
 ```ts
 import { Application, Container, Sprite } from 'pixi.js';
-import type { BodyParams } from '@the-game/render';
-import { BodyTextureCache, selectTier } from '@the-game/render';
+import type { BodyParams } from '@orbital-dominion/render';
+import { BodyTextureCache, selectTier } from '@orbital-dominion/render';
 
 export interface Scene {
   app: Application;
@@ -1204,7 +1204,7 @@ export async function createScene(host: HTMLElement): Promise<Scene> {
 }
 ```
 
-> NOTE: `selectTier`'s second arg is a `BodyKind`; pass `'planet'` so the viewer can reach the 256 cap for all bodies. If `BodyTextureCache`/`selectTier` are not yet exported from `@the-game/render`'s barrel, add them in `packages/render/src/index.ts`.
+> NOTE: `selectTier`'s second arg is a `BodyKind`; pass `'planet'` so the viewer can reach the 256 cap for all bodies. If `BodyTextureCache`/`selectTier` are not yet exported from `@orbital-dominion/render`'s barrel, add them in `packages/render/src/index.ts`.
 
 - [ ] **Step 6: Ensure render barrel exports what the viewer needs**
 
@@ -1218,7 +1218,7 @@ export { BodyTextureCache, getGlowTexture } from './body-texture';
 - [ ] **Step 7: `packages/viewer/src/main.ts` — boot with a default body**
 
 ```ts
-import { defaultParamsForPreset } from '@the-game/render';
+import { defaultParamsForPreset } from '@orbital-dominion/render';
 import { createScene } from './scene';
 
 async function boot(): Promise<void> {
@@ -1247,7 +1247,7 @@ Expected: a shaded planet renders centered on the dark background. **Look at it.
 
 ```bash
 git add -A
-git commit -m "feat: scaffold @the-game/viewer rendering one body"
+git commit -m "feat: scaffold @orbital-dominion/viewer rendering one body"
 ```
 
 ---
@@ -1305,8 +1305,8 @@ Expected: FAIL — module not found.
 - [ ] **Step 3: Implement `packages/viewer/src/params-store.ts`**
 
 ```ts
-import type { BodyParams } from '@the-game/render';
-import { defaultParamsForPreset, type Preset } from '@the-game/render';
+import type { BodyParams } from '@orbital-dominion/render';
+import { defaultParamsForPreset, type Preset } from '@orbital-dominion/render';
 
 export interface Store {
   params: () => BodyParams;
@@ -1423,8 +1423,8 @@ export function group(title: string): HTMLDetailsElement {
 - [ ] **Step 2: `packages/viewer/src/panel.ts` — variant-aware rebuild**
 
 ```ts
-import type { BodyParams } from '@the-game/render';
-import { PRESETS, type Preset } from '@the-game/render';
+import type { BodyParams } from '@orbital-dominion/render';
+import { PRESETS, type Preset } from '@orbital-dominion/render';
 import { checkboxRow, group, rangeRow } from './controls';
 import type { Store } from './params-store';
 
@@ -1598,7 +1598,7 @@ git commit -m "feat: viewer inspector panel with variant-aware controls"
 - [ ] **Step 1: Add a ramp editor to `controls.ts`**
 
 ```ts
-import type { Rgb } from '@the-game/render';
+import type { Rgb } from '@orbital-dominion/render';
 
 const toHex = (c: Rgb): string => '#' + c.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
 const fromHex = (hex: string): Rgb => [

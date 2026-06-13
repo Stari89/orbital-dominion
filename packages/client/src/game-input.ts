@@ -1,7 +1,7 @@
-import type { Camera } from '@the-game/render';
-import { screenToWorld } from '@the-game/render';
-import type { GameState } from '@the-game/shared';
-import { getBurnBudget } from '@the-game/shared';
+import type { Camera } from '@orbital-dominion/render';
+import { screenToWorld } from '@orbital-dominion/render';
+import type { GameState } from '@orbital-dominion/shared';
+import { getBurnBudget } from '@orbital-dominion/shared';
 
 import type { InputState, ManeuverState } from './input';
 import { applySelection, beginPlanning, cancelPlanning, computeBurn, pickParticle, updatePlanning } from './input';

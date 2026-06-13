@@ -1,7 +1,7 @@
-import type { InterpolationState } from '@the-game/render';
-import { createInterpolationState, pushSnapshot } from '@the-game/render';
-import type { GameState, PredictionContext, SimState } from '@the-game/shared';
-import { createPredictionContext } from '@the-game/shared';
+import type { InterpolationState } from '@orbital-dominion/render';
+import { createInterpolationState, pushSnapshot } from '@orbital-dominion/render';
+import type { GameState, PredictionContext, SimState } from '@orbital-dominion/shared';
+import { createPredictionContext } from '@orbital-dominion/shared';
 
 import type { InputState, ManeuverState } from './input';
 import { cancelPlanning } from './input';

@@ -5,8 +5,8 @@ export default defineConfig({
   root: __dirname,
   resolve: {
     alias: {
-      '@the-game/shared': resolve(__dirname, '../shared/src'),
-      '@the-game/render': resolve(__dirname, '../render/src'),
+      '@orbital-dominion/shared': resolve(__dirname, '../shared/src'),
+      '@orbital-dominion/render': resolve(__dirname, '../render/src'),
     },
   },
   server: {

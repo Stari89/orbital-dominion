@@ -14,7 +14,7 @@
 
 - Commit straight to `master`. Typecheck: `cd packages/<pkg> && npx tsc --noEmit`. Test: `... && npx vitest run`.
 - **Do NOT take browser screenshots / read image files** during verification — use `browser_evaluate` to read DOM/pixel data as text, or rely on unit tests.
-- If server `tsc` errors about missing `@the-game/shared` declarations, run `cd packages/shared && npx tsc --declaration --emitDeclarationOnly --noEmitOnError false` first (dist/ is gitignored).
+- If server `tsc` errors about missing `@orbital-dominion/shared` declarations, run `cd packages/shared && npx tsc --declaration --emitDeclarationOnly --noEmitOnError false` first (dist/ is gitignored).
 - Spec: `docs/superpowers/specs/2026-06-07-populate-system-design.md`.
 
 ## File structure
@@ -233,7 +233,7 @@ git commit -m "feat(client): gas-giant + rocky (desert/ice) render kinds"
 
 - [ ] **Step 1: Add failing tests**
 
-In `packages/server/tests/match.test.ts`, add `import { G } from '@the-game/shared';` at the top if not present, and add these `it` blocks inside `describe('createMatch', ...)` (the `bodyIndexById` helper already exists there):
+In `packages/server/tests/match.test.ts`, add `import { G } from '@orbital-dominion/shared';` at the top if not present, and add these `it` blocks inside `describe('createMatch', ...)` (the `bodyIndexById` helper already exists there):
 
 ```ts
 it('has 13 bodies', () => {

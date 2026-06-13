@@ -1,5 +1,5 @@
 {
-  "name": "@the-game/render",
+  "name": "@orbital-dominion/render",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "pixi.js": "^8.6.0",
-    "@the-game/shared": "*"
+    "@orbital-dominion/shared": "*"
   },
   "devDependencies": {
     "typescript": "^5.8.0",

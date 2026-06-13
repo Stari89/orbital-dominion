@@ -1,5 +1,5 @@
-import type { Camera } from '@the-game/render';
-import { panCamera, zoomCamera } from '@the-game/render';
+import type { Camera } from '@orbital-dominion/render';
+import { panCamera, zoomCamera } from '@orbital-dominion/render';
 
 export interface InputState {
   isDragging: boolean;

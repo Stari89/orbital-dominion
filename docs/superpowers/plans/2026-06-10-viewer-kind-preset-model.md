@@ -4,7 +4,7 @@
 
 **Goal:** Restructure the body model into mixin-composed per-kind params (a star has no shading/light) and a kind-grouped preset registry, and give the viewer a two-level kind→preset selection.
 
-**Architecture:** `@the-game/render` gets a mixin-composed discriminated union (`BodyBase · Sunlit · Noisy · Irregular · Ramped`) and a `PRESETS_BY_KIND` registry of kind-default+override presets resolved by `paramsFor(kind, presetId)`, replacing the flat `Preset`/`defaultParamsForPreset`. The client maps sim-kind → `(kind, presetId)`. The viewer store holds `{kind, presetId}` and the panel renders two dropdowns + mixin-driven control groups. The renderer regression test stays green on the SAME hashes (dropping the dead `glow` field and star's unused shading/light changes no pixels).
+**Architecture:** `@orbital-dominion/render` gets a mixin-composed discriminated union (`BodyBase · Sunlit · Noisy · Irregular · Ramped`) and a `PRESETS_BY_KIND` registry of kind-default+override presets resolved by `paramsFor(kind, presetId)`, replacing the flat `Preset`/`defaultParamsForPreset`. The client maps sim-kind → `(kind, presetId)`. The viewer store holds `{kind, presetId}` and the panel renders two dropdowns + mixin-driven control groups. The renderer regression test stays green on the SAME hashes (dropping the dead `glow` field and star's unused shading/light changes no pixels).
 
 **Tech Stack:** TypeScript (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), Pixi.js v8, Vite, Vitest, npm workspaces.
 
@@ -361,10 +361,15 @@ void _kindCheck;
 
 - [ ] **Step 6: Update `packages/client/src/main.ts`** kind→params wiring
 
-Change the `@the-game/render` import to drop `defaultParamsForPreset`/`Preset` and add `paramsFor`/`RenderKind` (keep `bodyKindFromId`, `createBodyVisual`, and the rest). Replace the `PRESET_BY_KIND` map and the params construction:
+Change the `@orbital-dominion/render` import to drop `defaultParamsForPreset`/`Preset` and add `paramsFor`/`RenderKind` (keep `bodyKindFromId`, `createBodyVisual`, and the rest). Replace the `PRESET_BY_KIND` map and the params construction:
 
 ```ts
-import { bodyKindFromId, createBodyVisual, paramsFor, type RenderKind /* …existing… */ } from '@the-game/render';
+import {
+  bodyKindFromId,
+  createBodyVisual,
+  paramsFor,
+  type RenderKind /* …existing… */,
+} from '@orbital-dominion/render';
 
 const PRESET_BY_KIND: Record<number, { kind: RenderKind; presetId: string }> = {
   0: { kind: 'star', presetId: 'main-sequence' },
@@ -473,8 +478,8 @@ Expected: FAIL (signature/behavior mismatch).
 - [ ] **Step 3: Rewrite `packages/viewer/src/params-store.ts`**
 
 ```ts
-import type { BodyParams, RenderKind } from '@the-game/render';
-import { paramsFor, presetsForKind } from '@the-game/render';
+import type { BodyParams, RenderKind } from '@orbital-dominion/render';
+import { paramsFor, presetsForKind } from '@orbital-dominion/render';
 
 export interface Store {
   params: () => BodyParams;
@@ -551,8 +556,8 @@ git commit -m "feat: viewer store with kind+preset selection"
 - [ ] **Step 1: Rewrite `packages/viewer/src/panel.ts`**
 
 ```ts
-import type { BodyParams, RenderKind, SunlitParams } from '@the-game/render';
-import { presetsForKind, RENDER_KIND_LABELS, RENDER_KINDS } from '@the-game/render';
+import type { BodyParams, RenderKind, SunlitParams } from '@orbital-dominion/render';
+import { presetsForKind, RENDER_KIND_LABELS, RENDER_KINDS } from '@orbital-dominion/render';
 
 import { checkboxRow, group, rampRow, rangeRow } from './controls';
 import type { Store } from './params-store';

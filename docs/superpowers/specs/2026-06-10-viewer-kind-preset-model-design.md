@@ -1,6 +1,6 @@
 # Viewer Kind / Preset / Parameter Model — Design Spec
 
-> **Status:** Design approved (brainstorm 2026-06-10). Scope: restructure the Entity Viewer's body model into a two-level **kind → preset** selection, and tighten per-kind parameters so each kind carries only what it uses. Refactors `@the-game/render` (types + preset registry), the client's kind→params wiring, and the viewer (store + panel). Builds on the shipped v1 viewer (`2026-06-09-entity-viewer-design.md`). Realizes Notes 1 & 2 from `entity-viewer-v2-notes.md`.
+> **Status:** Design approved (brainstorm 2026-06-10). Scope: restructure the Entity Viewer's body model into a two-level **kind → preset** selection, and tighten per-kind parameters so each kind carries only what it uses. Refactors `@orbital-dominion/render` (types + preset registry), the client's kind→params wiring, and the viewer (store + panel). Builds on the shipped v1 viewer (`2026-06-09-entity-viewer-design.md`). Realizes Notes 1 & 2 from `entity-viewer-v2-notes.md`.
 
 ## Goal
 
@@ -13,16 +13,16 @@ The renderer's discriminated-union type-safety (hardened in v1) is preserved thr
 
 ## Key decisions (from brainstorm)
 
-| #                | Decision                                   | Choice                                                                                              |
-| ---------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Taxonomy         | Kind dropdown = the 5 **render-kinds**     | `star · terrestrial · rocky · gasgiant · comet` (matches the renderer 1:1)                          |
-| Param strictness | **Type-level (strict)**                    | each kind's variant contains only its real fields; composed via mixins to stay DRY                  |
-| Structure        | **Approach 1 — typed registry**            | composed discriminated union + kind-grouped `PRESETS_BY_KIND`; keeps compile-time type safety       |
-| ECS fit          | **Prefab idiom**                           | entity carries a cheap kind/preset id; heavy params live in the shared registry, not per-entity SoA |
-| D1               | Preset data = **kind-default + overrides** | a preset specifies only its diffs from its kind's defaults                                          |
-| D2               | Preset ids = **stable, sensible strings**  | artist helpers, but named so the game _could_ reference them later (ECS-prefab path)                |
-| D3               | Registry lives in **`@the-game/render`**   | shared by game + viewer                                                                             |
-| Glow             | **Dropped**                                | `BodyParams.glow` is unused by both renderer and viewer (dead field, like `cloudDrift`)             |
+| #                | Decision                                         | Choice                                                                                              |
+| ---------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Taxonomy         | Kind dropdown = the 5 **render-kinds**           | `star · terrestrial · rocky · gasgiant · comet` (matches the renderer 1:1)                          |
+| Param strictness | **Type-level (strict)**                          | each kind's variant contains only its real fields; composed via mixins to stay DRY                  |
+| Structure        | **Approach 1 — typed registry**                  | composed discriminated union + kind-grouped `PRESETS_BY_KIND`; keeps compile-time type safety       |
+| ECS fit          | **Prefab idiom**                                 | entity carries a cheap kind/preset id; heavy params live in the shared registry, not per-entity SoA |
+| D1               | Preset data = **kind-default + overrides**       | a preset specifies only its diffs from its kind's defaults                                          |
+| D2               | Preset ids = **stable, sensible strings**        | artist helpers, but named so the game _could_ reference them later (ECS-prefab path)                |
+| D3               | Registry lives in **`@orbital-dominion/render`** | shared by game + viewer                                                                             |
+| Glow             | **Dropped**                                      | `BodyParams.glow` is unused by both renderer and viewer (dead field, like `cloudDrift`)             |
 
 ## Parameter model (Note 2)
 
@@ -102,7 +102,7 @@ type BodyParams = StarParams | TerrestrialParams | RockyParams | GasGiantParams 
 
 ## Preset registry & resolution (Note 1)
 
-Lives in `@the-game/render`. Presets are **kind defaults + per-preset overrides**.
+Lives in `@orbital-dominion/render`. Presets are **kind defaults + per-preset overrides**.
 
 ```ts
 type RenderKind = 'star' | 'terrestrial' | 'rocky' | 'gasgiant' | 'comet';
@@ -187,4 +187,4 @@ This replaces the v1 flat `PRESET_BY_KIND` map + `defaultParamsForPreset`. Outpu
 - New preset **content** beyond v1 parity (red giant, brown dwarf, neutron, additional terrestrial/gasgiant presets) — a later brainstorm.
 - Rendering/tuning the **glow halo** in the viewer (glow is dropped from params, not added to the viewer).
 - Comet **tail**, **atmosphere** — still deferred.
-- Any change to the authoritative sim (`@the-game/shared`) — this is render/client/viewer only. (A future ECS step could store a preset id per body; not part of this work.)
+- Any change to the authoritative sim (`@orbital-dominion/shared`) — this is render/client/viewer only. (A future ECS step could store a preset id per body; not part of this work.)

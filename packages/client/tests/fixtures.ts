@@ -1,4 +1,4 @@
-import type { SerializedSimState } from '@the-game/shared';
+import type { SerializedSimState } from '@orbital-dominion/shared';
 
 /**
  * Minimal serialized state: bodies with the given kinds (default: one star)

@@ -1,4 +1,4 @@
-import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '@the-game/shared';
+import { OWNER_PLAYER1, OWNER_PLAYER2, UnitType } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { applyPendingBurns, createMatch } from '../src/match';

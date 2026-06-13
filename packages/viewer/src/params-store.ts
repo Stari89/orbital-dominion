@@ -1,5 +1,5 @@
-import type { BodyParams, RenderKind } from '@the-game/render';
-import { paramsFor, presetsForKind } from '@the-game/render';
+import type { BodyParams, RenderKind } from '@orbital-dominion/render';
+import { paramsFor, presetsForKind } from '@orbital-dominion/render';
 
 export interface Store {
   params: () => BodyParams;
