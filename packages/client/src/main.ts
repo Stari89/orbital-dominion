@@ -1,5 +1,5 @@
 import { COLORS } from '@orbital-dominion/render';
-import type { SimState } from '@orbital-dominion/shared';
+import type { SerializedSimState, SimState } from '@orbital-dominion/shared';
 import { deserializeState } from '@orbital-dominion/shared';
 import { Application } from 'pixi.js';
 
@@ -13,14 +13,26 @@ import {
   createManeuverState,
   resolvePauseToggle,
 } from './input';
+import type { LobbyState } from './lobby/lobby-state';
+import { initialLobbyState, lobbyReducer } from './lobby/lobby-state';
+import { createLobbyView } from './lobby/lobby-view';
+import { clearSession, loadSession, saveSession } from './lobby/session-store';
 import { createRenderLoop } from './loop';
+import type { Connection } from './network';
 import { connect, send } from './network';
 import { createScene, rebuildVisuals, reconcileParticleVisuals, setSelectionHighlight } from './scene';
 import type { SnapshotDeps } from './session';
 import { applySnapshot, createSession } from './session';
 import { createHud, createPauseMenu } from './ui';
 
-async function boot(): Promise<void> {
+/** Initialize the Pixi game once a match has started (or been rejoined). */
+async function initGame(
+  conn: Connection,
+  ownerId: number | null,
+  initialState: SerializedSimState,
+  paused: boolean,
+  pausedBy: number,
+): Promise<void> {
   const app = new Application();
   await app.init({
     resizeTo: window,
@@ -39,8 +51,6 @@ async function boot(): Promise<void> {
 
   bindInputHandlers(app.canvas, scene.camera, inputState, getScreenSize);
 
-  const conn = connect('ws://localhost:4000');
-
   const setHighlight = (index: number, on: boolean): void => {
     setSelectionHighlight(scene, index, on);
   };
@@ -58,33 +68,25 @@ async function boot(): Promise<void> {
     clearSelection,
   };
 
-  conn.onJoined = (slot, serializedState, paused, pausedBySlot) => {
-    session.playerSlot = slot;
-    inputState.paused = paused;
-    session.pausedBy = pausedBySlot;
-    applySnapshot(session, maneuver, inputState, deserializeState(serializedState), true, snapshotDeps);
-  };
+  // Seed the initial game state from the start/reconnect payload.
+  session.playerSlot = ownerId ?? 0;
+  inputState.paused = paused;
+  session.pausedBy = pausedBy;
+  applySnapshot(session, maneuver, inputState, deserializeState(initialState), true, snapshotDeps);
 
   conn.onSnapshot = (serializedState) => {
     applySnapshot(session, maneuver, inputState, deserializeState(serializedState), false, snapshotDeps);
   };
-
   conn.onPaused = (by) => {
     inputState.paused = true;
     session.pausedBy = by;
   };
-
   conn.onResumed = () => {
     inputState.paused = false;
     session.pausedBy = 0;
   };
-
   conn.onPauseReleased = () => {
     session.pausedBy = 0;
-  };
-
-  conn.onError = (message) => {
-    console.error(`[network] ${message}`);
   };
 
   // The local pause flag changes only on server messages — the toggle just
@@ -123,6 +125,7 @@ async function boot(): Promise<void> {
       send(conn, { type: 'resume' });
     },
     onQuit: () => {
+      clearSession();
       conn.ws.close();
       location.reload();
     },
@@ -143,4 +146,82 @@ async function boot(): Promise<void> {
   app.ticker.add(createRenderLoop({ scene, session, inputState, maneuver, hudRoot, pauseMenu, getScreenSize }));
 }
 
-void boot();
+/** Lobby-first boot: show the lobby, start the game when a match begins. */
+function boot(): void {
+  const conn = connect('ws://localhost:4000');
+  let lobby = initialLobbyState();
+  let gameStarted = false;
+
+  const view = createLobbyView({
+    onCreate: (name) => {
+      send(conn, { type: 'create', name });
+    },
+    onJoin: (code, name) => {
+      send(conn, { type: 'join', code, name });
+    },
+    onSetRole: (role) => {
+      send(conn, { type: 'set-role', role });
+    },
+    onSetFaction: (faction) => {
+      send(conn, { type: 'set-faction', faction });
+    },
+    onStart: () => {
+      send(conn, { type: 'start' });
+    },
+    onInvite: (targetIndex) => {
+      send(conn, { type: 'invite-spectator', targetIndex });
+    },
+    onAcceptInvite: () => {
+      send(conn, { type: 'accept-invite' });
+    },
+  });
+  document.body.append(view.root);
+
+  const apply = (next: LobbyState): void => {
+    lobby = next;
+    view.render(lobby);
+  };
+
+  const saved = loadSession();
+
+  conn.onRoomCreated = (code, sessionId, ownerId) => {
+    saveSession({ code, sessionId });
+    apply(lobbyReducer(lobby, { type: 'room-created', code, sessionId, ownerId }));
+  };
+  conn.onRoomJoined = (code, sessionId, role, ownerId) => {
+    saveSession({ code, sessionId });
+    apply(lobbyReducer(lobby, { type: 'room-joined', code, sessionId, role, ownerId }));
+  };
+  conn.onLobbyUpdate = (msg) => {
+    apply(lobbyReducer(lobby, { type: 'lobby-update', ...msg }));
+  };
+  conn.onInvited = (fromName) => {
+    apply(lobbyReducer(lobby, { type: 'invited', fromName }));
+    if (confirm(`${fromName} invites you to take over a slot. Accept?`)) send(conn, { type: 'accept-invite' });
+  };
+  conn.onError = (message) => {
+    // A failed reconnect on a fresh load: drop the stale session so the menu shows.
+    if (saved && lobby.screen === 'menu') clearSession();
+    apply(lobbyReducer(lobby, { type: 'error', message }));
+  };
+
+  const enterGame = (ownerId: number | null, state: SerializedSimState, paused: boolean, pausedBy: number): void => {
+    apply(lobbyReducer(lobby, { type: 'game-started', state, ownerId, paused, pausedBy }));
+    if (gameStarted) return; // a reconnect re-enters but the game is already initialized
+    gameStarted = true;
+    void initGame(conn, ownerId, state, paused, pausedBy);
+  };
+  conn.onGameStarted = (ownerId, state, paused, pausedBy) => {
+    enterGame(ownerId, state, paused, pausedBy);
+  };
+  conn.onReconnected = (ownerId, state, paused, pausedBy) => {
+    enterGame(ownerId, state, paused, pausedBy);
+  };
+
+  // Auto-reconnect on reload if we have a stored session.
+  conn.ws.addEventListener('open', () => {
+    if (saved) send(conn, { type: 'reconnect', code: saved.code, sessionId: saved.sessionId });
+  });
+}
+
+boot();
