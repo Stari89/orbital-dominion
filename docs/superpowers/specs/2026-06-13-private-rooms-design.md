@@ -89,10 +89,7 @@ A `Room` owns:
 - `state: 'waiting' | 'playing'`
 - `config: { capacity: number }` — max players (fixed at **2** for this
   feature; the field exists so larger lobbies need no model change).
-- `members: RoomMember[]`, where a member is
-  `{ sessionId: string; name: string; role: 'player' | 'spectator';
-   ownerId: number | null; faction: FactionChoice; team: number | null;
-   connected: boolean; socket: ServerWebSocket | null; disconnectedAt: number | null }`.
+- `members: RoomMember[]`, where a member is `{ sessionId: string; name: string; role: 'player' | 'spectator'; ownerId: number | null; faction: FactionChoice; team: number | null; connected: boolean; socket: ServerWebSocket | null; disconnectedAt: number | null }`.
   - `ownerId` — the sim owner index (`1..capacity`) assigned to players in join
     order; `null` for spectators. (Owner is a `Uint8Array` in the sim, already
     supporting many owners.)
