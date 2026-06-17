@@ -20,6 +20,7 @@ export type Faction = (typeof Faction)[keyof typeof Faction];
 export const UnitType = {
   None: 0,
   Probe: 1,
+  Base: 2,
   CustomShip: 50,
   Monolith: 100,
   Prism: 101,
