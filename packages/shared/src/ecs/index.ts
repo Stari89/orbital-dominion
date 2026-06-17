@@ -1,3 +1,4 @@
+export { applyAnchors } from './anchor';
 export { applyBurn, getBurnBudget } from './burn';
 export * from './combat/index';
 export type { FleetUnit, SpawnAnchor, SpawnFleetParams } from './fleets';
