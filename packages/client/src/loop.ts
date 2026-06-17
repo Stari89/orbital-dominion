@@ -10,7 +10,7 @@ import {
   updateTrajectoryVisual,
 } from '@orbital-dominion/render';
 import type { GameState, SimState } from '@orbital-dominion/shared';
-import { getBurnBudget, OWNER_NEUTRAL, predictTrajectory, TICK_RATE } from '@orbital-dominion/shared';
+import { getBurnBudget, OWNER_NEUTRAL, predictTrajectory, TICK_RATE, UnitType } from '@orbital-dominion/shared';
 
 import type { InputState, ManeuverState } from './input';
 import { computeBurn } from './input';
@@ -117,7 +117,8 @@ export function createRenderLoop(deps: RenderLoopDeps): () => void {
         const pos = getParticlePosition(session.interp, i);
         const activeFlag = state.sim.particles.active[i]!;
         const active = activeFlag === 1;
-        updateParticleVisual(scene.particleVisuals[i]!, pos.x, pos.y, active, scene.camera, screenW, screenH);
+        const isBase = state.unitType[i] === UnitType.Base;
+        updateParticleVisual(scene.particleVisuals[i]!, pos.x, pos.y, active, scene.camera, screenW, screenH, isBase);
       }
     }
 

@@ -1,4 +1,4 @@
-import { deserializeState, getBurnBudget, OWNER_NEUTRAL } from '@orbital-dominion/shared';
+import { deserializeState, getBurnBudget, OWNER_NEUTRAL, UnitType } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
 import { buildHudModel, classifyOwner, createFpsCounter, findStarIndex, tickFps } from '../src/loop';
@@ -42,6 +42,22 @@ describe('classifyOwner', () => {
   it('treats everything non-neutral as enemy for spectators', () => {
     expect(classifyOwner(1, 0)).toBe('enemy');
     expect(classifyOwner(OWNER_NEUTRAL, 0)).toBe('neutral');
+  });
+});
+
+describe('buildHudModel with a base', () => {
+  it('reports a selected base owner and HP', () => {
+    const serialized = makeSerializedState(1);
+    serialized.unitType[0] = UnitType.Base;
+    serialized.hp[0] = 1000;
+    serialized.maxHp[0] = 1000;
+    const state = deserializeState(serialized);
+
+    const hud = buildHudModel(state, 1, 0, 60, null);
+
+    expect(hud.selectedOwner).toBe('yours');
+    expect(hud.selectedHp).toBe(1000);
+    expect(hud.selectedMaxHp).toBe(1000);
   });
 });
 
