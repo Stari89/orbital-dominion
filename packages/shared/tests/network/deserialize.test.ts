@@ -40,6 +40,9 @@ const serializedState: SerializedSimState = {
   projectileDamage: [0, 0],
   projectileLifetime: [0, 0],
   projectileTarget: [-1, -1],
+  anchorBody: [-1, 0],
+  anchorDx: [0, 5],
+  anchorDy: [0, -3],
   time: 12,
   tick: 34,
   players: [
@@ -64,6 +67,11 @@ describe('deserializeState', () => {
     expect(Array.from(state.maxHp)).toEqual([100, 200]);
     expect(Array.from(state.energy)).toEqual([25, 40]);
     expect(Array.from(state.maxEnergy)).toEqual([50, 60]);
+
+    expect(state.anchorBody).toBeInstanceOf(Int32Array);
+    expect(Array.from(state.anchorBody)).toEqual([-1, 0]);
+    expect(Array.from(state.anchorDx)).toEqual([0, 5]);
+    expect(Array.from(state.anchorDy)).toEqual([0, -3]);
 
     expect(state.tick).toBe(34);
     expect(state.players).toEqual([

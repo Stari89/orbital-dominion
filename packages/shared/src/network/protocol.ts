@@ -45,6 +45,9 @@ export interface SerializedSimState {
   projectileDamage: number[];
   projectileLifetime: number[];
   projectileTarget: number[];
+  anchorBody: number[];
+  anchorDx: number[];
+  anchorDy: number[];
   time: number;
   tick: number;
   players: SerializedPlayerState[];
