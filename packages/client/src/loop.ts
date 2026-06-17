@@ -127,7 +127,9 @@ export function createRenderLoop(deps: RenderLoopDeps): () => void {
         ? inputState.selectedParticle
         : null;
 
-    if (selected !== null && state !== null && session.predCtx !== null) {
+    const selectedAnchored = selected !== null && state !== null && state.anchorBody[selected]! >= 0;
+
+    if (selected !== null && state !== null && session.predCtx !== null && !selectedAnchored) {
       // Draw after each predict: the context reuses its points buffer across calls.
       const ballistic = predictTrajectory(session.predCtx, state.sim, selected, 0, 0);
       updateTrajectoryVisual(
