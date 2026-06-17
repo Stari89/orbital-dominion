@@ -1,4 +1,4 @@
-import type { SerializedSimState } from '@orbital-dominion/shared';
+import type { FactionChoice, SerializedSimState, SpawnAnchor } from '@orbital-dominion/shared';
 import {
   addBody,
   applyBurn,
@@ -8,13 +8,10 @@ import {
   Faction,
   findParticleIndexById,
   G,
-  OWNER_PLAYER1,
-  OWNER_PLAYER2,
   processAttacks,
-  spawnEntity,
+  spawnFleet,
   spawnProjectiles,
   stepSimulation,
-  TICK_RATE,
   tickProjectiles,
   UnitType,
   updateTargeting,
@@ -37,7 +34,32 @@ export interface Match {
   /** Slot that paused (1/2); 0 = not paused, or ownership released after the pauser disconnected. */
   pausedBy: number;
   pendingCommands: PendingBurn[];
-  onSnapshot: ((state: SerializedSimState) => void) | null;
+}
+
+/** One player's launch configuration for a match. */
+export interface RosterEntry {
+  ownerId: number;
+  faction: Faction;
+  minerals?: number;
+  drift?: number;
+}
+
+/** Default 1v1 roster — reproduces the original hardcoded Hegemony vs Dominion setup. */
+export const DEFAULT_ROSTER: readonly RosterEntry[] = [
+  { ownerId: 1, faction: Faction.Hegemony, minerals: 500, drift: 200 },
+  { ownerId: 2, faction: Faction.Dominion, minerals: 800, drift: 50 },
+];
+
+/** Factions a player may pick (the Collective uses modular ships — not yet selectable). */
+export const SELECTABLE_FACTIONS: readonly Faction[] = [Faction.Hegemony, Faction.Dominion];
+
+/** Resolve a faction choice; "random" picks from the selectable set via rng. */
+export function resolveFaction(choice: FactionChoice, rng: () => number = Math.random): Faction {
+  if (choice === 'random') {
+    const idx = Math.min(SELECTABLE_FACTIONS.length - 1, Math.floor(rng() * SELECTABLE_FACTIONS.length));
+    return SELECTABLE_FACTIONS[idx]!;
+  }
+  return choice as Faction;
 }
 
 /**
@@ -49,7 +71,7 @@ export function applyPendingBurns(match: Match): void {
   for (const cmd of match.pendingCommands) {
     const idx = findParticleIndexById(match.state.sim, cmd.entityId);
     if (idx === -1) continue;
-    // Owner constants line up with player slots (OWNER_PLAYER1 === 1, OWNER_PLAYER2 === 2).
+    // Player slots are 1-based owner ids; cmd.slot carries the issuing player's ownerId.
     if (match.state.owner[idx] !== cmd.slot) continue;
     if (match.state.unitType[idx]! >= UnitType.Projectile) continue;
     applyBurn(match.state, idx, cmd.dvx, cmd.dvy);
@@ -57,7 +79,7 @@ export function applyPendingBurns(match: Match): void {
   match.pendingCommands.length = 0;
 }
 
-export function createMatch(): Match {
+export function createMatch(roster: readonly RosterEntry[] = DEFAULT_ROSTER): Match {
   const state = createGameState({ maxBodies: 18, maxParticles: 200 });
 
   const STAR_MASS = 3_900_000;
@@ -171,40 +193,26 @@ export function createMatch(): Match {
     });
   }
 
-  // Hegemony fleet near planet (r ~ 90-110 from star)
-  // Monolith 1: slightly ahead of planet in orbit
-  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Monolith, x: planetR + 5, y: 3, vx: 0, vy: planetV });
-
-  // Monolith 2: slightly behind planet
-  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Monolith, x: planetR - 5, y: -3, vx: 0, vy: planetV });
-
-  // Prism: near planet
-  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Prism, x: planetR, y: 8, vx: 0, vy: planetV });
-
-  // Obelisk: stable orbit slightly further out
-  spawnEntity(state, { owner: OWNER_PLAYER1, unitType: UnitType.Obelisk, x: planetR + 15, y: 0, vx: 0, vy: planetV });
-
-  // Dominion fleet — positioned close to Hegemony for immediate combat testing
-  // Frame-A positioned within Monolith range (50 units)
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 40, y: 10, vx: 0, vy: planetV });
-
-  // More Frame-A spread nearby
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 35, y: -5, vx: 0, vy: planetV });
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 20, y: 15, vx: 0, vy: planetV });
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameA, x: planetR + 25, y: -10, vx: 0, vy: planetV });
-
-  // 2 Frame-B close by
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameB, x: planetR + 30, y: 5, vx: 0, vy: planetV });
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameB, x: planetR + 28, y: -8, vx: 0, vy: planetV });
-
-  // 1 Frame-E tanker further back
-  spawnEntity(state, { owner: OWNER_PLAYER2, unitType: UnitType.FrameE, x: planetR + 50, y: 0, vx: 0, vy: planetV });
-
-  // Set up players
-  state.players = [
-    { id: 1, faction: Faction.Hegemony, minerals: 500, drift: 200, alive: true },
-    { id: 2, faction: Faction.Dominion, minerals: 800, drift: 50, alive: true },
+  // Launch anchors per player slot (index = ownerId - 1). Two near-planet
+  // positions ~40 units apart reproduce the original fleet spacing.
+  const SPAWN_POINTS: SpawnAnchor[] = [
+    { x: planetR, y: 0, vx: 0, vy: planetV },
+    { x: planetR + 40, y: 0, vx: 0, vy: planetV },
   ];
+
+  for (const entry of roster) {
+    const anchor = SPAWN_POINTS[entry.ownerId - 1];
+    if (!anchor) throw new Error(`createMatch: no spawn point for ownerId ${entry.ownerId}`);
+    spawnFleet(state, { ownerId: entry.ownerId, faction: entry.faction, anchor });
+  }
+
+  state.players = roster.map((entry) => ({
+    id: entry.ownerId,
+    faction: entry.faction,
+    minerals: entry.minerals ?? 500,
+    drift: entry.drift ?? 100,
+    alive: true,
+  }));
 
   // Pin the system: cancel the net momentum of the massive bodies so the
   // barycenter stays put. Without this the star/planet/moon have non-zero
@@ -230,7 +238,7 @@ export function createMatch(): Match {
     particles.vy[i] = particles.vy[i]! - vcy;
   }
 
-  return { state, paused: false, pausedBy: 0, pendingCommands: [], onSnapshot: null };
+  return { state, paused: false, pausedBy: 0, pendingCommands: [] };
 }
 
 export function serializeState(match: Match): SerializedSimState {
@@ -303,17 +311,4 @@ export function tickMatch(match: Match): void {
   tickProjectiles(match.state, DT);
 
   match.state.tick++;
-
-  if (match.onSnapshot) {
-    match.onSnapshot(serializeState(match));
-  }
-}
-
-export function startMatchLoop(match: Match): () => void {
-  const interval = setInterval(() => {
-    tickMatch(match);
-  }, 1000 / TICK_RATE);
-  return () => {
-    clearInterval(interval);
-  };
 }
