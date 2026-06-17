@@ -1,4 +1,6 @@
 export { applyAnchors } from './anchor';
+export type { SpawnBaseParams } from './base';
+export { canPlaceBaseOn, spawnBase } from './base';
 export { applyBurn, getBurnBudget } from './burn';
 export * from './combat/index';
 export type { FleetUnit, SpawnAnchor, SpawnFleetParams } from './fleets';
