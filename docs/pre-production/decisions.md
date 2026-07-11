@@ -5,3 +5,12 @@ One line per decision, newest last. Format:
 
 - 2026-07-11 — [Charter] — Team runs Option A (phased pipeline with gates) — balances parallel speed, early critique, and creative-director control.
 - 2026-07-11 — [Art] — CRT-radar aesthetic discarded in favor of clean 8/16-bit pixel art — creative director decision.
+- 2026-07-11 — [Gate 1 / Setting] — "The Claim" (frontier gold-rush over Drift) — loosest fit for any-alignment play; tone matches 8/16-bit register; loremaster + ux recommended.
+- 2026-07-11 — [Gate 1 / Scope] — Fusion: macro-RTS structure with kinetic-duel discipline, fleets in the tens (~50–60/player ceiling), 25–35 min matches — legibility and feasibility converge on the same line.
+- 2026-07-11 — [Gate 1 / Alliances] — Lobby-locked teams only, no in-match diplomacy (Vision included) — director chose the strongest version of the simple option; shifting alliances demoted to FFA flavor.
+- 2026-07-11 — [Gate 1 / Time control] — Hard real-time + planning aids; no pause/slow-mo in multiplayer — legacy's pause crutch is impossible with 8 live players; thinking room comes from tools.
+- 2026-07-11 — [Gate 1 / Physics] — Mutual gravity among primaries — DIRECTOR OVERRIDE of architect+gameplay joint rails recommendation; emergent primary-body drama valued over guaranteed symmetry/determinism ease; consequences assigned in 00-vision.md.
+- 2026-07-11 — [Gate 1 / Enemy paths] — Visible enemies show projected arcs, drawn speculative (dashed/dimmed) — honest computable info; counterplay is burns, LOS, sensor denial.
+- 2026-07-11 — [Gate 1 / Elimination] — Remnant fleets fight on after home-base loss, then spectate — dramatic last stands; kingmaking accepted as FFA texture bounded by fuel.
+- 2026-07-11 — [Gate 1 / Fuel] — Fuel-as-cargo is a named pillar with an explicit First Playable cut — logistics is itself an orbital problem; critic forced it out of a parenthesis.
+- 2026-07-11 — [Gate 1 / Factions] — Moderate asymmetry: shared toolkit + doctrine dial + one signature verb; 4 Vision / 3 First Playable; syndicate (sensor-denial) deferred — factions are data, not code; hardest netcode interaction kept out of MVP.
