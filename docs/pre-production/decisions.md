@@ -14,3 +14,4 @@ One line per decision, newest last. Format:
 - 2026-07-11 — [Gate 1 / Elimination] — Remnant fleets fight on after home-base loss, then spectate — dramatic last stands; kingmaking accepted as FFA texture bounded by fuel.
 - 2026-07-11 — [Gate 1 / Fuel] — Fuel-as-cargo is a named pillar with an explicit First Playable cut — logistics is itself an orbital problem; critic forced it out of a parenthesis.
 - 2026-07-11 — [Gate 1 / Factions] — Moderate asymmetry: shared toolkit + doctrine dial + one signature verb; 4 Vision / 3 First Playable; syndicate (sensor-denial) deferred — factions are data, not code; hardest netcode interaction kept out of MVP.
+- 2026-07-11 — [Gate 2] — All four outlines approved by creative director after critic pre-check (zero scope creep, all findings fixed) — Phase 2b parallel drafting begins.

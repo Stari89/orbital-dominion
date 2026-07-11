@@ -1,12 +1,12 @@
-# Pre-Production Status (paused 2026-07-11)
+# Pre-Production Status (updated 2026-07-11)
 
-**Paused at: GATE 2 — outline approval pending with the creative director.**
+**GATE 2 APPROVED — Phase 2b (parallel drafting + critic sign-off loop) in progress.**
 
 ## Where things stand
 
 - Phase 1 (creative direction) complete: `00-vision.md` approved and committed (Gate 1, ten decisions in `decisions.md`).
-- Phase 2a (outlines) complete: all four outlines written, critic pre-checked, all findings fixed and verified on disk, committed. Zero scope creep vs Gate 1 locks.
-- **Next action:** creative director reviews/approves the four outlines (Gate 2). On approval → Phase 2b: all four authors draft in parallel; critic reviews each doc to `SIGN-OFF: <doc>`; then Phase 3 cross-consistency pass and Gate 3.
+- Phase 2a (outlines) complete: all four outlines critic-passed and approved by the creative director at Gate 2.
+- **Now running:** all four authors drafting in parallel; critic reviews each doc until `SIGN-OFF: <doc>`; then Phase 3 cross-consistency pass and Gate 3.
 
 ## How to resume
 
