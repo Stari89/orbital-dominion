@@ -189,7 +189,7 @@ economy runs on **three resources**, chosen so each pays for a distinct strategi
 tension:
 
 - **Drift** — the high-value, contested ore. Finite and unsharable (lore `01`
-  §2.1). It gates the advanced edge: high-grade propellant (below), the syndicate
+  §2.1). It gates the advanced edge: high-grade propellant (below), the Longview Syndicate
   and Vision-tier unit classes, and doctrine upgrades. **Drift extraction is the
   loud one** — it emits the detectable pulse (§3.3). Drift is scarce and
   concentrated, so its deposits are the map's natural contested objectives.
@@ -203,7 +203,7 @@ tension:
   **Propellant is refined, not mined.** A refinery converts minerals into
   standard-grade propellant; a **Drift-boosted high grade** (higher specific
   impulse → more delta-v per unit mass) is available to those willing to spend
-  scarce Drift on it, and is the fiction/mechanics basis for the cult's thrust
+  scarce Drift on it, and is the fiction/mechanics basis for the Lambent's thrust
   advantage (§5.5). Propellant is then physically shipped to the front.
 
 The strategic spine this creates: **you must mine Drift to stay competitive on
@@ -251,7 +251,7 @@ Mechanical detail this section owns:
   drifts (§2.10): a shadow that hides you now opens later as bodies move, and an
   observer can reposition to buy the angle. Occluded mining buys time and forces
   the enemy to work for line of sight; it is not permanent silence.
-- **Interaction with sensor denial (Vision).** The syndicate's denial doctrine
+- **Interaction with sensor denial (Vision).** The Longview Syndicate's denial doctrine
   (§5.6) can locally suppress or spoof pulse detection within its physical jamming
   zone — a Vision-tier interaction, deferred with the faction.
 
@@ -286,14 +286,14 @@ impossible, not merely inefficient: the ceiling is a hard invariant enforced in
 the entity model (architecture doc §5.1), so there is no build order that puts
 more than the per-player cap of live units on the board. Within that cap, the
 economy decides *what mix* you field and *how fast you replace losses* — which is
-precisely the axis the hauler doctrine competes on (§5.4). Production is
+precisely the axis the Grubstake doctrine competes on (§5.4). Production is
 **local**: units are built at a structure and must physically transit to where
 they are needed, so *where* you build matters as much as *what*.
 
 **3.6 Tech and upgrades (Vision).** A shared-shape tech progression: all factions
 climb the same structure, and the doctrine dial (§5.2) tunes the numbers rather
 than granting different trees. Tech gates access to Vision-tier unit classes
-(missiles, point defense, the syndicate) and to doctrine upgrades bought with
+(missiles, point defense, the Longview Syndicate) and to doctrine upgrades bought with
 Drift. **Tech is deferred from First Playable** (decided — Part II): doctrine
 dials plus base units carry FP balance, so the core loop is validated without
 tech-tree confounds. Progression depth and the upgrade-application model
@@ -460,16 +460,17 @@ Identity lives in *where a faction sits on these axes* plus its one verb — nev
 separate subsystem, never a unique resource or a parallel tech tree. This is what
 keeps four factions balanceable and mirror-safe. **Motion is a sixth expression
 of the same dial**, not an extra knob: a faction's thrust/efficiency/mass values
-*produce* its motion signature (engineers = long smooth coasts and rare efficient
-burns; haulers = slow ballistic wallow with frequent small corrections; cult =
-hard darting high-thrust burns and sharp re-vectors; syndicate = a **patient
+*produce* its motion signature (the Trammel Guild = long smooth coasts and rare
+efficient burns; Grubstake = slow ballistic wallow with frequent small
+corrections; the Lambent = hard darting high-thrust burns and sharp re-vectors;
+the Longview Syndicate = a **patient
 lurker** — mostly holding, sparse precise long-range burns, deliberate late
 repositioning; low mass makes the precise burns *possible*, but the posture is
 patient, not twitchy). This is the three-way identity lock with ux (`04` §4, OQ7 —
 legibility) and lore (`01` §4.3 — fiction); gameplay confirms these profiles read
 consistently with the dial values above.
 
-**5.3 The austere engineers — patient / logistics (First Playable).** Delta-v
+**5.3 The Trammel Guild — patient / logistics (First Playable).** Delta-v
 ascetics: the largest reserves, the best fuel efficiency, the least tolerance for
 waste. They win by reading the field better and paying less to act on it.
 **Signature verb: *lay a flight-plan*** (in-fiction *"scribe an arc"* — lore `01`
@@ -480,46 +481,46 @@ near-zero only on **slingshot-dominated solutions**, where gravity already
 supplies most of the delta-v and the discount covers the remainder. **Input
 mapping (ux `04` §6):** this **reuses the planned-transfer / destination-
 designation gesture** every faction has — the player designates a destination
-exactly as normal; the engineer difference is that the solver returns a cheaper
+exactly as normal; the Guild difference is that the solver returns a cheaper
 multi-arc solution (including gravity-assist legs others would pay full price for)
 at that discount. **No new input mode.** Identity leans on efficient-transfer mastery, not Lagrange fortresses
 (§2.8, lore `01` §3.2). The counterplay: a flight-plan is a long, readable coast
-(§2.4), so a scouted engineer transfer can be pre-positioned against.
+(§2.4), so a scouted Guild transfer can be pre-positioned against.
 
-**5.4 The industrial haulers — mass / attrition (First Playable).** Cheap,
+**5.4 Grubstake Haulage — mass / attrition (First Playable).** Cheap,
 salvage-built, expendable hulls. Crucially this is **economic mass, not numeric
-mass**: haulers sit under the **same uniform per-player unit ceiling** as everyone
+mass**: Grubstake sits under the **same uniform per-player unit ceiling** as everyone
 (raising N would raise every client's sim and bandwidth cost — a hard invariant,
 architecture doc §5.1). They win by **cheaper units, faster replacement, and
 attrition throughput** — churning losses back onto the board faster than an
 opponent can, not by having more units on the board at once. **Signature verb:
 *dump expendable bodies*** (in-fiction *"cut 'em loose"* — lore `01` §4.2) —
 rapid, cheap deployment of a batch of hulls toward a rally point. **Input mapping (ux `04` §6):** **reuses the deploy-to-rally
-gesture** (drag a destination from a production source); the hauler difference is
+gesture** (drag a destination from a production source); the Grubstake difference is
 throughput — lower cost and shorter build time per hull within the ceiling. **No
 new input mode.** Anti-deathball incentives (§6.4, ux peak-local-density) prevent
 this from becoming one-orbit stacking: cheap hulls concentrated in a single
 contested zone hit the local-density cap (§4.2) and gain nothing from further
-massing, so haulers are pushed to apply attrition across *fronts and time*, not in
+massing, so Grubstake is pushed to apply attrition across *fronts and time*, not in
 a single ball.
 
-**5.5 The Drift-cult — high-thrust strike (First Playable).** The highest raw
+**5.5 The Lambent — high-thrust strike (First Playable).** The highest raw
 thrust in the game, bought by burning **high-grade, Drift-boosted propellant**
 (§3.1) — at a cost in instability/heat and in being **loud on sensors** (their
 thrust signature and Drift use tie to §3.3's economy-vs-concealment tension).
 **Signature verb: *rapid powered re-vector*** (in-fiction *"the Rapture"* —
 lore `01` §4.2) — a single high-thrust course change of a magnitude other factions
-cannot match, letting the cult reach a target or escape a trap on a timescale
+cannot match, letting the Lambent reach a target or escape a trap on a timescale
 nobody else can. **Input mapping (ux `04` §6):** **reuses the burn-by-drag
-gesture** exactly — same drag-to-set-a-burn input; the cult difference is a raised
+gesture** exactly — same drag-to-set-a-burn input; the Lambent difference is a raised
 magnitude cap on that single impulse. The **one new visual affordance** any FP
-signature verb needs is the cult's **heat meter** — an exception-style HUD readout
+signature verb needs is the Lambent's **heat meter** — an exception-style HUD readout
 (ux `04` §9, hosted in ux's exception-signaling set; the gesture itself is ux `04`
 §6) showing accumulated thrust risk, so the "burn hot and pay for it" trade is felt. Over-using the re-vector overheats and
 penalizes the unit (temporary thrust lockout / damage — tuning TBD), keeping the
 verb a spike, not a spam.
 
-**5.6 The syndicate — precision / sensor-denial (deferred 4th, Vision).**
+**5.6 The Longview Syndicate — precision / sensor-denial (deferred 4th, Vision).**
 Fragile, surgical, information-warfare doctrine: the lowest mass and HP, the
 longest sensor and strike reach, and a signature built on **denying the enemy
 information**. Its verb (area sensor denial / extreme-range precision strike) is
@@ -534,7 +535,7 @@ Vision (Part III).
 **5.7 Faction fairness rules.** Mirror matches must be balanced (identical
 doctrine on both sides is the balance baseline). The doctrine dial must keep
 factions **non-hard-countering**: they express *preference and emergent synergy*
-(an engineer + hauler team's efficient logistics feeding a hauler's attrition is a
+(a Trammel Guild + Grubstake team's efficient logistics feeding Grubstake's attrition is a
 real, discovered combination), **not a rock-paper-scissors matrix** where faction
 A auto-beats faction B. Ownership color is a **separate per-player channel** from
 faction palette (`00-vision` §Factions; ux `04` §8; lore `01` §4.3) — faction
@@ -713,7 +714,7 @@ per-faction** — every faction fields the same role set.
 | **sensor picket** | FP | unit | Scout / mobile sensor-coverage unit; extends fog-of-war vision and pulse-detection reach (§4.6). |
 | **interceptor (PD craft)** | Vision | unit | Point defense vs. missiles; arrives *with* missiles (§4.5). |
 | **missile craft** | Vision | unit | Guided-missile combatant (§4.1). |
-| **denial craft** | Vision | unit | Syndicate sensor-denial/jammer; deferred for netcode trust (§5.6). |
+| **denial craft** | Vision | unit | Longview Syndicate sensor-denial/jammer; deferred for netcode trust (§5.6). |
 
 **First Playable combat roster = two hull roles** (strike craft + lance craft),
 both faction-agnostic and doctrine-tuned — this is what exercises the two signature
@@ -736,7 +737,7 @@ gravity board with fuel logistics and elimination.** Marked in/out per system.
 - **Economy (IN):** the three-resource model — **Drift + minerals + propellant**
   (§3.1, resolved) — mine sites/extractors, depletion-driven expansion, refineries
   producing propellant, and the **Drift extraction pulse** (§3.3). High-grade
-  Drift-boosted propellant IN (it is the cult's thrust basis).
+  Drift-boosted propellant IN (it is the Lambent's thrust basis).
 - **Fuel-as-cargo (PARTIAL — explicit cut):** forward **depots** and shipped
   propellant **IN**; **full tanker micromanagement DEFERRED** (depots without
   tanker micro first — `00-vision` §Locked decisions). The role name "tanker"
@@ -749,9 +750,9 @@ gravity board with fuel logistics and elimination.** Marked in/out per system.
   fog of war + LOS, scouted speculative enemy arcs, and siege/home-base assault
   (§4.7). **Deferred to Vision:** **missiles and point defense — together** (PD
   needs missiles to counter).
-- **Factions (IN):** **3 — engineers, haulers, Drift-cult** — with doctrine dials
+- **Factions (IN):** **3 — the Trammel Guild, Grubstake Haulage, the Lambent** — with doctrine dials
   and their signature verbs (§5.3–5.5), each verb reusing an existing input
-  gesture. **Deferred:** the syndicate and all sensor-denial (§5.6).
+  gesture. **Deferred:** the Longview Syndicate and all sensor-denial (§5.6).
 - **Tech (DEFERRED):** decided — **no tech tree in First Playable.** Doctrine
   dials plus base units carry FP balance, so the core loop is validated without
   tech-tree confounds (§3.6).
@@ -797,15 +798,15 @@ resolved in this draft are recorded as such.
    (edge vs. interior — a strategy lever, not a fairness gap); interleaved =
    Vision variety. No residual blockers.
 4. **Mass-doctrine particle budget (§5.4).** The exact uniform per-player unit cap
-   and hauler cost/replacement tuning within it. **Co-owned with architect**
-   (architecture doc §5.1). Residual: the concrete N and hauler cost/build-time
+   and Grubstake cost/replacement tuning within it. **Co-owned with architect**
+   (architecture doc §5.1). Residual: the concrete N and Grubstake cost/build-time
    multipliers.
 5. **Signature-verb specs (§5.3–5.6) — RESOLVED & CONFIRMED for the 3 FP
-   factions.** Each FP verb specced and mapped to an existing gesture (engineers →
-   planned-transfer; haulers → deploy-to-rally; cult → burn-by-drag + heat meter);
+   factions.** Each FP verb specced and mapped to an existing gesture (Guild →
+   planned-transfer; Grubstake → deploy-to-rally; Lambent → burn-by-drag + heat meter);
    **ux confirmed all three fit their input model** (`04` §6; heat meter hosted in
    ux `04` §9), and lore supplied in-fiction names (§5.3–5.5). None violate the
-   no-single-unit-dependency or netcode-trust rules. Residual: the syndicate verb,
+   no-single-unit-dependency or netcode-trust rules. Residual: the Longview Syndicate verb,
    specced when the faction graduates from Vision.
 6. **Projectile budget derivation (§4.2) — RESOLVED & LOCKED.** Local
    concurrent-density cap. Architect locked bandwidth as *not* binding (kinetic

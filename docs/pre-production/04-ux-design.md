@@ -328,21 +328,22 @@ deliberate rather than frantic.
 First Playable signature verbs map onto a gesture already in the grammar above; no
 verb forces a new input mode (confirmed with gameplay `02` §5.3–5.5):
 
-- **Engineers — *lay a flight-plan*** reuses **planned transfer**. The input is the
-  same "transfer to target body/orbit" everyone has; the faction difference is that
-  the solver returns a cheaper multi-arc (including a slingshot leg) at a fuel
-  discount — a doctrine bonus on the shared verb, not a new gesture.
-- **Haulers — *dump expendable bodies*** reuses **deploy-to-rally**. Same
-  build-and-rally input; the faction difference is throughput (cheaper, faster
-  churn within the same unit ceiling).
-- **Cult — *rapid powered re-vector*** reuses **burn-by-drag** exactly. Same
-  drag-to-burn; the faction difference is a raised magnitude cap on a single
-  impulse, with a **heat/risk meter** as feedback.
+- **The Trammel Guild** (engineers) — ***lay a flight-plan*** reuses **planned
+  transfer**. The input is the same "transfer to target body/orbit" everyone has;
+  the faction difference is that the solver returns a cheaper multi-arc (including a
+  slingshot leg) at a fuel discount — a doctrine bonus on the shared verb, not a new
+  gesture.
+- **Grubstake Haulage** (haulers) — ***dump expendable bodies*** reuses
+  **deploy-to-rally**. Same build-and-rally input; the faction difference is
+  throughput (cheaper, faster churn within the same unit ceiling).
+- **The Lambent** (Drift-cult) — ***rapid powered re-vector*** reuses
+  **burn-by-drag** exactly. Same drag-to-burn; the faction difference is a raised
+  magnitude cap on a single impulse, with a **heat/risk meter** as feedback.
 
-The **only new visual affordance** any of them needs is the cult's heat meter,
+The **only new visual affordance** any of them needs is the Lambent's heat meter,
 which is an exception-style HUD readout and lives in §9 — not a new input mode. The
-syndicate's sensor-denial verb is deferred with the faction (Vision-tier), so its
-input cost is out of First Playable.
+Longview Syndicate's sensor-denial verb is deferred with the faction (Vision-tier),
+so its input cost is out of First Playable.
 
 ### 7. Planning aids (the no-pause toolkit)
 
@@ -386,20 +387,20 @@ few-pixel scale.** The answer, locked in `00-vision.md` §Factions, is that
 
 How faction reads at few-pixel scale, by example:
 
-- **The Drift-cult** carries a **fixed intrinsic emission** (the sacred Drift glow,
-  loremaster `01` §3.4/§7.6) that the ownership tint *never recolors* — the glow is
-  a faction signal, the outline still carries ownership. The emission is a **cool
-  blue-violet-white core** (locked, loremaster `01` §7.6/§4.3 — biased cool for
+- **The Lambent** (Drift-cult) carries a **fixed intrinsic emission** (the sacred
+  Drift glow, loremaster `01` §3.4/§7.6) that the ownership tint *never recolors* —
+  the glow is a faction signal, the outline still carries ownership. The emission is
+  a **cool blue-violet-white core** (locked, loremaster `01` §7.6/§4.3 — biased cool for
   maximum margin from the reddish-purple owner slot): it reads on the *brightness /
   bloom* dimension rather than as a hull hue, which is why it never collides with
   an ownership tint even for the reddish-purple owner — bloom and saturated-outline
   are different visual channels. Reserved out of the 8 ownership hues (OQ4,
   co-decided with loremaster).
-- **The industrial haulers** read as a **fat, asymmetric silhouette with a smoke
-  plume**; grime and detail are close-up rewards only, never legibility carriers at
-  icon scale (loremaster `01` §3.3).
-- **The austere engineers** read as a **clean, angular, symmetric silhouette** with
-  long efficient coasts (loremaster `01` §3.2).
+- **Grubstake Haulage** (industrial haulers) reads as a **fat, asymmetric
+  silhouette with a smoke plume**; grime and detail are close-up rewards only, never
+  legibility carriers at icon scale (loremaster `01` §3.3).
+- **The Trammel Guild** (austere engineers) reads as a **clean, angular, symmetric
+  silhouette** with long efficient coasts (loremaster `01` §3.2).
 
 **Motion-signature spec (§4, three-way lock — OQ7).** Motion is a genuine identity
 channel at pixel scale, specified as legibility-testable profiles that unify
@@ -409,10 +410,10 @@ dial-consistency check with gameplay rides the doctrine values in `02` §5.2:
 
 | Faction | Coast : burn | Burn / plume | Arc shape | Turn rate | Reads as |
 | --- | --- | --- | --- | --- | --- |
-| Engineers (patient/logistics) | mostly coasting | rare, short, clean, cool plume | shallow, efficient | smooth | gliding |
-| Haulers (mass/attrition) | coasting w/ frequent tiny corrections | frequent short smoky puffs | ballistic, wallowing | sluggish | lumbering |
-| Cult (high-thrust strike) | bursty | hard, long, bright emissive plume | sharp, darting | fast re-vector | lunging |
-| Syndicate (precision, *Vision*) | mostly holding, sparse precise burns | short, tight, precise | long-range, patient repositioning (repositions late) | deliberate | lurking |
+| Trammel Guild (engineers, patient/logistics) | mostly coasting | rare, short, clean, cool plume | shallow, efficient | smooth | gliding |
+| Grubstake Haulage (haulers, mass/attrition) | coasting w/ frequent tiny corrections | frequent short smoky puffs | ballistic, wallowing | sluggish | lumbering |
+| The Lambent (cult, high-thrust strike) | bursty | hard, long, bright emissive plume | sharp, darting | fast re-vector | lunging |
+| Longview Syndicate (precision, *Vision*) | mostly holding, sparse precise burns | short, tight, precise | long-range, patient repositioning (repositions late) | deliberate | lurking |
 
 **Relationship layer is static per match.** Because teams are lobby-locked
 (`00-vision.md` §Locked decisions), ally / enemy / neutral is a **fixed skin over
@@ -446,10 +447,10 @@ this is *how ~50 units per player stays legible*:
   and damaged states surface *themselves* as on-board badges and alerts (§7)
   without the player hunting for them. A healthy fleet is quiet; a fleet in trouble
   announces itself. This is the mechanism that keeps a full board from becoming a
-  wall of gauges. The **cult's heat/risk meter** (feedback for its *rapid
+  wall of gauges. The **Lambent's heat/risk meter** (feedback for its *rapid
   re-vector* verb, gameplay `02` §5.5) is exactly this kind of readout: a
-  faction-specific exception gauge that appears on a cult unit only while it is hot,
-  reusing the same push-when-relevant treatment — the single new affordance the
+  faction-specific exception gauge that appears on a Lambent unit only while it is
+  hot, reusing the same push-when-relevant treatment — the single new affordance the
   First Playable signature verbs require (§6).
 - **Emitter feedback** for the extraction pulse (§3a) lives here: while you are
   mining, the HUD shows your current broadcast loudness/radius, so the
@@ -646,7 +647,7 @@ redundant non-hue cue**:
   | 8 | Warm neutral | — (replaces black) | `#CBBBA0` | hexagon |
 
   The set is co-validated with loremaster `01` so faction sprite palettes never read
-  as an owner tint, and the cult's hot white-violet emission (§8) stays on the
+  as an owner tint, and the Lambent's hot white-violet emission (§8) stays on the
   brightness/bloom dimension, clear of all eight owner hues — including slot 7,
   which is a saturated outline/banner tint rather than a bloom.
 - **Enemy paths** are distinguished by **dashed + dimmed** (§5), a pattern cue, not
@@ -669,9 +670,9 @@ the netcode-sensitive or high-polish surfaces.
 
 **In scope:**
 
-- **3 factions** (engineers, haulers, cult) with the silhouette + material + motion
-  identity and the ownership-color split (§8), including the motion-signature
-  profiles (§8 table).
+- **3 factions** — the Trammel Guild (engineers), Grubstake Haulage (haulers), the
+  Lambent (cult) — with the silhouette + material + motion identity and the
+  ownership-color split (§8), including the motion-signature profiles (§8 table).
 - **System ↔ tactical zoom** with basic fleet-marker abstraction (§2), including
   density-driven collapse in the hot zone (§11).
 - **Selective path display** (§5): own paths authoritative/solid, enemy paths
@@ -692,9 +693,9 @@ the netcode-sensitive or high-polish surfaces.
 - **Combat readability** (§11) with the co-derived hot-zone budget (~150 icons/
   region: ≤~50 clickable units + ~100 projectiles) and the projectile lightweight
   class (kinetic particles only; energy is hitscan).
-- **Signature-verb inputs** (§6) reusing existing gestures — engineers on planned
-  transfer, haulers on deploy-to-rally, cult on burn-by-drag — with the cult heat
-  meter as the one added exception readout.
+- **Signature-verb inputs** (§6) reusing existing gestures — the Trammel Guild on
+  planned transfer, Grubstake Haulage on deploy-to-rally, the Lambent on
+  burn-by-drag — with the Lambent heat meter as the one added exception readout.
 - **Home bases, siege states, remnant last-stand, spectate transition** (§12).
 - **Screens:** lobby (team lock + faction pick with doctrine/verb telegraph), match
   HUD, spectator view, victory/defeat (§13).
@@ -704,7 +705,7 @@ the netcode-sensitive or high-polish surfaces.
 
 **Deferred to Vision:**
 
-- The **syndicate** faction and any **sensor-denial UI** (gated with the mechanic,
+- The **Longview Syndicate** faction and any **sensor-denial UI** (gated with the mechanic,
   netcode-sensitive).
 - **Polished multi-tier fleet abstraction** and advanced label declutter beyond the
   basic marker collapse.
@@ -763,7 +764,7 @@ their current status.
    hues; the one near-neighbor, Grubstake's rust material, is held **desaturated
    brown/ochre** and lives on close-up hull-fill only while ownership rides
    outline/banner/glyph at icon scale, so they never compete on the same channel at
-   the same scale (loremaster `01` §7.6); (b) cult emission locked **cool blue-
+   the same scale (loremaster `01` §7.6); (b) Lambent emission locked **cool blue-
    violet-white** (biased cool for max margin), confirmed clear of the two blues and
    the reddish-purple on value + saturation + the bloom dimension. *Remaining: a
    single implementation-time range-check of the 8 hexes against the real starfield;
@@ -775,29 +776,37 @@ their current status.
    `02` §3.4 fuel model.**
 
 6. **Signature-verb inputs (OQ6) — RESOLVED (First Playable).** All three FP
-   signature verbs reuse an existing gesture, no new input mode: engineers'
-   *lay-a-flight-plan* on planned transfer, haulers' *dump expendable bodies* on
-   deploy-to-rally, cult's *rapid re-vector* on burn-by-drag; the only added
-   affordance is the cult heat meter, an exception-style HUD readout (§6, §9).
-   Confirmed with gameplay `02` §5.3–5.5. *Status: locked for FP; syndicate verb
-   deferred to Vision with the faction.*
+   signature verbs reuse an existing gesture, no new input mode: the Trammel Guild's
+   *lay-a-flight-plan* on planned transfer, Grubstake Haulage's *dump expendable
+   bodies* on deploy-to-rally, the Lambent's *rapid re-vector* on burn-by-drag; the
+   only added affordance is the Lambent heat meter, an exception-style HUD readout
+   (§6, §9). Confirmed with gameplay `02` §5.3–5.5. *Status: locked for FP; the
+   Longview Syndicate verb deferred to Vision with the faction.*
 
 7. **Motion-signature spec (OQ7) — RESOLVED (three-way lock closed).** The §8
-   table is confirmed by all three: loremaster `01` §4.3 (fiction; syndicate row
-   set to patient "lurks at range / repositions late" per their canon) and gameplay
-   `02` §5.2 (motion framed as a direct expression of the doctrine dial, citing this
-   OQ7 + lore §4.3). *Status: locked and consistent across 01/02/04.*
+   table is confirmed by all three: loremaster `01` §4.3 (fiction; the Longview
+   Syndicate row set to patient "lurks at range / repositions late" per their canon)
+   and gameplay `02` §5.2 (motion framed as a direct expression of the doctrine
+   dial, citing this OQ7 + lore §4.3). *Status: locked and consistent across
+   01/02/04.*
 
 8. **Enemy-path honesty (OQ8).** Exactly how "speculative" is drawn so players never
    over-trust a dashed enemy arc, including its decay curve as scouting data ages.
    **Depends on gameplay `02` §4.6 scouting/fog state model.**
 
-9. **Extraction-pulse visualization (OQ9).** The concrete emitter-loudness readout
-   and the detector-ping treatment (radius, intensity, time-decay, distinctness from
-   a normal sensor contact). **Visualization owned here; mechanic depends on gameplay
-   `02` §3.3.** *One spec input is gated: whether the pulse is body-occluded (like
-   line-of-sight) or propagates through bodies is a gameplay ruling (critic filed it
-   as gameplay's G1); the detector-ping's occlusion behavior waits on that ruling.*
+9. **Extraction-pulse visualization (OQ9) — occlusion input RESOLVED; concrete
+   numbers residual.** The concrete emitter-loudness readout and the detector-ping
+   treatment (radius, intensity, time-decay, distinctness from a normal sensor
+   contact). **Visualization owned here; mechanic depends on gameplay `02` §3.3.**
+   *The gated spec input has landed: the pulse is **range-limited AND
+   occlusion-respecting** — a celestial body between emitter and observer blocks it
+   exactly as it blocks line-of-sight (gameplay `02` §3.3/§4.6, architect `03` §6.2).
+   The detector ping therefore renders only where a friendly sensor is both within
+   pulse radius and has unoccluded LOS, and a contact that vanishes as a body drifts
+   between it and the observer reads as occlusion (§3a), not silence. Residual is
+   balancing-only: the radius-per-rate curve, ping cadence/intensity, decay time, and
+   the exact shape/behavior distinctness treatment (§16), all pending gameplay's
+   number pass.*
 
 10. **Ambient transfer-window cost (OQ10 — §3, §7) — RESOLVED.** Architect `03`
     §9.2 (iv) confirms the ambient body-pair window overlay is **always-on**,

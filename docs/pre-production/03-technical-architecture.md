@@ -384,7 +384,7 @@ This is an **owned prototype spike** (§12). Outcomes:
   gravity assists) carries the game regardless.
 
 Lagrange staging is Vision-tier and gated on this spike; First Playable depends
-on none of it. The engineers' Lagrange-fortress flavor (lore `01` §3.2) is
+on none of it. The Trammel Guild's Lagrange-fortress flavor (lore `01` §3.2) is
 explicitly a grace note, not their identity, for the same reason.
 
 ## 4. Entity and data model
@@ -416,7 +416,13 @@ mirror matches are free. This is the architect-verified guarantee behind the
 document guarantees only that they can be expressed as data over the shared
 particle store without special-casing the engine.
 
-The syndicate's signature verb (area sensor-denial) is the one exception that
+**Faction final names** (locked in lore `01` §4.2; this doc uses the canon names
+throughout, with the old working handles noted here only as a cross-reference to
+gameplay/lore): **Trammel Guild** = engineers,
+**Grubstake Haulage** = haulers, **the Lambent** = Drift-cult, **Longview
+Syndicate** = syndicate (deferred 4th).
+
+The Longview Syndicate's signature verb (area sensor-denial) is the one exception that
 would touch the engine rather than the data — it needs per-client state
 withholding and decloak reconciliation (§6.3) — which is exactly why it is
 deferred out of First Playable.
@@ -439,7 +445,7 @@ we note exactly where it slots in.
 **~50–60 units/player, ≤~600 total live particles, is a hard invariant, not a
 tuning target.** It is simultaneously the ux legibility line and the
 architect's CPU-and-bandwidth line — the two converge on the same number, which
-is why it holds. Crucially, **no faction may raise N.** The industrial haulers'
+is why it holds. Crucially, **no faction may raise N.** Grubstake Haulage's
 mass/attrition identity is **economic, not numeric**: cheaper hulls, faster
 replacement, more expendable throughput, under the *same* simultaneous cap as
 everyone else (gameplay `02` §5.4; lore `01` §3.3). If any faction could raise N
@@ -579,7 +585,7 @@ decays.
 ### 6.3 Forward-compatibility for sensor denial (deferred)
 
 The visibility system is designed so a unit can later be **withheld or degraded
-per-client** — the syndicate's stealth/jamming (gameplay `02` §5.6; lore `01`
+per-client** — the Longview Syndicate's stealth/jamming (gameplay `02` §5.6; lore `01`
 §3.5). Because the server already computes and sends *only* each client's visible
 set (§7.3), withholding is a natural extension of the existing filter. The
 genuinely hard part, deliberately deferred, is **decloak reconciliation against
@@ -705,7 +711,7 @@ tolerance ε.* Two distinct things can break it, and only one is a bug:
 2. **Contingency (the unit may burn).** A coasting arc is only honest *while the
    unit coasts*. Own units the player is actively planning are shown as
    authoritative because the player controls their burns; **enemy arcs are drawn
-   speculative** (dashed/dimmed, `00-vision.md` §Enemy paths; ux `04` §5) because
+   speculative** (styled per ux `04` §5; `00-vision.md` §Enemy paths) because
    the enemy can burn out of the shown path at any moment. This is **honest
    rendering, not divergence** — the speculative styling *is* the truth-telling,
    and it is why enemy-path honesty (ux `04` OQ8) is a rendering contract, not a
@@ -714,7 +720,7 @@ tolerance ε.* Two distinct things can break it, and only one is a bug:
 Net resolution of OQ#1: the tension dissolves because full-board keyframing is
 affordable at every send; the preview horizon is then set empirically by the
 integrator's accuracy in the bounded regime, and ux's honest-rendering rules
-(boundary styling per ux `04` §5; dashed for enemies) cover the residue. What
+(boundary and enemy-arc styling per ux `04` §5) cover the residue. What
 remains for the spike is a *number* (the
 ε-crossing horizon), not a *design decision*.
 
@@ -1051,8 +1057,9 @@ after this renumber.)
   full-body-keyframe model (§3.3); fixed-timestep sub-stepped integrator (§3.2);
   the offline-validated **C_N symmetric map class** for player counts 2–8
   (§3.4); discrete impulse burns, coast-on-rails, delta-v/fuel budgets (§3.5).
-- **Factions as data:** 3 factions (engineers, haulers, Drift-cult) via doctrine
-  dial + signature verb, no engine branches (§4.1; values in gameplay `02`).
+- **Factions as data:** 3 factions — Trammel Guild (engineers), Grubstake Haulage
+  (haulers), the Lambent (Drift-cult) — via doctrine dial + signature verb, no
+  engine branches (§4.1; values in gameplay `02`).
 - **Netcode:** burn-events + unit keyframes + full body-state sync + fire-events;
   **fog-culled interest management**; binary quantized encoding; **WebSocket**
   substrate (§7).
@@ -1079,7 +1086,7 @@ tune from small.**
 
 ## FP.2 Deferred to post-MVP / Vision
 
-- Syndicate faction and **sensor-denial / stealth netcode** including decloak
+- Longview Syndicate faction and **sensor-denial / stealth netcode** including decloak
   reconciliation (§6.3).
 - **Lagrange metastable parking** (pending the spike, §3.7).
 - **Spatial partitioning** for targeting/visibility — unneeded at the ceiling
