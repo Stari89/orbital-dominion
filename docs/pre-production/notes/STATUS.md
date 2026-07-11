@@ -1,12 +1,17 @@
-# Pre-Production Status (updated 2026-07-11)
+# Pre-Production Status (paused 2026-07-11, evening — usage budget)
 
-**GATE 2 APPROVED — Phase 2b (parallel drafting + critic sign-off loop) in progress.**
+**PAUSED mid-Phase 2b.** Gates 1+2 done. 04 SIGNED OFF + committed. 01/02/03 full drafts written; final revisions were in flight when paused — whatever is on disk is committed as WIP.
 
-## Where things stand
+## Outstanding critic findings (resume ledger)
 
-- Phase 1 (creative direction) complete: `00-vision.md` approved and committed (Gate 1, ten decisions in `decisions.md`).
-- Phase 2a (outlines) complete: all four outlines critic-passed and approved by the creative director at Gate 2.
-- **Now running:** all four authors drafting in parallel; critic reviews each doc until `SIGN-OFF: <doc>`; then Phase 3 cross-consistency pass and Gate 3.
+- 01 lore — L1 Major: "Baron" archetype must be a 0..N-multiplicity class (C_N generator makes N rotational copies of any off-center body). Minors: cult fuel wording (= Drift-boosted propellant refined from minerals, not "refined Drift"); remnant-fuel fiction awaits gameplay ruling.
+- 02 gameplay — G1 Major: rule whether extraction pulse is body-occluded (affects 02/03/04). G8 Major: align hot-zone numbers to the locked ~150 (≤~50 units + ~100 projectiles) per 03 §5.2 / 04 §11. G9: "lance craft" collides with lore's "Lance". Minors: mineral-pulse either/or, remnant depot resupply, intra-arc slot ordering, seed-pool wording, engineers' verb near-zero-vs-discount, auto-target default.
+- 03 architecture — A6 Major: §7.4/§7.6 still describe interpolate-between-updates rendering that §7.5 kills — one rendering answer only. Minors A2-A5, A7; A8 = answer ux's ambient transfer-window cadence (their OQ10).
+- Phase 3 batch items: pulse-occlusion propagation, remnant depot resupply, lore name propagation into 02/04, ux OQ status refresh (OQ1 field contract per architect §9.2; arc-boundary wording to fade model).
+
+## How to resume
+
+Teammates: spawn from `.claude/agents/` definitions (loremaster/gameplay/architect/ux = opus, critic = fable) with a catch-up note pointing here. Economy mode was in effect: one revision per doc → critic signs off with minors downgraded to the Phase 3 batch → single batched Phase 3 round → Gate 3 with the director. Run-plan: docs/superpowers/plans/2026-07-11-pre-production-agent-team.md.
 
 ## How to resume
 

@@ -129,9 +129,11 @@ Two properties make this harder than a static legend, and both are first-class:
   *not* a per-unit solve, so it does not fall under the throttled per-unit intercept
   query of §4/§6 and architect `03` §3.6. The expensive, throttled, player-invoked
   solve is the *per-unit* question "what burn gets **this** unit into that window,"
-  which stays on-demand. Whether even body-pair ambient windows are cheap enough to
-  stand always-on or want a coarse refresh cadence is a pending-architect item,
-  folded into the OQ1 data-contract thread.
+  which stays on-demand. **Confirmed by architect (`03` §9.2 iv):** the ambient
+  body-pair overlay is **always-on**, computed client-side on a coarse ~1–3 s cache
+  (a phase-angle read, like the field itself) with no server broadcast — it flags
+  that a window is open rather than solving the optimal burn, which is what keeps it
+  cheap enough to stand always-on.
 
 **Data dependency (OQ1 — RESOLVED; contract in architect `03` §9.2).** The overlay
 is client-derivable for effectively free and costs **no bandwidth**: the client
@@ -797,14 +799,13 @@ their current status.
    line-of-sight) or propagates through bodies is a gameplay ruling (critic filed it
    as gameplay's G1); the detector-ping's occlusion behavior waits on that ruling.*
 
-10. **Ambient transfer-window cost (OQ10 — §3, §7).** The reconciliation with
-    architect's throttled-solve tier assumes ambient windows are computed at cheap
-    **body-pair granularity** (a phase-angle read from the body array — arguably as
-    cheap as the field itself), distinct from the per-unit intercept *solve* that
-    stays throttled (§4/§6; architect `03` §3.6). Whether even body-pair ambient
-    windows are cheap enough to render always-on, or want a coarse refresh cadence,
-    is a focused question out to architect. *Status: UX position stated (§3);
-    confirmation requested — this is the one remaining cross-doc input.*
+10. **Ambient transfer-window cost (OQ10 — §3, §7) — RESOLVED.** Architect `03`
+    §9.2 (iv) confirms the ambient body-pair window overlay is **always-on**,
+    computed client-side on a coarse ~1–3 s cache (a phase-angle read, no server
+    broadcast), because it flags an open window rather than solving the optimal
+    burn; only the per-unit "what burn gets **this** unit into the window" stays on
+    the throttled §3.6 solve tier. *Status: locked; the §3 ambient overlay stands as
+    specced.*
 
 ---
 
