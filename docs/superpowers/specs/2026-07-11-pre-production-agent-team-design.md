@@ -45,7 +45,7 @@ Each teammate receives a role brief containing: their mandate, the fixed constra
 
 `loremaster` and `gameplay` each write a short vision pitch (1–2 pages: setting concept, faction ideas, core loop). The other teammates weigh in via team messages. The coordinator synthesizes options and disagreements into a decision summary.
 
-**Gate 1:** the creative director picks or blends a direction. Output: `00-vision.md`.
+**Gate 1:** the creative director picks or blends a direction. The coordinator writes the approved direction into `00-vision.md`.
 
 ### Phase 2: Outlines, then parallel drafting
 
@@ -88,7 +88,7 @@ Documents cross-reference each other by section; the Phase 3 consistency pass ve
 
 ## Working agreements
 
-- **Disagreements:** teammates argue via messages first. If two document owners can't converge, the coordinator decides; if it's a creative call, it goes to the creative director. Every decision gets one line in `decisions.md` with rationale.
+- **Disagreements:** teammates argue via messages first. If two document owners can't converge, the coordinator decides; if it's a creative call, it goes to the creative director. Every decision gets one line in `decisions.md` (maintained by the coordinator) with rationale.
 - **Critic's standard:** a document passes when a competent implementer could plan from it without asking the author anything. Contradictions, vagueness ("some kind of resource system"), and unmarked scope creep are all findings.
 - **Definition of done:** no document is done until the critic signs off; the pack is not done until the cross-consistency pass completes and Gate 3 approval is given.
 
