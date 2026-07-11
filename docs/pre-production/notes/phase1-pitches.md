@@ -105,3 +105,15 @@ These are genuinely different games, not skins:
 - **ux:** how do we make "commit to a trajectory on a moving board" legible on an 8-bit/16-bit pixel screen — this is the make-or-break readability problem.
 
 I'll fold loremaster's faction reply in and stand ready to adjust the A/B call based on architect's feasibility read.
+
+---
+
+## Addendum: loremaster ↔ gameplay convergence (post-pitch)
+
+The two authors converged before the review fan-out completed:
+
+- **Two distinct A/B axes** — do not conflate at Gate 1. Lore's axis is *setting fiction* (A gold-rush "The Claim" vs B successor-war "The Throne"). Gameplay's axis is *game scope* (A macro RTS "Orbital Command" vs B tactical "Kinetic Duel", fusion recommended). The director makes two separate choices.
+- **Faction model agreed:** moderate asymmetry — shared commander toolkit (economy, map, physics, win condition, UI verbs); per-faction differences limited to a doctrine dial on orbital-playstyle axes plus one signature verb each.
+- **Faction count:** Vision designs 4, First Playable ships 3.
+- **Mapping locked:** austere engineers = patient/logistics; Drift-cult = high-thrust strike; industrial haulers = mass/attrition (these three ship in First Playable); syndicate = precision/glass/sensor-denial (deferred 4th).
+- No faction depends on a single unit type (legacy's Prism single-point-of-failure explicitly dropped).
