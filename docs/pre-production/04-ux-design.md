@@ -1,9 +1,11 @@
 # 04 — UX / UI Design (Orbital Dominion)
 
-> **Status:** Phase 2b full draft. Conforms to `00-vision.md` (Gate 1, approved
-> 2026-07-11); every section stays consistent with it. Owner: ux. Structured per
-> the document contract: **Part 1 — Vision** (the full design), **Part 2 — First
-> Playable** (the marked MVP cut), **Part 3 — Open Questions**.
+> **Status:** Revised for the 2026-07-12 three-faction revert (Gate 1
+> RE-OPENED; see `notes/faction-revert-brief.md`). Conforms to `00-vision.md`
+> as re-drafted for the revert; every section stays consistent with it. Owner:
+> ux. Structured per the document contract: **Part 1 — Vision** (the full
+> design), **Part 2 — First Playable** (the marked MVP cut), **Part 3 — Open
+> Questions**.
 
 **Scope.** This document owns how Orbital Dominion is *seen and operated*: the
 camera and spatial model, reading the board (gravity field, motion, time),
@@ -43,12 +45,22 @@ Two rules govern every later decision:
   delta-v costs, and transfer windows as concrete on-screen cues. The player
   should never have to mentally propagate an orbit; the machine already does it
   for previews, so the UI spends that computation on the player's behalf.
-- **Legibility is a design invariant, not a polish pass.** The tens-of-units
-  ceiling (`00-vision.md` §Scope), selective path display, fleet abstraction, and
+- **Legibility is a design invariant, not a polish pass.** The unit ceiling
+  (`00-vision.md` §Scope) is no longer a fixed uniform number: architect `03`
+  §5.1's Phase-2 spike has landed a **provisional per-faction envelope** — the
+  Collective ~120–200/player, the Dominion ~40–60/player, Hegemony Corp
+  ~15–25/player, with an 8-player all-Collective mirror (~1,600 total) as the
+  match-wide stress case — and only the Collective's exact top end awaits the
+  headless-harness sweep. Selective path display, fleet abstraction, and
   aggregate-and-exception signaling are all here because a hard-real-time board
   for 8 players collapses into unreadable spaghetti without them. They are
   mechanics and constraints, co-owned with gameplay and architect, not optional
-  visual flourishes.
+  visual flourishes. With three factions of genuinely different scale — a
+  Collective swarm at up to 8–13× Hegemony Corp's roster — the legibility
+  mechanisms below are built to **hold across that whole range**, not tuned to
+  one assumed number: architect's own case for fleet abstraction (§2) is that it
+  is the release valve that lets raw per-player N run far above what is ever
+  locally rendered, which is exactly the property this design leans on.
 
 Everything downstream — the camera, the overlays, the HUD, the color system — is
 an application of these two rules to a specific readability problem.
@@ -69,13 +81,18 @@ scale, and that change is load-bearing:
 - **Zoom-level fleet abstraction is mandatory, not polish.** At system scale,
   clusters of units collapse into **fleet/count markers**; they resolve into
   individual icons only as the player zooms into a region. This is the
-  load-bearing mechanism that keeps the full particle ceiling legible: the board
-  can carry up to ~400 units and ~200 projectiles (the illustrative split under
-  architect's ≤600 total-particle ceiling; the exact projectile share is the
-  co-derived budget in §11 and OQ2) without ever asking the player to parse
-  hundreds of individual icons at once. Abstraction is driven by **both zoom and
-  local density** — see §11 for the peak-local-icon-density rule that forces
-  collapse even at tactical zoom inside a dense siege.
+  load-bearing mechanism that keeps the full particle ceiling legible under
+  architect `03` §5.1's **per-faction** provisional envelope (Collective
+  ~120–200/player, Dominion ~40–60, Hegemony Corp ~15–25 — only the Collective's
+  exact top end is still spike-pending). Because raw per-player N is now
+  asymmetric by design, **the abstraction/collapse threshold must itself be
+  per-faction**: a Collective swarm needs to start collapsing into sub-fleet
+  markers far sooner (as a fraction of its own roster) than a Hegemony Corp
+  formation does, so that the **rendered** local icon count stays at the same
+  legibility ceiling regardless of which faction is on screen (§8a, §11). Zoom
+  is only half the trigger — see §11 for the peak-local-icon-density rule that
+  forces collapse even at tactical zoom inside a dense siege, which is the rule
+  doing the real work for a swarm faction.
 - **The camera is free-roaming and decoupled from unit selection.** In a no-pause
   game a player must be able to look at one front while a fleet coasts elsewhere;
   the camera never yanks to a selected unit. Selection, alerts (§7), and a
@@ -324,26 +341,49 @@ the same gesture-level definition as the immediate burn:
 This is the single most important input affordance for making hard real-time feel
 deliberate rather than frantic.
 
-**Signature-verb inputs reuse the existing grammar (resolved — OQ6).** All three
-First Playable signature verbs map onto a gesture already in the grammar above; no
-verb forces a new input mode (confirmed with gameplay `02` §5.3–5.5):
+**Signature-verb inputs: two reuse the existing grammar, one is genuinely new
+(reopened — OQ6).** The revert moved asymmetry from moderate to **high**
+(`notes/faction-revert-brief.md`): the three doctrine hooks are literal
+construction/combat identities, not a shared toolkit with a bonus dial, so unlike
+the retired model, not every verb can be assumed to fit an existing gesture.
+Interim UX treatment, pending gameplay `02`'s doctrine-hook specs:
 
-- **The Trammel Guild** (engineers) — ***lay a flight-plan*** reuses **planned
-  transfer**. The input is the same "transfer to target body/orbit" everyone has;
-  the faction difference is that the solver returns a cheaper multi-arc (including a
-  slingshot leg) at a fuel discount — a doctrine bonus on the shared verb, not a new
-  gesture.
-- **Grubstake Haulage** (haulers) — ***dump expendable bodies*** reuses
-  **deploy-to-rally**. Same build-and-rally input; the faction difference is
-  throughput (cheaper, faster churn within the same unit ceiling).
-- **The Lambent** (Drift-cult) — ***rapid powered re-vector*** reuses
-  **burn-by-drag** exactly. Same drag-to-burn; the faction difference is a raised
-  magnitude cap on a single impulse, with a **heat/risk meter** as feedback.
+- **Hegemony Corp** (few, expensive, powerful, inflexible units) — **no new
+  verb.** The hook is roster composition (a production/economy lever gameplay
+  owns), not a distinct input. It reuses the full grammar above unchanged.
+  Consequence for this doc: because each unit is rarer and costs more, the
+  **selected-unit panel (§9)** and stranding/loss feedback carry more weight per
+  unit for this faction — worth deliberate juice (a more emphatic loss cue) when
+  gameplay's per-unit cost figures land, but not a new affordance.
+- **The Dominion** (overclocking tanks) — ***overclock*** is a **new verb**: a
+  toggle/hold input on a selected heavy unit or group, triggered mid-engagement,
+  that trades a temporary burst (candidate axis: thrust, fire rate, or weapon
+  damage — gameplay `02` §5.5 leaves the exact axis an open tuning question, its
+  OQ5) for a rising **self-damage risk** (HP loss, temporary lockout, or both,
+  also gameplay's tuning call). Structurally this reuses the pattern the retired
+  model used for its heat-gated verb: a HUD **exception readout** (§9) that
+  appears on a unit only while overclocked, tracking risk climbing toward
+  self-damage — explicitly co-owned with gameplay (`02` §5.5). This doc commits
+  to the feedback *pattern* regardless of which axis and cost gameplay lands on.
+- **The Collective** (modular ship construction) — **genuinely new UI, not a
+  gesture reuse.** Gameplay `02` §5.3 confirms this independently: "a genuine
+  construction-time system, not a reskinned verb — the one place ... where a
+  faction's asymmetry is a new UI surface rather than a new number." It needs
+  its own surface: a **module-assembly interface** reached from the production
+  flow (alongside deploy-to-rally, §13) where the player attaches modules
+  (chassis + weapon/engine/sensor/armor slots, gameplay `02` §5.3) to a hull
+  frame before committing a build order, with saved/reusable recipes. This is
+  the one signature verb this document adds net-new screen real estate for, and
+  its readability at few-pixel scale is addressed in §8a below. The module
+  catalog, slot rules, and per-module stats are gameplay `02`'s to specify, and
+  the data-model feasibility (how many slot types, client-side recipe
+  validation) is an explicit architect `03` dependency (gameplay `02` OQ5); this
+  doc owns only the assembly interaction and how the resulting ship reads once
+  built.
 
-The **only new visual affordance** any of them needs is the Lambent's heat meter,
-which is an exception-style HUD readout and lives in §9 — not a new input mode. The
-Longview Syndicate's sensor-denial verb is deferred with the faction (Vision-tier),
-so its input cost is out of First Playable.
+Status: this replaces the old fully-resolved OQ6. It is **reopened** because the
+prior "all three verbs reuse existing grammar" finding no longer holds under high
+asymmetry — see OQ6 in Part 3.
 
 ### 7. Planning aids (the no-pause toolkit)
 
@@ -385,35 +425,73 @@ few-pixel scale.** The answer, locked in `00-vision.md` §Factions, is that
   collision is exactly what breaks at 8 players and in mirror matches, and the
   split is the fix.
 
-How faction reads at few-pixel scale, by example:
+How faction reads at few-pixel scale, by example (the legacy Linux/Mac/PC
+computing-culture aesthetics, per `notes/faction-revert-brief.md`):
 
-- **The Lambent** (Drift-cult) carries a **fixed intrinsic emission** (the sacred
-  Drift glow, loremaster `01` §3.4/§7.6) that the ownership tint *never recolors* —
-  the glow is a faction signal, the outline still carries ownership. The emission is
-  a **cool blue-violet-white core** (locked, loremaster `01` §7.6/§4.3 — biased cool for
-  maximum margin from the reddish-purple owner slot): it reads on the *brightness /
-  bloom* dimension rather than as a hull hue, which is why it never collides with
-  an ownership tint even for the reddish-purple owner — bloom and saturated-outline
-  are different visual channels. Reserved out of the 8 ownership hues (OQ4,
-  co-decided with loremaster).
-- **Grubstake Haulage** (industrial haulers) reads as a **fat, asymmetric
-  silhouette with a smoke plume**; grime and detail are close-up rewards only, never
-  legibility carriers at icon scale (loremaster `01` §3.3).
-- **The Trammel Guild** (austere engineers) reads as a **clean, angular, symmetric
-  silhouette** with long efficient coasts (loremaster `01` §3.2).
+- **The Collective** (Linux) reads as a **mismatched, bolted-together
+  silhouette** — visibly distinct hull segments joined at odd angles, never a
+  single smooth profile, the direct visual expression of "many cheap, modular,
+  self-repairing ships, no vulnerable command ship." It carries a **fixed
+  intrinsic green terminal-glow emission** that the ownership tint *never
+  recolors* — the faction signal is the glow, the outline still carries
+  ownership. This is the tightest computing-culture-palette-vs-owner-color
+  collision in the set: green is also **owner slot 3** (bluish green,
+  `#009E73`/`#1FBE93`). **Canon-locked by loremaster (`01` §4.3/§7.6):** "dim,
+  desaturated CRT-phosphor green, bloom-only, never a saturated hull-fill" —
+  the exact hex/value is this doc's implementation call, not lore's. It reads
+  on the **brightness/bloom dimension** (restricted to seams and vents), not as
+  a saturated hull-fill hue, so it never competes with the saturated,
+  high-contrast owner-3 outline on the same channel. **Fallbacks, both
+  canon-acceptable per loremaster, ux's pick if playtest still reads a
+  collision:** reserve owner slot 3 out of Collective matches, or bias the
+  terminal-glow toward amber/cyan instead of green.
+- **Hegemony Corp** (Mac) reads as a **seamless, symmetric, high-key
+  white/silver silhouette** — no visible seams, no material collision risk,
+  because achromatic hulls sit outside all 8 saturated owner hues by
+  construction. The one legibility note: a light hull needs the ownership
+  **outline** to carry real contrast against white, so Hegemony hulls always
+  render the owner-color outline at full saturation and a heavier stroke weight
+  than on darker-hulled factions (owner slot 4, yellow, and slot 8, warm
+  neutral, are the closest-in-value pair and get the redundant banner
+  glyph — §16 — as the primary tell on this hull).
+- **The Dominion** (PC) reads as a **chunky, oversized silhouette** — bulky
+  weapon housings and visible cooling-fan detail — with **animated RGB-lit
+  accents** (a cycling glow on fan blades and weapon housings, never on the
+  outline). This is the second computing-culture-vs-owner-color collision:
+  cycling RGB by definition sweeps through every owner hue in turn. The fix
+  reuses the design system's existing rule that **motion, not hue, carries a
+  contested signal** (§4, §16): the Dominion's RGB is identified by its
+  **animation** (a slow cycling pulse, confined to small accent details) while
+  ownership stays a **static, non-animating solid hue** on the outline and
+  banner — a moving color reads as Dominion material, a still color reads as
+  who owns it, and the two never have to agree at any single instant.
+  **Adopted as canon outright by loremaster (`01` §4.3/§7.6), no fallback
+  needed:** the Dominion's rig is specified there as "always changing... never
+  a single held hue" — the same fix arrived at independently from the fiction
+  side, now locked rather than merely converged on.
 
-**Motion-signature spec (§4, three-way lock — OQ7).** Motion is a genuine identity
-channel at pixel scale, specified as legibility-testable profiles that unify
-loremaster's fiction (`01` §3.2–3.5) with gameplay's doctrine dial (`02` §5.2).
-The fiction side is **confirmed by loremaster** (profiles locked in Phase 1); the
-dial-consistency check with gameplay rides the doctrine values in `02` §5.2:
+**Modular-ship and swarm-scale legibility are addressed together in §8a**,
+immediately below, since both are consequences of the Collective's doctrine.
 
-| Faction | Coast : burn | Burn / plume | Arc shape | Turn rate | Reads as |
+**Motion-signature spec (§4 — three-way re-lock, OQ7).** Motion is a genuine
+identity channel at pixel scale, specified as legibility-testable profiles that
+unify loremaster's fiction (`01` §4.3) with gameplay's doctrine hooks (`02` §5.3,
+§5.4, §5.5). Both parallel rewrites have landed and agree with this doc's
+legibility framing; the table below folds loremaster's fiction language in
+directly rather than inventing separate wording:
+
+| Faction | Coast : burn | Burn / plume | Arc shape | Turn rate | Reads as (loremaster `01` §4.3) |
 | --- | --- | --- | --- | --- | --- |
-| Trammel Guild (engineers, patient/logistics) | mostly coasting | rare, short, clean, cool plume | shallow, efficient | smooth | gliding |
-| Grubstake Haulage (haulers, mass/attrition) | coasting w/ frequent tiny corrections | frequent short smoky puffs | ballistic, wallowing | sluggish | lumbering |
-| The Lambent (cult, high-thrust strike) | bursty | hard, long, bright emissive plume | sharp, darting | fast re-vector | lunging |
-| Longview Syndicate (precision, *Vision*) | mostly holding, sparse precise burns | short, tight, precise | long-range, patient repositioning (repositions late) | deliberate | lurking |
+| The Collective (swarm, modular, self-repairing) | mostly coasting, constant small per-hull corrections | frequent, small, green-tinged puffs, staggered across the swarm | shallow, slightly ragged (not perfectly aligned) | uneven, unit-to-unit | "fluid, school-of-fish swarm in aggregate" |
+| Hegemony Corp (few, expensive, powerful) | long, minimal-correction coasts | rare, precise, bright-white plume | shallow, efficient | smooth | "moves like it's already solved" |
+| The Dominion (overclocking, brute-force) | steady coasting, punctuated by overclock surges | normal burns short; **overclocked** burns hard, long, sparking, occasional stutter/backfire | ballistic, then a sudden hard vector on overclock | sluggish normally, jarring on overclock | "aggressive high-variance burns; visible strain" |
+
+Status: re-closed. loremaster `01` §4.3 supplies the fiction-read column
+independently (its own three-faction motion table), gameplay `02` §5.3–5.5
+supplies the doctrine ties (self-repair/modular, premium/few, overclock/burst),
+and this doc's Coast:burn/plume/arc/turn-rate columns are the pixel-legible
+expression of both — all three agree without contradiction, closing OQ7 the
+same way the retired table closed it.
 
 **Relationship layer is static per match.** Because teams are lobby-locked
 (`00-vision.md` §Locked decisions), ally / enemy / neutral is a **fixed skin over
@@ -425,10 +503,80 @@ the color problem.
 click target (§11) — so they never compete with units for legibility or targeting
 in the hot zone.
 
+### 8a. Swarm-scale and modular-ship legibility
+
+The Collective's doctrine — many cheap, modular, self-repairing ships, no
+vulnerable command ship — creates two readability problems the other two
+factions don't have, both handed to ux by the revert brief.
+
+**Swarm-scale legibility.** The Collective is the faction expected to field the
+most units at once — architect `03` §5.1's provisional envelope puts it at
+**~120–200/player** against the Dominion's ~40–60 and Hegemony Corp's ~15–25,
+with an 8-player Collective mirror (~1,600 total) as the match-wide stress case
+— which makes it the stress case for every mechanism §2 and §11 already specify:
+
+- **Fleet abstraction (§2) is the load-bearing answer, not a new one.** A
+  Collective swarm collapses into fleet/count markers at system zoom and
+  density-collapses into sub-fleet clusters even at tactical zoom inside a
+  siege (§11), exactly like any other faction's units — the mechanism does not
+  change per faction, only **how much sooner, as a fraction of its own
+  roster,** a Collective swarm has to trigger it to keep the same rendered
+  count on screen as any other faction.
+- **The legibility-floor ruling (architect `03` §5.1 asks ux to make this
+  call).** Does a Collective swarm collapsed this aggressively still read as
+  *units* rather than dissolve into ambient *fog*? Ruling: yes, provided two
+  things hold regardless of how far collapse goes — (1) a collapsed marker
+  always carries a **live, ticking count** (so attrition — "was 47, now 31" —
+  is visible even without individually rendered icons), and (2) the marker
+  remains **individually click-targetable and commandable** (gameplay `02`
+  §4.4 / OQ3). A swarm reading as "a shrinking number in a moving cluster" is a
+  legitimate and even thematically apt read of "overwhelming" — it does not
+  require every one of 200 hulls to be a separate icon. The floor that *would*
+  break this is losing either property (an uncountable blob, or a marker that
+  can't be commanded); First Playable's existing marker design (§2, §9) already
+  carries both, so no new affordance is required — only the collapse
+  *threshold* is per-faction, not the marker's own behavior.
+- **What else changes: the silhouette must read as "swarm" in aggregate, not just
+  individually.** Because Collective hulls are individually mismatched and
+  bolted-together (§8), a loose formation of them must still cohere into a
+  recognizable *Collective mass* at a glance, distinct from a Hegemony or
+  Dominion formation of the same size — the green terminal-glow (§8) is the
+  primary aggregate tell here: many small dim green points read as "Collective
+  swarm" as a group texture even when no single hull is individually resolved.
+- **Residual, genuinely pending architect:** only the Collective's exact
+  per-player top end (120 vs. 200, architect `03` §5.1's headless-harness
+  sweep) is unresolved — see OQ2. The legibility mechanism above does not wait
+  on that number to close.
+
+**Modular-ship readability at few-pixel scale.** A player-assembled Collective
+ship (§6) cannot render its literal chosen modules at icon scale — there aren't
+enough pixels — so modular identity resolves in **tiers**, following the same
+scale-tier rule already used for every faction (§15):
+
+- **System/tactical scale:** modules snap to a **fixed, small library of visual
+  "block" shapes** (a thruster block, a weapon block, a cargo block, etc.), each
+  with a distinct silhouette bump, regardless of what the module does
+  mechanically. Any player's custom loadout therefore still resolves into the
+  same recognizable "lumpy, visibly bolted-segments" Collective silhouette
+  family at a glance — the player reads "that's a Collective ship, roughly this
+  size/role" without needing to parse the specific build.
+- **Selected/close-up scale:** the actual module loadout becomes legible —
+  which specific modules are attached, their individual detail and any
+  distro-name flavor (loremaster) — as a close-up reward, never a legibility
+  carrier at smaller scales. This reuses the same "detail rewards close
+  inspection, never blocks glance-legibility" pattern already applied to every
+  faction's material treatment (§8, §15).
+- **Cross-doc dependency.** This tiering only works if the module→visual-block
+  mapping is stable and enumerable, which depends on architect `03`'s
+  modular-ship-construction data model (pending, per the revert brief) having a
+  fixed, finite module catalog rather than fully free-form parts. Flagged as a
+  new open question (OQ11, Part 3) rather than assumed.
+
 ### 9. HUD & information architecture
 
 The organizing principle is **aggregate-and-exception, not per-unit gauges** —
-this is *how ~50 units per player stays legible*:
+this is *how a fleet of tens of units per player stays legible*, whatever the
+exact ceiling architect's spike lands on (§1, §2):
 
 - **Aggregate by default.** The persistent HUD shows fleet-level and empire-level
   summaries: your bases and their status, your economy at a glance (tracking
@@ -446,11 +594,13 @@ this is *how ~50 units per player stays legible*:
   and damaged states surface *themselves* as on-board badges and alerts (§7)
   without the player hunting for them. A healthy fleet is quiet; a fleet in trouble
   announces itself. This is the mechanism that keeps a full board from becoming a
-  wall of gauges. The **Lambent's heat/risk meter** (feedback for its *rapid
-  re-vector* verb, gameplay `02` §5.5) is exactly this kind of readout: a
-  faction-specific exception gauge that appears on a Lambent unit only while it is
-  hot, reusing the same push-when-relevant treatment — the single new affordance the
-  First Playable signature verbs require (§6).
+  wall of gauges. The **Dominion's overclock/self-damage-risk meter** (feedback
+  for its *overclock* verb, gameplay `02` to spec — §6) is exactly this kind of
+  readout: a faction-specific exception gauge that appears on a Dominion unit
+  only while it is overclocked, reusing the same push-when-relevant treatment —
+  one of the new affordances the signature verbs require (§6; the Collective's
+  module-assembly interface, §6/§8a, is the other, but it lives in the
+  production flow, §13, not the in-match exception HUD).
 - **Emitter feedback** for the extraction pulse (§3a) lives here: while you are
   mining, the HUD shows your current broadcast loudness/radius, so the
   concealment cost of economy is always visible on your own dashboard.
@@ -493,31 +643,47 @@ owns the legibility budget for that zone and the visual hierarchy that keeps a
 siege readable.
 
 **The peak-local-concurrent-icon-density number is the binding legibility
-constraint, and it is now co-derived and agreed (OQ2, with gameplay `02` and
-architect `03`).** The binding budget is **~150 total concurrent icons in one
-contested screen region**, decomposed as **≤~50 distinct clickable unit icons +
-~100 lightweight projectiles**. Beyond the ~50-unit share, the mandatory
-fleet-abstraction (§2) collapses units into sub-fleet markers *even at tactical
-zoom* — which is precisely why gameplay `02` §4.4's command-on-collapsed-markers is
-load-bearing rather than polish: in a siege that stacks 100+ units into one orbit,
-the player commands sub-fleet clusters, not 100 individual icons.
+constraint, and it STAYS LOCKED as a rendering target — what's new is that it is
+now faction-agnostic by design, not faction-derived.** The budget is still **~150
+total concurrent icons in one contested screen region (≤~50 distinct clickable
+unit icons + ~100 lightweight projectiles)** (confirmed still standing by
+architect `03` §5.2, which cites this figure directly for the Hegemony/Dominion
+baseline case). The change the revert forces is upstream of this number, not to
+it: **raw per-player unit counts are now asymmetric** (architect `03` §5.1's
+provisional envelope — Collective ~120–200/player, Dominion ~40–60, Hegemony
+Corp ~15–25), so the mandatory fleet-abstraction (§2, §8a) must collapse a
+Collective swarm into sub-fleet markers **far sooner, as a fraction of its own
+roster,** than it collapses a Hegemony Corp formation, precisely so this ~150
+rendered ceiling holds regardless of which faction is on screen. This is why
+gameplay `02` §4.4's command-on-collapsed-markers is load-bearing rather than
+polish: in a Collective siege that concentrates 100+ raw units in one orbit, the
+player commands sub-fleet clusters, not every individual icon.
 
-How the three costs converge on this one number:
+How the three costs converge on this number (unchanged in form; architect's §5.2
+re-confirms the ratio, only the Collective's raw input N differs):
 
-- **Legibility (this doc)** sets the ceiling: ~150 total icons/region, ≤~50 of them
-  distinct clickable units, is the density a player can still read and command
-  without loss.
-- **Combat tuning (gameplay `02` §4.2)** lands under it by construction: a kinetic
+- **Legibility (this doc)** sets the ceiling: ~150 total icons/region, ≤~50 of
+  them distinct clickable units, is the density a player can still read and
+  command without loss, for any faction.
+- **Combat tuning (gameplay `02` §4.2, REOPENED pending re-derivation)** lands
+  under it by construction for the Hegemony/Dominion baseline: a kinetic
   lifetime cap of ~4 s and a fire rate of ~0.4 Hz per mount yields ~2 live rounds
-  per firing unit, so a worst-case contested zone of ~50 firing units produces
-  ~100 concurrent rounds — matching the ~50 units + ~100 projectiles budget. If
-  play shows the zone reading as noise, gameplay's lever is to cut fire rate.
+  per firing unit, so ~50 firing units produce ~100 concurrent rounds — matching
+  the budget. Gameplay flags this as the **Collective's specific recheck**: a
+  swarm clash concentrates far more firing units in one zone, so the same ratio
+  against a higher raw N is what gameplay must re-derive (its levers are cutting
+  fire rate or leaning harder on fleet abstraction to reduce simultaneously
+  *firing* units below the raw roster count).
 - **Bandwidth (architect `03` §5.2)** does not bind here: kinetic rounds are
-  fire-events (spawn + despawn; clients integrate the coast locally), not per-tick
-  streamed state, so with a short flight-time cap they are cheap on the wire, and
-  global headroom is ~200 (the ≤600 particle ceiling minus a 400-unit max at 8
-  players). The *local* legibility figure above is therefore the true budget, and
-  architect writes `03` §5.2 citing this §11 as its binding input.
+  fire-events, not per-tick streamed state, so a short flight-time cap keeps them
+  cheap on the wire even at the new match-wide worst case (~1,600 total for an
+  8-player Collective mirror) — architect's own confirmation that ~100
+  concurrent rounds in one fog-overlapped zone costs ~0.5 KB/s per observing
+  client, negligible against the ~5–15 KB/s per-client budget.
+
+**Design commitment:** the ~150-icon rendering ceiling does not move; only the
+Collective's exact per-player top end (OQ2) and gameplay's Collective-specific
+fire-rate re-derivation remain open, and neither blocks the mechanism above.
 
 First Playable eases the projectile side further: combat is kinetic + energy, and
 **only kinetic rounds are particles** — energy is hitscan (gameplay `02` Part II) —
@@ -564,11 +730,17 @@ change (§13).
 The full screen inventory and transitions:
 
 - **Lobby.** Team lock (any composition, lobby-locked — `00-vision.md`) and faction
-  pick. **Faction pick must telegraph the doctrine dial and signature verb** so the
-  choice is informed, using the *same silhouette + motion language* as in-match
-  identity (§8): the player previews how the faction looks and moves, not just a
-  name. Team assignment to spawn slots is surfaced here (the slot-assignment policy
-  is gameplay `02` §6.2 / OQ3; this doc shows it).
+  pick among **The Collective / Hegemony Corp / The Dominion**. **Faction pick must
+  telegraph the doctrine and signature hook** so the choice is informed, using the
+  *same silhouette + material + motion language* as in-match identity (§8): the
+  player previews how the faction looks and moves, not just a name. Because the
+  Collective's hook is literally "you build your own ships," its pick preview is
+  the odd one out — a static silhouette doesn't sell "modular construction," so its
+  preview shows a module snapping onto a hull (a small loop of the §6/§8a assembly
+  interaction), not just a still ship image, while Hegemony Corp and the Dominion
+  preview as a silhouette + motion loop like any faction. Team assignment to spawn
+  slots is surfaced here (the slot-assignment policy is gameplay `02` §6.2 / OQ3;
+  this doc shows it).
 - **Match HUD.** The in-game screen: free-roaming camera (§2), overlays (§3),
   selective paths (§5), planning aids (§7), aggregate HUD (§9).
 - **Spectator view.** For eliminated players and observers; visibility policy
@@ -630,9 +802,11 @@ redundant non-hue cue**:
   categorical set** (the canonical 8-color CVD-safe palette), adapted brighter for a
   dark starfield and dropping pure black (unreadable on space) for a warm-neutral.
   Each owner *also* gets a **redundant banner glyph and a fixed roster slot**, so
-  ownership is identifiable without relying on hue at all. Locked candidate set
-  (loremaster's faction-palette cross-check complete — `01` §7.6; final values
-  pending only an implementation-time range-check against the actual starfield):
+  ownership is identifiable without relying on hue at all. The hex values below
+  are unchanged by the revert; **the faction-palette cross-check against them is
+  reopened (OQ4)** — it was run against the retired
+  Trammel/Grubstake/Lambent/Longview materials and must be redone against the
+  Collective/Hegemony Corp/Dominion palettes (§8):
 
   | Slot | Hue | Okabe–Ito base | Dark-bg adapted | Banner glyph |
   | --- | --- | --- | --- | --- |
@@ -645,10 +819,10 @@ redundant non-hue cue**:
   | 7 | Reddish purple | `#CC79A7` | `#E68FBE` | star |
   | 8 | Warm neutral | — (replaces black) | `#CBBBA0` | hexagon |
 
-  The set is co-validated with loremaster `01` so faction sprite palettes never read
-  as an owner tint, and the Lambent's hot white-violet emission (§8) stays on the
-  brightness/bloom dimension, clear of all eight owner hues — including slot 7,
-  which is a saturated outline/banner tint rather than a bloom.
+  The set is being re-validated with loremaster `01` so the Collective's
+  terminal-glow and the Dominion's cycling rig never read as an owner tint
+  (§8, OQ4) — the mitigations (bloom dimension for the glow, animation for the
+  cycling rig) are agreed on both sides; only the exact values are pending.
 - **Enemy paths** are distinguished by **dashed + dimmed** (§5), a pattern cue, not
   only a color — so the own/enemy distinction survives CVD.
 - **The extraction-pulse detector ping** (§3a) is distinguished by **shape and
@@ -669,9 +843,11 @@ the netcode-sensitive or high-polish surfaces.
 
 **In scope:**
 
-- **3 factions** — the Trammel Guild (engineers), Grubstake Haulage (haulers), the
-  Lambent (cult) — with the silhouette + material + motion identity and the
-  ownership-color split (§8), including the motion-signature profiles (§8 table).
+- **3 factions** — **The Collective, Hegemony Corp, The Dominion** — with the
+  silhouette + material + motion identity and the ownership-color split (§8),
+  including the interim motion-signature profiles (§8 table, pending
+  loremaster/gameplay lock — OQ7). All three ship in First Playable (no faction
+  is deferred, per `00-vision.md`).
 - **System ↔ tactical zoom** with basic fleet-marker abstraction (§2), including
   density-driven collapse in the hot zone (§11).
 - **Selective path display** (§5): own paths authoritative/solid, enemy paths
@@ -689,23 +865,37 @@ the netcode-sensitive or high-polish surfaces.
   selected-unit panel.
 - **Fuel-as-cargo at the simplified tier** (§10): depots and shipped propellant, no
   tanker-routing UI.
-- **Combat readability** (§11) with the co-derived hot-zone budget (~150 icons/
-  region: ≤~50 clickable units + ~100 projectiles) and the projectile lightweight
-  class (kinetic particles only; energy is hitscan).
-- **Signature-verb inputs** (§6) reusing existing gestures — the Trammel Guild on
-  planned transfer, Grubstake Haulage on deploy-to-rally, the Lambent on
-  burn-by-drag — with the Lambent heat meter as the one added exception readout.
+- **Combat readability** (§11) with the locked hot-zone rendering budget (~150
+  icons/region: ≤~50 clickable units + ~100 projectiles) and per-faction
+  fleet-abstraction collapse thresholds so a Collective swarm (~120–200/player,
+  OQ2 pending only its exact top end) still lands under it; the projectile
+  lightweight class (kinetic particles only; energy is hitscan).
+- **Signature-verb inputs** (§6): Hegemony Corp reuses existing gestures with no
+  new verb; the Dominion's *overclock* toggle with its self-damage-risk meter
+  (§9) as the added exception readout; the Collective's **module-assembly
+  interface** (§6, §8a) as the other added surface, with First Playable bounding
+  the module catalog to a **small, fixed set** (a handful of block types) rather
+  than open-ended customization, for the same legibility reason §8a requires a
+  fixed visual-block library at icon scale.
+- **Modular-ship and swarm-scale legibility** (§8a): fixed module-to-silhouette
+  mapping at system/tactical scale, module detail as a close-up reward only;
+  swarm legibility riding the same fleet-abstraction mechanism as every other
+  faction.
 - **Home bases, siege states, remnant last-stand, spectate transition** (§12).
-- **Screens:** lobby (team lock + faction pick with doctrine/verb telegraph), match
-  HUD, spectator view, victory/defeat (§13).
+- **Screens:** lobby (team lock + faction pick with doctrine/hook telegraph,
+  including the Collective's assembly-loop preview), match HUD, spectator view,
+  victory/defeat (§13).
 - **Practice mode with pause** for onboarding (§14); baseline evolving-field
   teaching.
-- **Colorblind-safe ownership palette** with redundant cues (§16).
+- **Colorblind-safe ownership palette** with redundant cues (§16), including the
+  Collective green-glow-vs-owner-slot-3 mitigation (§8) at whatever loremaster
+  locks the final hue to.
 
 **Deferred to Vision:**
 
-- The **Longview Syndicate** faction and any **sensor-denial UI** (gated with the mechanic,
-  netcode-sensitive).
+- **Full free-form module customization** for the Collective beyond First
+  Playable's small fixed block catalog (gameplay's construction depth,
+  bounded here for legibility — §6, §8a).
 - **Polished multi-tier fleet abstraction** and advanced label declutter beyond the
   basic marker collapse.
 - **Rich spectator / replay tooling.**
@@ -738,56 +928,72 @@ their current status.
    owned here and addressed in §14 (practice mode, pause-permitted, layered
    introduction); not blocked on anyone.
 
-2. **Peak-local-icon-density + projectile budget (OQ2) — RESOLVED.** The binding
-   hot-zone budget is **~150 total concurrent icons per contested screen region
-   (≤~50 clickable units + ~100 projectiles)** (§11). Co-derived and agreed with
-   gameplay `02` §4.2 (kinetic ~4 s lifetime + ~0.4 Hz/mount fire → ~2 rounds/unit,
-   lands under the cap by construction) and architect `03` §5.2 (projectiles are
-   fire-events, not bandwidth-bound; the local legibility figure is the true
-   budget). *Status: locked; architect has written `03` §5.2 citing this §11
-   (~0.5 KB/s per client for ~100 rounds), gameplay `02` §4.2 the fire-rate
-   derivation — the number holds as the target, not a floor to drive under.*
+2. **Peak-local-icon-density + projectile budget (OQ2) — RE-CONFIRMED for the
+   rendering ceiling; residual is the Collective's exact top end.** The ~150
+   total concurrent icons / ≤~50 clickable units + ~100 projectiles budget (§11)
+   is re-confirmed, not retired — architect `03` §5.2 cites it directly as still
+   correct for the Hegemony/Dominion baseline. What the revert changes is
+   upstream: architect `03` §5.1's provisional per-faction envelope (Collective
+   ~120–200/player, Dominion ~40–60, Hegemony Corp ~15–25) means the
+   fleet-abstraction collapse *threshold* is now per-faction so this same
+   rendered ceiling holds for all three (§8a, §11). *Status: the mechanism and
+   the ~150-icon target are locked. Residual, genuinely open: (a) architect's
+   headless-harness sweep confirming the Collective's exact per-player top end
+   (120 vs. 200); (b) gameplay `02` §4.2's Collective-specific fire-rate
+   re-derivation for a swarm clash's simultaneously-firing-unit count. Neither
+   blocks the mechanism.*
 
 3. **Fleet-abstraction thresholds (OQ3).** At what zoom/count do icons collapse into
    markers, and what can a collapsed fleet be commanded to do? **Co-owned with
-   gameplay `02` §4.4 for command semantics.** *Status: the density trigger is set by
-   OQ2 (collapse past ~50 clickable units/region even at tactical zoom);
-   collapsed-fleet command semantics ride gameplay `02` §4.4.*
+   gameplay `02` §4.4 for command semantics.** *Status: the density trigger is
+   per-faction (OQ2) rather than uniform — a Collective swarm must trigger
+   collapse at a lower fraction of its own roster than Hegemony Corp or the
+   Dominion, so the rendered ~150-icon ceiling holds across all three (§8a's
+   legibility-floor ruling); collapsed-fleet command semantics still ride
+   gameplay `02` §4.4 and are unaffected by the revert.*
 
-4. **Ownership color set (OQ4) — RESOLVED (pending only an implementation range-
-   check).** Candidate 8-hue hex set locked (§16, Okabe–Ito anchored + dark-bg
-   adapted + redundant banner glyphs/roster slots). **Co-designed with loremaster
-   `01`** and both cross-checks are done: (a) faction-palette collision cleared —
-   loremaster's faction identities are all low-saturation/material-based (Trammel
-   pale metal, Longview dark chrome, Lambent dark-crystalline), clearing all 8 owner
-   hues; the one near-neighbor, Grubstake's rust material, is held **desaturated
-   brown/ochre** and lives on close-up hull-fill only while ownership rides
-   outline/banner/glyph at icon scale, so they never compete on the same channel at
-   the same scale (loremaster `01` §7.6); (b) Lambent emission locked **cool blue-
-   violet-white** (biased cool for max margin), confirmed clear of the two blues and
-   the reddish-purple on value + saturation + the bloom dimension. *Remaining: a
-   single implementation-time range-check of the 8 hexes against the real starfield;
-   if slots 1/6 shift more saturated, re-ping loremaster to re-verify the hauler
-   ochre, and if slot 7 shifts, re-verify the cool emission bias.*
+4. **Ownership color set (OQ4) — mitigations RESOLVED and canon-locked by
+   loremaster; residual is ux's own implementation-time value-pinning.**
+   Candidate 8-hue hex set (§16, Okabe–Ito anchored + dark-bg adapted +
+   redundant banner glyphs/roster slots) is unchanged and still the working
+   set. The prior faction-palette cross-check was against the retired
+   Trammel/Grubstake/Lambent/Longview materials and needed redoing against the
+   **Collective (green terminal-glow), Hegemony Corp (white/silver), the
+   Dominion (cycling RGB rig)** palettes; loremaster `01` §4.3/§7.6 has now
+   closed its side: (a) the Collective's green glow vs. owner slot 3 (bluish
+   green) — canon commits to "dim, desaturated CRT-phosphor green,
+   bloom-only," with both of this doc's fallbacks (amber/cyan bias, or
+   reserving slot 3 out of Collective matches) canon-acceptable if playtest
+   still reads a collision; (b) the Dominion's cycling rig vs. all 8 owner
+   hues — **adopted as canon outright**, no fallback needed: animation, not
+   hue, carries the signal. Hegemony Corp's achromatic white/silver clears all
+   8 hues by construction. *Status: design approach and fiction-level
+   commitment locked on both sides; the only residual is this doc's own
+   implementation pass (exact hex/bloom-intensity values) against the real
+   starfield, not a cross-doc dependency any longer.*
 
 5. **Fuel & altitude signaling (OQ5).** The exact aggregate/exception scheme for
    fuel-as-cargo and orbital-depth state at few-pixel scale. **Depends on gameplay
    `02` §3.4 fuel model.**
 
-6. **Signature-verb inputs (OQ6) — RESOLVED (First Playable).** All three FP
-   signature verbs reuse an existing gesture, no new input mode: the Trammel Guild's
-   *lay-a-flight-plan* on planned transfer, Grubstake Haulage's *dump expendable
-   bodies* on deploy-to-rally, the Lambent's *rapid re-vector* on burn-by-drag; the
-   only added affordance is the Lambent heat meter, an exception-style HUD readout
-   (§6, §9). Confirmed with gameplay `02` §5.3–5.5. *Status: locked for FP; the
-   Longview Syndicate verb deferred to Vision with the faction.*
+6. **Signature-verb inputs (OQ6) — REOPENED under high asymmetry.** The retired
+   "all three verbs reuse an existing gesture" finding no longer holds: high
+   asymmetry (`notes/faction-revert-brief.md`) means the three doctrine hooks are
+   not a shared toolkit with a bonus dial. This doc's interim treatment (§6):
+   Hegemony Corp needs no new verb; the Dominion's *overclock* reuses the
+   exception-HUD-readout pattern (a new verb, familiar feedback shape); the
+   Collective's *modular ship construction* needs a genuinely new
+   module-assembly UI, not a gesture reuse. **Blocked on gameplay `02`'s
+   doctrine-hook specs** (what overclock actually bursts, the module catalog and
+   slot rules) to firm up beyond this doc's interim commitments. *Status: not
+   locked; §6 states what this doc commits to regardless of gameplay's numbers.*
 
-7. **Motion-signature spec (OQ7) — RESOLVED (three-way lock closed).** The §8
-   table is confirmed by all three: loremaster `01` §4.3 (fiction; the Longview
-   Syndicate row set to patient "lurks at range / repositions late" per their canon)
-   and gameplay `02` §5.2 (motion framed as a direct expression of the doctrine
-   dial, citing this OQ7 + lore §4.3). *Status: locked and consistent across
-   01/02/04.*
+7. **Motion-signature spec (OQ7) — REOPENED, three-way lock broken.** The §8
+   table is a **placeholder** built from the three literal doctrines alone, not
+   yet confirmed by loremaster's faction fiction (pending its rewrite) or
+   gameplay's doctrine-hook framing (pending its rewrite). *Status: not locked;
+   re-close once both parallel rewrites land, following the same three-way
+   pattern the retired table used.*
 
 8. **Enemy-path honesty (OQ8).** Exactly how "speculative" is drawn so players never
    over-trust a dashed enemy arc, including its decay curve as scouting data ages.
@@ -813,14 +1019,43 @@ their current status.
     broadcast), because it flags an open window rather than solving the optimal
     burn; only the per-unit "what burn gets **this** unit into the window" stays on
     the throttled §3.6 solve tier. *Status: locked; the §3 ambient overlay stands as
-    specced.*
+    specced.* Unaffected by the faction revert.
+
+11. **Modular-ship data model & computing-culture palette lock (OQ11 — new,
+    §6, §8, §8a) — the palette half is CLOSED; the data-model half remains
+    open.** Two threads opened by the revert: (a) §8a's module→visual-block
+    silhouette tiering only works if architect `03`'s modular-ship-construction
+    data model (gameplay `02` OQ5, architect dependency confirmed) resolves to a
+    **fixed, finite module catalog** — gameplay `02` §8's First Playable scope
+    already commits to "a limited starter module set," which is compatible with
+    this doc's fixed-block-library approach, but the exact count and whether the
+    Vision-tier catalog stays finite is still architect `03`'s to confirm; (b)
+    **loremaster has now locked the fiction-level commitment for both emission
+    signatures** (`01` §4.3/§7.6 — Collective: dim desaturated CRT-phosphor
+    green, bloom-only; Dominion: cycling rig, adopted outright), closing the
+    cross-doc half of this thread — see OQ4. What remains for (b) is purely this
+    doc's own implementation-time value-pinning (exact hex/bloom-intensity
+    against the real starfield), not a lore dependency. **Blocked on architect
+    `03` only, for thread (a).** *Status: (a) not locked, pending architect;
+    (b) closed as a cross-doc dependency.*
 
 ---
 
 *Dependencies summary — this document relies on: gameplay `02` (resource model,
-fuel-as-cargo cut, signature-verb specs, extraction-pulse mechanic,
-scouting/fog state, combat clustering); architect `03` (per-frame field data,
+fuel-as-cargo cut, doctrine-hook specs for overclock/modular-construction/roster
+composition, extraction-pulse mechanic, scouting/fog state, combat clustering);
+architect `03` (per-frame field data, the per-faction unit-ceiling envelope,
 projectile/particle caps, interest management, preview-horizon bounds, spectator
-visibility policy); loremaster `01` (faction silhouettes/material, cult emission
-hue, naming, motion fiction). Cross-references above point to the relevant
-sections. Cross-owned numeric threads are tracked in Part 3 with live status.*
+visibility policy, modular-ship-construction data model — the sole remaining
+architect dependency for OQ11); loremaster `01` (Collective/Hegemony/Dominion
+faction silhouettes and materials, motion fiction, naming — role flavor-names
+locked `01` §4.2 if needed for HUD/UI labels; **the two emission-signature
+commitments are now canon-locked**, closing loremaster's side of OQ4/OQ11).
+Cross-references above point to the relevant sections. Cross-owned numeric
+threads are tracked in Part 3 with live status as of the 2026-07-12 revert:
+**OQ2** re-confirmed (rendering ceiling locked, Collective top end residual),
+**OQ3** re-derived per-faction, **OQ4** mitigations resolved and canon-locked
+(residual is ux's own value-pinning pass, no longer cross-doc), **OQ6** reopened
+(high asymmetry breaks the old all-gestures-reuse finding), **OQ7** re-closed
+(three-way lock restored with the new factions), **OQ11** half-closed (palette
+side locked; module-data-model side pending architect only).*

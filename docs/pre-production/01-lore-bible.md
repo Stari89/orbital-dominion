@@ -1,11 +1,15 @@
 # 01 — Lore Bible (Orbital Dominion)
 
-> **Status: Phase 2b FULL DRAFT.** Conforms to `00-vision.md` (Gate 1, approved
-> 2026-07-11) and to the canon guardrails agreed with architect (bounded board,
-> economy never moves bodies). Cross-references to sibling docs use their live
-> section numbers as of Phase 2b outlines; any that drift get reconciled in the
-> Phase 3 cross-consistency pass. Naming pass is applied throughout: working
-> names from `00-vision.md` are now replaced by the final names locked here (§4.2).
+> **Status: REVERT PASS 2026-07-12.** Gate 1 was re-opened by director call to
+> restore legacy's three-faction Linux/Mac/PC premise
+> (`notes/faction-revert-brief.md`); this bible's faction section (§3) and all
+> faction-dependent naming and visual-fiction content are rewritten to match the
+> revised `00-vision.md`. Everything the revert does not touch — the Spindle/Claim
+> setting, Drift/slush canon, the body archetypes, the bounded-board and
+> no-body-moving guardrails — carries over unchanged from the Phase 2b draft.
+> Cross-references to `02`/`03`/`04` use their pre-revert section numbers where
+> those docs haven't yet landed their own revert passes; expect drift until the
+> next cross-consistency pass reconciles them.
 
 ## 0. How to use this bible
 
@@ -96,8 +100,8 @@ the way miners everywhere name the kind of thing, not the individual:
 - **Slagworlds** — hot, close-in rock. Hazard bodies; hard mining camps deep in
   the Cinder's glare.
 - **Wakes** — the cold outer bodies and the derelicts and dead comets that drift
-  among them. Frontier graveyard flavor; the register the haulers pick their
-  salvage from (§3.3).
+  among them. Frontier graveyard flavor; the register the Dominion picks its
+  salvage from (§3.4).
 
 The **home base** each player is anchored to is itself a named place in this set —
 your foothold and refinery, the stake that says the ground is yours (§5.2). The
@@ -148,10 +152,8 @@ over the world; it is what flying *is* in a world where fuel is real and gravity
 is the only thing moving you for free.
 
 That same finiteness is why an empty tank is a death sentence (§5.3, `02 §2.1`),
-why fuel is a cargo you ship rather than a number you spend (§2.3), and why the
-cult's heresy — feeding the sacred ore into their burns (§3.4) — is both
-powerful and appalling. Cross-ref **`02`** (core loop, delta-v as master
-currency).
+and why fuel is a cargo you ship rather than a number you spend (§2.3).
+Cross-ref **`02`** (core loop, delta-v as master currency).
 
 ### 2. Drift (resource canon)
 
@@ -186,14 +188,13 @@ demands. The pun is deliberate and on-tone.
 #### 2.2 What Drift does in-world
 
 Drift is worth a war because it is the Spindle's whole economy: it powers
-advanced fabrication, the highest tiers of tech and units, and — at the cult's
-peril — the most violent burns anyone can light (§3.4, `02 §3.1` resource
-model). Its glow is **intrinsic**: the crystal is lit from within, a hard,
-faintly wrong luminance that no coating fully hides. This intrinsic light is the
-diegetic basis for two things at once — the numinous "this material is not
-natural" read the art wants (`04` emissive rendering), and the Drift-cult's
-fixed emission signal, the glow they refuse to mask because to them it is holy
-(§3.4, §4.3).
+advanced fabrication and the highest tiers of tech and units across all three
+outfits (`02 §3.1` resource model). Its glow is **intrinsic**: the crystal is
+lit from within, a hard, faintly wrong luminance that no coating fully hides.
+This intrinsic light is the diegetic basis for the numinous "this material is
+not natural" read the art wants (`04` emissive rendering). No outfit burns
+Drift itself or wears its glow as a mark of faith — that heresy belonged to a
+now-retired faction and is not canon here (§2.3).
 
 **Drift is also why the board is restless (canon cause, §7.4).** The systems of
 the Spindle are saturated with Drift, and a Drift-saturated system is a *lively*
@@ -219,150 +220,139 @@ field*, so getting it where your fleet needs it is itself an orbital-mechanics
 problem: tankers ferry it, depots cache it forward, and cutting a rival's slush
 line is real gameplay (`02 §3.4` fuel-as-cargo).
 
-The one place Drift and thrust meet in the fiction is the **cult's heresy**. The
-Lambent do not burn ordinary slush; they burn a **Drift-boosted grade — slush cut
-with refined Drift** — for the highest raw thrust in the Spindle, spending the
-sacred ore itself to fly (`02 §5.5`). They call it **burning the Gift** (§7.3):
-powerful, loud, unstable, and to everyone else, obscene. This matches the shipped
-mechanic exactly (§0.2) — the cult's thrust basis is Drift-boosted propellant,
-not pure ore. Cross-ref **`02 §3.1`, `§5.5`**.
+No outfit burns Drift itself, and none cuts its slush with the ore. All three
+factions fly on the same slush, refined the same way — what distinguishes them
+is what each does with the tank it's given. The Dominion's overclock hook
+spends thrust and hull integrity past the rated limit (`02 §5`); that is a
+hardware risk, not a fuel grade. Cross-ref **`02 §3.1`**.
 
 ### 3. The powers (faction identity — not mechanics)
 
 #### 3.1 Framing
 
-The powers of the Spindle are **rival prospector-outfits of roughly peer
-capability**, not nations and not races. They share the same commander's toolkit —
-the same economy, the same physics, the same win condition, the same UI verbs —
-because moderate asymmetry is the locked model (`00-vision` Factions; `02 §5.1`).
-The **doctrine dial and the one signature verb** that mechanically distinguish
-each outfit are owned by **`02 §5`**; this section owns only what those outfits
-*are*: their personality, their silhouette, their motion, and their names.
+The powers of the Spindle are **rival prospector-outfits**, not nations and not
+races — but unlike the model this section once described, they no longer share
+a toolkit. Each runs the same economy, the same physics, and the same win
+condition, but builds and fights out of a **completely different engineering
+culture** (`00-vision` Factions; `02 §5`). This is **high asymmetry**: the
+"shared commander's toolkit plus a doctrine dial" model is retired (see
+`notes/faction-revert-brief.md`) — an outfit's construction method and combat
+identity are its own, not a shared frame with one dial turned. The mechanical
+shape of each doctrine and its signature hook are owned by **`02 §5`**; this
+section owns only what those outfits *are*: their personality, their
+silhouette, their motion, and their names.
 
 Because teams are lobby-locked (§5.1), faction fiction **never assumes mid-match
-betrayal**. An outfit is a coherent culture with a way of flying and a way of
+betrayal**. An outfit is a coherent culture with a way of building and a way of
 talking; it is not defined by who it stabs. And because any player may pick any
-outfit, including two players picking the same one in a mirror match (`02 §5.1`),
-each faction's identity must ride on channels that survive being duplicated and
-recolored — silhouette, material, and motion, never ownership hue (§4.3).
+outfit, including two players picking the same one in a mirror match
+(`02 §5.1` / `02 §6.1`), each faction's identity must ride on channels that
+survive being duplicated and recolored — silhouette, material, and motion,
+never ownership hue (§4.3).
 
-The four powers are spaced deliberately across a personality gamut so each reads
-instantly, even at a handful of pixels. Three ship in First Playable (the
-Trammel Guild, Grubstake Haulage, the Lambent); the fourth (the Longview
-Syndicate) is designed in Vision and deferred from the MVP (§3.5, §6.2).
+**Three powers, all shipping in First Playable**, spaced across as wide a
+personality gamut as three sides can hold so each reads instantly, even at a
+handful of pixels: **The Collective**, **Hegemony Corp**, and **The Dominion**
+— three answers to the same question ("how do you build and crew a fleet to
+take a Claim?") drawn from a joke as old as computing itself. There is no
+fourth outfit and no deferred faction; the prior Longview Syndicate concept is
+retired outright (`notes/faction-revert-brief.md`).
 
-#### 3.2 The Trammel Guild — the austere engineers *(ships in First Playable)*
+#### 3.2 The Collective — the open-source swarm *(ships in First Playable)*
 
-Cold, patient, disciplined. The Trammel Guild are orbital-mechanics purists who
-hold **fuel discipline as a moral virtue** — waste is not a mistake to them, it
-is a sin. Their whole identity hangs on **reading the field better than anyone
-else**: they find the cheapest arc no one else can see, precompute the slingshot
-that costs nothing, and arrive exactly when the geometry is kindest (`02 §5.3`,
-signature verb *lay a flight-plan* — in-fiction the Guild calls it **scribing an
-arc**, fitting their name). Their name is their creed — a *trammel* is
-the draftsman's tool for scribing a perfect ellipse, and to trammel is to hold
-in check; they scribe perfect orbits and hold their fuel in check.
+Communal, adaptive, unbothered by ownership. The Collective isn't a company or
+a crew — it's a *practice*: anyone with the plans and enough scrap can build a
+Collective hull, and anyone who improves the plans pushes the change back out
+for the next hull down the line. They showed up on this Claim the way they
+show up on every Claim — because someone leaked the survey data, and a
+thousand independent prospectors decided, separately and simultaneously, to go
+take a look. There is no Collective boss to kill; there is only the swarm, and
+the swarm keeps building (`02 §5`, doctrine hook: **modular ship
+construction** — hulls built from interchangeable modules, no vulnerable
+command ship).
 
-- **Silhouette:** clean, angular, symmetric — a lattice/truss frame, crisp
-  panels, nothing wasted. "Sharp and orderly" reads even at icon scale.
-- **Material:** polished pale metal, precise edges; low emission.
-- **Motion (shared spec, §4.3):** long, efficient coasts; burns are rare,
-  deliberate, and perfectly timed. On a moving board the eye reads them as *the
-  ones who never seem to be in a hurry and always arrive first.*
+- **Silhouette:** mismatched, bolted-together, visibly modular — panels,
+  tanks, and weapon pods from a dozen different hull families jammed onto one
+  frame with exposed bolts and patch plating. Nothing about a Collective hull
+  looks like it shipped from one factory, because it didn't.
+- **Material:** raw and unfinished metal, cannibalized parts, and a fixed
+  **green terminal-glow** at every seam, vent, and readout — the one light
+  that's always on, whatever else got bolted on around it (§4.3).
+- **Motion (shared spec, §4.3):** small constant corrections as a hull's
+  modules balance load against each other — never quite settled, always
+  adjusting — but the swarm in aggregate reads as fluid, a school of fish
+  rather than a formation. The eye reads them as *the ones who never stop
+  tinkering, even mid-flight.*
 
-Their old flirtation with **Lagrange-fortress parking** — holding a fleet at a
-stable L-point as a standing threat — survives only as a **grace note**, pending
-architect's L4/L5 stability spike under mutual gravity (`00-vision` Physics; `02
-§2.8`; `03` L4/L5 spike). It is *not* their soul; their soul is the efficient
-transfer. If the spike proves stable parking holds, Lagrange fortresses graduate
-back into a signature Guild beat; if it fails, the Guild loses a nice-to-have,
-not its identity.
+Their hull lines take names in the spirit of the old joke — short, faintly
+nerdy, distro-flavored — but shipped copy must use **invented parody names**,
+never real distro trademarks (§4.2). "Is this hull named after a real project"
+is a standing check on any Collective flavor text before it ships.
 
-#### 3.3 Grubstake Haulage — the industrial haulers *(ships in First Playable)*
+#### 3.3 Hegemony Corp — the premium integration *(ships in First Playable)*
 
-Brash, blue-collar, welded together from whatever the Wakes give up. Grubstake
-Haulage — named for the frontier bargain where a backer stakes a prospector's
-supplies for a cut — are the outfit that drowns problems in *throughput*. Their
-culture is "we can afford to lose them, and there's always more coming."
+Proud, proprietary, and allergic to a loose bolt. Hegemony Corp doesn't build a
+fleet, it *launches a product line* — once, perfectly, rather than iterate in
+public the way the Collective does. Every Hegemony hull is self-contained,
+vertically integrated, and finished to a standard nobody else on the Claim can
+match — at the cost of being unable to un-commit once a hull is built (`02 §5`,
+doctrine hook: **few high-quality units** — a small roster of expensive,
+self-contained ships).
 
-Crucially, this is **economic mass, not more ships on screen.** The engine
-enforces a uniform per-player particle ceiling (`03`; `02 §5.4`), so Grubstake
-never fields a visibly bigger swarm than a rival — their edge is that their hulls
-are *cheap, fast to build, and expendable*, so they win by replacement and
-attrition across the whole match, not by blotting out the sky at any one moment
-(`02 §5.4`, signature verb *dump expendable bodies* — in-fiction Grubstake calls
-it **cutting 'em loose**). Write the churn; never write a beat where they
-out-number the cap.
+- **Silhouette:** seamless white/silver curves, unibody construction, no
+  visible bolts, vents, or seams. It looks machined from one piece, because in
+  Hegemony's telling, it was.
+- **Material:** brushed white/silver, soft even lighting, no clutter, no
+  patchwork — the cleanest hull on the Claim, and the best possible canvas for
+  the ownership tint to read on (§4.3).
+- **Motion (shared spec, §4.3):** smooth, confident, minimal correction —
+  Hegemony hulls move like the trajectory was already solved before the burn.
+  The eye reads them as *the ones who never look like they're trying.*
 
-- **Silhouette:** fat, asymmetric, bolted-together bulk with protruding tanks —
-  reads as a lumpy blob even at 4–6 px (this is the identity carrier at system
-  scale, §4.3).
-- **Material:** grime, rust, welds, and a **smoke plume** — but the grime is a
-  *close-up reward only*; texture dies at icon scale, so the plume (a motion/
-  particle signal) does the work far out (`04 §8`).
-- **Motion (shared spec, §4.3):** slow, heavy wallow on ballistic arcs. They
-  commit early and lumber; the eye reads them as *the slow tide that keeps coming
-  back.*
+Hegemony's linguistic skin (§4.2) is corporate product-naming: clean,
+singular, capitalized nouns presented like trademarks. "Hegemony doesn't need
+a slogan. Hegemony *is* the slogan."
 
-#### 3.4 The Lambent — the Drift-cult *(ships in First Playable)*
+#### 3.4 The Dominion — the overclocked brute force *(ships in First Playable)*
 
-Zealous, luminous, and unsettling. The Lambent venerate Drift as sacred matter
-and mine it as a sacrament. Where every other outfit hides its emissions, the
-Lambent *refuse to* — they burn a Drift-boosted grade (slush cut with refined
-Drift) for the highest raw thrust in the Spindle (§2.3), and they wear the ore's
-intrinsic glow as a mark of grace.
-Their doctrine is high-thrust strike at a cost: hot, loud, unstable, and
-fanatical (`02 §5.5`, signature verb *rapid powered re-vector* — in-fiction the
-Lambent call it **the Rapture**). "Lambent" means softly glowing — it is what
-they are and what they worship.
+Brash, maximalist, and constitutionally unable to leave a part under-rated.
+The Dominion runs whatever hardware it could scavenge, buy, or bolt together
+over a decade of Claims — old military surplus fused to last month's weapon
+tech, backwards-compatible by necessity because nobody's throwing away a
+working gun. What the Dominion lacks in elegance it makes up in raw,
+overdriven power: every hull runs its systems past the number on the spec
+sheet, trading a real risk of cooking itself for a burst nothing else on the
+Claim can match (`02 §5`, doctrine hook: **overclocking tanks** — heavy,
+durable units that push past safe limits for burst power, at risk of
+self-damage).
 
-- **Silhouette:** organic and irregular, crystalline growths rather than
-  fabricated frames — nothing about them looks *made*.
-- **Material:** a **fixed intrinsic emission** — a lit-from-within core the
-  ownership hue never recolors (§4.3, §7.6). This is the one signature emission
-  in the game; only the Lambent glow, so the glow alone identifies them under any
-  of the 8 owner tints (`04 §8`).
-- **Motion (shared spec, §4.3):** hard, darting, high-thrust bursts. The eye
-  reads them as *the ones who lunge — fast, wrong, and gone.*
+- **Silhouette:** chunky, bulky, generationally mismatched — oversized weapon
+  barrels, visible heat-pipes and cooling fans, hardware bolted on because it
+  worked, not because it matched.
+- **Material:** scavenged plating in a dozen finishes, and a fixed
+  **multicolor accent-lighting rig** — cycling, never a single held hue —
+  running the length of every hull (§4.3). It is the one thing every Dominion
+  owner insists on, whatever else they can't afford to fix.
+- **Motion (shared spec, §4.3):** aggressive, high-variance burns; hulls
+  visibly strain and shudder under thrust, with the occasional stutter or
+  backfire that reads as the overclock costing something. The eye reads them
+  as *the ones running hotter than they should, right up until they don't.*
 
-Fiction guardrail: the Lambent are dangerous because of *thrust and zeal*, not
-because of any board-altering power. Their glow gives them away exactly as
-mining does (§2.1) — reverence is a liability made holy — and nothing they do
-moves a body (§1.3).
+The Wakes' derelicts and dead comets (§1.2) are where the Dominion does its
+actual shopping — the graveyard-salvage register once carried by a retired
+outfit now belongs here.
 
-#### 3.5 The Longview Syndicate — the syndicate *(Vision only — deferred from First Playable)*
+#### 3.5 No single-point dependency
 
-Sleek, mercantile, and never quite trustworthy. The Longview Syndicate are a
-surveillance-and-precision outfit that treats a war as a set of positions to
-front-run: they see further, strike from further, and profit from being *present*
-where the value is. Their name is their doctrine — the long view, the watcher's
-edge — and their linguistic flavor is all ledgers and leverage (§4.2).
-
-They are **deferred from First Playable** because their signature (area sensor
-denial / extreme-range strike) touches netcode trust (`00-vision` Factions; `02
-§5.6`). And by hard design constraint, their disruption stays **local and
-physical**: a jamming zone you can fly around, parasitism that needs proximity you
-can punish — **never** a global or remote disable, never a blackout of the whole
-board. The fiction frames them as **vultures and eavesdroppers, not gods**: they
-profit from presence at a place, so they are always somewhere, and always
-hittable. Do not write Longview fiction that implies remote crippling or global
-blindness — it would break both the netcode boundary and the anti-kingmaking
-design (`02 §5.6`, `03` interest management).
-
-- **Silhouette:** sleek, thin, elongated — needle hulls and antenna arrays.
-- **Material:** dark chrome with specular glints; low, cold emission.
-- **Motion (shared spec, §4.3):** lurks at range, repositions late; the eye
-  reads them as *the ones already watching from where you weren't looking.*
-
-#### 3.6 No single-point dependency
-
-No outfit's identity or fiction may hinge on one irreplaceable unit type. This is
-a canon rule, not a preference: legacy's Prism-style single-point-of-failure is
-explicitly rejected (`00-vision` Rejected alternatives; `02 §5.1`). Every power
-stays self-sufficient and mirror-matchable at any team size — the Guild is still
-the Guild with a handful of hulls or a full fleet, and losing any one ship type
-never unmakes a faction's doctrine. Fiction must describe cultures and ways of
-flying, never a keystone gadget the whole outfit collapses without.
+No outfit's identity or fiction may hinge on one irreplaceable unit type. This
+is a canon rule, not a preference: legacy's Prism-style single-point-of-failure
+is explicitly rejected (`00-vision` Rejected alternatives; `02 §5`). Every
+power stays self-sufficient and mirror-matchable at any team size — the
+Collective is still the Collective with three hulls or thirty, Hegemony's
+doctrine doesn't change because it only ever fields one hull at a time, and
+the Dominion's brute-force identity never hinges on any single scavenged hull
+design. Fiction must describe cultures and ways of building, never a keystone
+gadget the whole outfit collapses without.
 
 ### 4. Tone, naming & visual-fiction
 
@@ -382,9 +372,9 @@ shorter and cheekier.
 | --- | --- |
 | "Tank's dry. You're a rock now." | "Propellant reserves have been depleted." |
 | "Somebody's digging out past the Baron. Rude." | "Mining activity detected in sector 7." |
-| "The Lambent are lit up again. Wonderful." | "Enemy faction emissions have increased." |
+| "Somebody forked the hull again. It's uglier. It's faster. Ship it." | "The engineering department filed a design change." |
 | "You lost the yard. Ships fly till the slush runs out — make it count." | "Your home base is destroyed. Remaining units will operate autonomously." |
-| "Grubstake never brings enough. Grubstake always brings more." | "The industrial haulers rely on unit quantity." |
+| "That Dominion tank just cooked its own capacitor bank showing off. Worth it." | "Dominion unit sustained self-inflicted damage from overclocking." |
 
 Rule of thumb: if a line could appear in a spreadsheet, it is off-tone. If it
 sounds like a tired prospector saying it into a helmet mic, it is on-tone.
@@ -393,67 +383,77 @@ sounds like a tired prospector saying it into a helmet mic, it is on-tone.
 
 Names are **short, evocative, pronounceable, and era-appropriate** — one or two
 words, no invented alien phonemes, no lore-dump compounds. The Spindle is a
-human frontier, so its language is human: mining slang, working-class blunt,
-liturgical hush, and market cant, depending on who is talking. Each outfit has a
-**linguistic skin** so a name signals its allegiance before you know anything
-else.
+human frontier, so its language is human: each outfit's speech is drawn from a
+real, recognizable culture of *building things* — open-source, corporate
+product, and PC-gaming hardware — so a name signals its allegiance before you
+know anything else.
 
 **The locked names** (these replace the `00-vision.md` working names everywhere):
 
 - **The region / setting:** the **Spindle** (frontier belt); a **Claim** (one
   struck system = one match); **Drift** (the ore); **slush** (propellant); and
   the body archetypes of §1.2 (the Cinder, the Baron, Lodes, Slagworlds, Wakes).
-- **The four powers:** the **Trammel Guild** (engineers), **Grubstake Haulage**
-  (haulers), the **Lambent** (Drift-cult), the **Longview Syndicate** (syndicate,
-  deferred).
+- **The three powers:** **The Collective** (open-source swarm), **Hegemony
+  Corp** (premium integration), **The Dominion** (overclocked brute force).
+  *(Supersedes the Trammel Guild / Grubstake Haulage / the Lambent / the
+  Longview Syndicate model entirely — see `notes/faction-revert-brief.md`.)*
 
 **Per-faction linguistic skin** (governs unit flavor-names, structure names, and
 in-world barks):
 
-- **Trammel Guild — technical / latinate / precise.** Nouns from navigation and
-  geometry: *Ambit, Datum, Vector, Ascent, Vertex.* Cold and exact.
-- **Grubstake Haulage — blunt Anglo-Saxon working slang.** Short, heavy, cheap:
-  *Mule, Slug, Boxcar, Tin, Jerry, the Yard.* Sounds like tools.
-- **The Lambent — liturgical / reverent.** The vocabulary of worship: *Censer,
-  Reliquary, Vigil, Libation, the Chorus.* Hushed and a little frightening.
-- **The Longview Syndicate — mercantile / legal / financial.** The vocabulary of
-  the ledger: *Escrow, Broker, Lien, Proxy, Factor, the Tell.* Everything sounds
-  like a transaction.
+- **The Collective — open-source / command-line terse.** Nouns straight from
+  software culture: *Fork, Patch, Daemon, Root, Kernel, Cache, Mirror, Grep,
+  Pipeline.* Lowercase-feeling, faintly nerdy, never grand.
+- **Hegemony Corp — product / marketing / trademark-clean.** Single
+  capitalized nouns that read like a product line: *Prime, Halo, Studio,
+  Vault, Genius, Campus, Valet.* Never plural, never hyphenated.
+- **The Dominion — PC-gaming / hardware culture, loud.** Terms lifted straight
+  from the rig: *Rig, Tower, Frag, Ping, Overclock, Reload, Furnace, Stack,
+  Miner.* Always a little too much.
+
+**Shipping-copy caution (Collective hull names).** Legacy's joke was "ships
+named after distros"; the joke survives, but shipped flavor text must use
+**invented** distro-style names, never real ones — trademark risk aside, a
+parody name reads funnier anyway. Working examples: *Drebian, Redcap, Alpen,
+Slacker, Archon* — all clearly "doing the bit" without naming an actual
+project. Flag any Collective hull name against real open-source projects
+before it ships.
 
 **Faction flavor-names layer on top of gameplay's functional role names (§7.8).**
 Gameplay (`02`) owns the stable, faction-agnostic *role*; this bible owns the
-*flavor name* each outfit gives that role. One role = one gameplay concept, worn
-by up to four faction-flavored names. The table below maps the **First Playable
-role list gameplay locked** (`02 §8`: home base, outpost, extractor, refinery,
-depot, tanker, strike craft, lance craft, sensor picket) into each faction's
-linguistic skin. Longview is Vision-tier (deferred, §3.5) but shown so the naming
-system is complete; the Vision-only roles (interceptor/PD, missile craft, the
-syndicate's denial craft) get skinned in the Vision pass (§6.2). Note the flavor
-names deliberately avoid gameplay's functional words — the energy unit's *role* is
-"lance craft," so no faction's flavor name is "Lance."
+*flavor name* each outfit gives that role. One role = one gameplay concept,
+worn by up to **three** faction-flavored names (down from four — the Longview
+row is retired, not merely deferred). The table below maps the **First
+Playable role list gameplay locked** (`02 §8`: home base, outpost, extractor,
+refinery, depot, tanker, strike craft, lance craft, sensor picket) into each
+faction's linguistic skin. Note the flavor names deliberately avoid gameplay's
+functional words — the energy unit's *role* is "lance craft," so no faction's
+flavor name is "Lance."
 
-| Functional role (owned by `02`) | Trammel Guild | Grubstake Haulage | The Lambent | Longview Syndicate *(Vision)* |
-| --- | --- | --- | --- | --- |
-| Home base | the Datum | the Yard | the Reliquary | the Countinghouse |
-| Outpost | Waypoint | the Stake | Shrine | Branch |
-| Extractor | Auger | Grubber | Communicant | Assay |
-| Refinery | Retort | the Still | Chrism | the Mint |
-| Depot | Cache | the Dump | Font | Escrow |
-| Tanker | Cistern | Jerry | Libation | Factor |
-| Strike craft *(kinetic)* | Chord | Slug | Censer | Needle |
-| Lance craft *(energy)* | Vector | Sizzler | Halo | Cutter |
-| Sensor picket | Ambit | Lookout | Vigil | the Tell |
+| Functional role (owned by `02`) | The Collective | Hegemony Corp | The Dominion |
+| --- | --- | --- | --- |
+| Home base | the Root | the Campus | the Rig |
+| Outpost | the Fork | the Store | the Tower |
+| Extractor | the Daemon | the Harvest | the Miner |
+| Refinery | the Pipeline | the Studio | the Furnace |
+| Depot | the Cache | the Vault | the Stack |
+| Tanker | the Mirror | the Valet | the Reload |
+| Strike craft *(kinetic)* | the Patch | the Prime | the Frag |
+| Lance craft *(energy)* | the Kernel | the Halo | the Overclock |
+| Sensor picket | the Grep | the Genius | the Ping |
 
-**Signature-verb flavor names** (the mechanical verbs are owned by `02 §5`; these
-are the in-fiction names): Trammel *lay a flight-plan* → **scribing an arc**;
-Grubstake *dump expendable bodies* → **cutting 'em loose**; Lambent *rapid
-powered re-vector* → **the Rapture**. Sent to gameplay to cite alongside the
-functional verbs.
+**Signature-verb flavor names.** The mechanical verbs behind each faction's
+doctrine hook are owned by `02 §5` and are being locked there in parallel with
+this revert; the names below are this bible's proposed in-fiction phrasing,
+sent to gameplay to adopt or rename once the mechanical verb is final:
+Collective *modular ship construction* → **compiling a hull**; Hegemony Corp
+*few high-quality units* → **the launch**; Dominion *overclocking tanks* →
+**redlining** (doubles as their own linguistic-skin word, above).
 
 #### 4.3 Visual-fiction rules
 
 The identity split is a **hard constraint** (agreed loremaster ↔ ux, Phase 1;
-`00-vision` Factions; `04 §8`):
+`00-vision` Factions; `04 §8`) and survives the revert unchanged:
 
 - **Faction = silhouette + material treatment + motion signature.** This is the
   stable identity, and it is deliberately hue-independent so it survives under an
@@ -464,30 +464,46 @@ The identity split is a **hard constraint** (agreed loremaster ↔ ux, Phase 1;
   because teams are lobby-locked (§5.1). It is a rendering concern owned by ux,
   not a hue hardcoded to a side.
 
-**The cult emission is the one signature exception.** The Lambent's glow is a
-*fixed faction signal*: an inner emissive core the ownership hue never recolors,
-because emission reads as brightness/bloom — a different visual dimension than
-hull hue — and therefore survives under any of the 8 owner tints (§3.4, `04 §8`).
-Only the Lambent glow, so the glow alone identifies them. The emission value is
-**locked with ux**: a **hot white-violet core, reserved out of the 8 owner hues**,
-biased **cool (blue-violet-white)** to hold maximum margin from the nearest owner
-hue (the reddish-purple slot). It clears every owner tint because the glow is a
-bright *bloom on the hull core* while ownership rides on the outline/banner tint —
-different visual channels that co-exist on one sprite (§7.6; `04 §8`).
+**Two factions now carry a fixed emission signature, not one.** The old rule —
+one faction's glow is locked and immune to the ownership tint, because
+emission reads as brightness/bloom rather than hull hue — is reused for both:
+
+- **The Collective's green terminal-glow** (vents, seams, readouts) is a fixed
+  emissive accent, not the hull's dominant hue. It must clear whichever owner
+  hue sits nearest green in the 8-owner set.
+- **The Dominion's accent lighting** is fixed as a **cycling multicolor rig,
+  never a single held hue** — it is defined by *always changing*, which is
+  itself what keeps it from ever reading as one competing owner color.
+- **Hegemony Corp carries no emission signature.** Its identity is the
+  *absence* of glow and clutter; its clean white/silver hull is, if anything,
+  the best possible canvas for the ownership tint to read on.
+
+**Resolved with ux (§7.6).** ux's revert-pass legibility check (`04` OQ4/OQ11,
+§8, §16) ran both emissions against the current 8-owner-hue candidate set. The
+Collective's green terminal-glow stays a **dim, desaturated CRT-phosphor
+green**, restricted to seams/vents/readouts as a small-area bloom — never a
+saturated hull-fill hue — which is what keeps it off owner slot 3's saturated
+bluish-green (Okabe–Ito slot 3). Canon commits to "dim phosphor green," not a
+specific hex; the exact value is ux's implementation call. If playtest still
+reads a collision, either fallback is acceptable canon: bias the glow toward
+amber/cyan instead of green, or reserve owner slot 3 out of Collective
+matches. The Dominion's cycling rig resolves the same way ux proposed: it
+reads through **animation** (a slow cycling pulse) while ownership stays a
+static, non-animating hue, so the two channels are never asked to agree at a
+single instant. Hegemony Corp's achromatic hull clears all 8 by construction —
+no open issue there.
 
 **Motion signature is a three-way shared spec** (loremaster + gameplay + ux,
-locked Phase 1; `04` OQ7). Motion is the most legible identity carrier on a
-moving board — the eye reads velocity and burn cadence even at ~3 px — so a
-faction's movement profile must serve fiction (this bible), doctrine (`02 §5`),
-and legibility (`04 §4`) at once, and is specified **once** here in fiction
-terms, to be mirrored by the owners:
+locked Phase 1; `04` OQ7 — reopened by the revert, §7.6). Motion is the most
+legible identity carrier on a moving board — the eye reads velocity and burn
+cadence even at ~3 px — so a faction's movement profile must serve fiction
+(this bible), doctrine (`02 §5`), and legibility (`04 §4`) at once:
 
 | Faction | Motion signature (fiction read) | Doctrine tie (`02`) |
 | --- | --- | --- |
-| Trammel Guild | long efficient coasts; rare, perfect burns | patient / logistics |
-| Grubstake Haulage | slow heavy wallow on ballistic arcs | mass / attrition |
-| The Lambent | hard darting high-thrust bursts | high-thrust strike |
-| Longview Syndicate | holds at range; sparse precise burns, patient repositioning (repositions late) — deliberate, reads as lurking | precision / sensor-denial |
+| The Collective | constant small corrections per-hull; fluid, school-of-fish swarm in aggregate | modular / self-repair |
+| Hegemony Corp | smooth, confident, minimal-correction glides — moves like it's already solved | premium / few high-quality |
+| The Dominion | aggressive high-variance burns; visible strain, occasional stutter or backfire | overclock / burst-at-risk |
 
 #### 4.4 Diegetic UI & flavor
 
@@ -497,12 +513,12 @@ field (L-point markers, dithered gravity-contour rings, sphere-of-influence
 boundaries, transfer-window indicators) is not an omniscient overlay; it is *the
 readout of the instruments*, the survey a working crew depends on (`04 §3`).
 Alerts are the gear talking back — blunt, on-tone, a little sardonic (§4.1). Unit
-barks, where they exist, are crew chatter in the faction's linguistic skin (§4.2):
-the Guild reports vectors, Grubstake grumbles, the Lambent intone, Longview
-quotes a price. This framing keeps even the most abstract on-screen information
-(a contour ring, a transfer window) inside the fiction rather than floating above
-it. Cross-ref **`04 §3, §7, §9`** (gravity-field visualization, planning aids,
-HUD).
+barks, where they exist, are crew chatter in the faction's linguistic skin
+(§4.2): the Collective chatters in status updates, Hegemony Corp speaks like a
+product briefing, the Dominion brags between burns. This framing keeps even the
+most abstract on-screen information (a contour ring, a transfer window) inside
+the fiction rather than floating above it. Cross-ref **`04 §3, §7, §9`**
+(gravity-field visualization, planning aids, HUD).
 
 ### 5. Alliances, victory & elimination (fiction for locked mechanics)
 
@@ -559,8 +575,8 @@ concrete (§6.3); everything past it is Vision.
 
 ### 6.1 What ships
 
-- **Three factions, fully identified and finally named:** the **Trammel Guild**,
-  **Grubstake Haulage**, and the **Lambent** — each with its silhouette, material,
+- **Three factions, fully identified and finally named:** **The Collective**,
+  **Hegemony Corp**, and **The Dominion** — each with its silhouette, material,
   motion signature (§4.3), linguistic skin (§4.2), and doctrine tie to `02 §5`.
 - **The Spindle / Claim framing** (§1.1) at the depth that explains, in one
   sentence, why everyone is fighting: a fresh Drift strike no one owns yet.
@@ -572,13 +588,12 @@ concrete (§6.3); everything past it is Vision.
   fuel-as-cargo pillar needs (`02 §3.4`).
 - **Tone and naming applied to all shipping content** (§4.1–4.2): faction and unit
   flavor-names for the shipped roles, HUD alert voice, victory/defeat lines.
-- **The cult's fixed emission** as the one signature faction glow (§4.3): a hot
-  white-violet core reserved out of the 8 owner hues, locked with ux (§7.6).
+- **The two fixed emission signatures** (§4.3): the Collective's dim
+  phosphor-green terminal-glow and the Dominion's cycling multicolor rig —
+  cleared against the revert's owner-hue set with ux (§7.6).
 
 ### 6.2 What is deferred to Vision
 
-- The **Longview Syndicate's** full faction bible and all sensor-denial fiction
-  (§3.5).
 - Deep **Spindle history and timeline** (§7.5) — the MVP needs a place, not an
   epic.
 - Extended **codex, unit barks, and secondary flavor**; the full multi-faction
@@ -613,16 +628,20 @@ Explicit and owned; nothing vague hides in the prose above.
   only? Co-decide with **`04`** (how a body is labeled on the board) and **`03`**
   (what the generator emits per body). Low risk; does not block the draft.
 
-- **7.2 — Final faction names.** *(Resolved.)* Locked in §4.2: Trammel Guild,
-  Grubstake Haulage, the Lambent, the Longview Syndicate. The `00-vision.md`
-  working names are superseded. Propagation into `02`/`03`/`04` completed at the
-  Phase 3 consistency pass.
+- **7.2 — Final faction names.** *(Resolved, revert 2026-07-12.)* Locked in
+  §4.2: The Collective, Hegemony Corp, The Dominion. Supersedes the Trammel
+  Guild / Grubstake Haulage / the Lambent / the Longview Syndicate model
+  entirely, per `notes/faction-revert-brief.md`. Propagation into `02`/`03`/`04`
+  is each author's parallel Phase-2 revert work; cross-doc section numbers this
+  bible cites (e.g. `02 §5.x`) may drift until those passes land and get
+  reconciled at the next cross-consistency pass.
 
-- **7.3 — Drift's in-world nomenclature.** *(Resolved.)* "Drift" is the universal
-  miners' slang and the canonical term (§2.1); "slush" is propellant (§2.3). Each
-  outfit's private name for Drift follows its linguistic skin (§4.2) — Guild "the
-  Condensate," Grubstake "paydirt," Lambent "the Gift," Longview "the asset" — as
-  flavor, with "Drift" as the shared word everyone actually uses.
+- **7.3 — Drift's in-world nomenclature.** *(Resolved, revert 2026-07-12.)*
+  "Drift" is the universal miners' slang and the canonical term (§2.1); "slush"
+  is propellant (§2.3). Each outfit's private name for Drift follows its
+  linguistic skin (§4.2) — Collective "the source," Hegemony Corp "the asset,"
+  Dominion "the loot" — as flavor, with "Drift" as the shared word everyone
+  actually uses.
 
 - **7.4 — Cause of the restless board.** *(Resolved with architect — confirmed on
   record.)* Canonized in §2.2: the system is unusually lively **because it is
@@ -637,43 +656,35 @@ Explicit and owned; nothing vague hides in the prose above.
   stance is to canonize only what a body, an outfit, or a mechanic needs, and
   leave the Spindle's deeper history implied. Revisit for Vision.
 
-- **7.6 — Cult emission hue.** *(Resolved with ux.)* Locked: **hot white-violet
-  core, reserved out of the 8 owner hues** (§4.3). ux confirmed it collides with
-  none of the 8 owner colors — including the reddish-purple owner tint — because
-  the glow reads on the brightness/bloom dimension (a bright bloom on the hull
-  core) while ownership rides on the outline/banner tint; different visual channels
-  co-existing on one sprite. **Emission-clearance check done** against ux's final
-  candidate hexes (the two blues #66C2F2 / #2E86D6 and reddish-purple #E68FBE): the
-  white-violet core clears all three on value + saturation + the bloom dimension;
-  the nearest neighbor is the reddish-purple, so the emission is biased **cool
-  (blue-violet-white)** for margin (§4.3). Co-canonized in `04 §8`/OQ4. **Reciprocal cross-check
-  done** (against ux's candidate 8-owner set, `04 §16`): the faction *sprite*
-  palettes clear all eight as dominant hull hues — Trammel pale metal (cool
-  silver-white), Lambent crystalline (dark/translucent), and Longview dark chrome
-  are near-neutral and low-saturation. The one item to hold: Grubstake's rust
-  material sits near the orange and vermillion owner slots, so it stays a
-  **desaturated brown/ochre** material read and — per §4.3 — lives on the hull
-  *fill* at close-up only, while ownership rides on outline/banner/glyph at icon
-  scale; the two never compete on the same channel at the same scale. No owner slot
-  needs shifting.
+- **7.6 — Emission-signature clearance.** *(Resolved with ux, revert
+  2026-07-12.)* Two factions now carry a fixed emission signature instead of
+  one (§4.3): the Collective's dim desaturated green terminal-glow (bloom-only,
+  never a saturated hull-fill, kept off owner slot 3's bluish-green — amber/cyan
+  bias or slot-3 reservation as fallback if playtest disagrees) and the
+  Dominion's cycling multicolor accent rig (resolved by animation: a moving
+  color reads as Dominion material, a static color reads as ownership). Checked
+  against ux's candidate 8-owner-hue set (`04` OQ4/OQ11, §8, §16); Hegemony
+  Corp's achromatic hull clears all 8 by construction. Exact hex values remain
+  ux's implementation call.
 
 - **7.7 — FFA vs. team framing.** *(Resolved.)* FFA gets a distinct *flavor*
   stance only — the "trust no one, no pacts" register (§5.1) — never distinct
   mechanics. Team play wears the "pact struck before the drop" framing. One line
   of framing each; no mechanical divergence.
 
-- **7.8 — Naming ownership.** *(Resolved with gameplay — role list received.)* `02`
-  owns the functional *role* names — stable, faction-agnostic, load-bearing for its
-  tables; this bible owns the *flavor* name and per-faction linguistic skin layered
-  on top (§4.2). One role = one gameplay concept with up to four faction-flavored
-  names. Gameplay handed over the locked First Playable role list (`02 §8`: home
-  base, outpost, extractor, refinery, depot, tanker, strike craft, lance craft,
-  sensor picket), now fully skinned in the §4.2 table; gameplay confirmed extractor
-  and outpost are two distinct roles, exactly two combat-hull roles ship (kinetic
-  strike craft + energy lance craft, both shared-toolkit and doctrine-tuned — no
-  per-faction generic combatant), and refinery is a nameable role (minerals →
-  slush) even if it ends up a base capability rather than a standalone build. The
-  Vision-only roles (interceptor/PD, missile craft, the syndicate's denial craft)
-  are skinned in the Vision pass (§6.2). Closed. (Final-name propagation into `02`
-  completed at the Phase 3 consistency pass; working descriptors survive there only
-  as parenthetical glosses.)
+- **7.8 — Naming ownership.** *(Resolved with gameplay pre-revert; role
+  skinning re-applied and re-confirmed 2026-07-12.)* `02` owns the functional
+  *role* names — stable, faction-agnostic, load-bearing for its tables; this
+  bible owns the *flavor* name and per-faction linguistic skin layered on top
+  (§4.2). One role = one gameplay concept with up to **three** faction-flavored
+  names (down from four — the process, not just the Longview row, survives the
+  revert). The First Playable role list (`02 §8`: home base, outpost,
+  extractor, refinery, depot, tanker, strike craft, lance craft, sensor
+  picket) is now fully re-skinned for the three restored factions in the §4.2
+  table. Checked against gameplay's parallel `02` revert: strike craft and
+  lance craft remain **two shared functional roles across all three
+  factions** — Hegemony and the Dominion field them as fixed hulls, the
+  Collective assembles them as modular recipes on the same chassis (`02 §5.4`,
+  `02` combat roster table) — so the high-asymmetry model (§3.1) does not
+  break the two-combat-role structure or this bible's per-faction naming
+  table. Closed.

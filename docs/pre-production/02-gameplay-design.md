@@ -1,10 +1,11 @@
 # Orbital Dominion — Gameplay Design (02)
 
-> **Status:** Phase 2b full draft. Conforms to `00-vision.md` (Gate 1, approved
-> 2026-07-11); every section stays consistent with it. Cross-references to the
-> lore bible (`01-lore-bible.md`), the architecture doc (`03-technical-architecture.md`),
-> and the UX/UI doc (`04-ux-design.md`) are named inline where this document
-> depends on them.
+> **Status:** Phase 2c revert draft. Conforms to `00-vision.md` (Gate 1
+> RE-OPENED 2026-07-12, reverted to legacy's three-faction premise per
+> `notes/faction-revert-brief.md`); every section stays consistent with it.
+> Cross-references to the lore bible (`01-lore-bible.md`), the architecture doc
+> (`03-technical-architecture.md`), and the UX/UI doc (`04-ux-design.md`) are
+> named inline where this document depends on them.
 
 This document owns mechanics, economy, combat, win conditions, and
 multiplayer/team-composition rules. It is organized per the document contract:
@@ -14,16 +15,24 @@ MVP cut), **Part III — Open Questions**.
 Load-bearing constraints inherited from `00-vision.md` that shape everything
 below: commit-to-trajectory is the core verb; **mutual gravity** among primaries
 (the board itself drifts — `00-vision` §Physics); fleets in the **tens per
-player (~50–60 ceiling), never hundreds**; hard real-time, **no pause**;
-elimination win; fuel-as-cargo is a named pillar; moderate faction asymmetry.
+player, ceiling architect-spiked and no longer uniform across factions**
+(`00-vision` §Scope — the prior fixed ~50–60 ceiling is retired); hard
+real-time, **no pause**; elimination win; fuel-as-cargo is a named pillar;
+**high faction asymmetry** — three literal doctrines (Collective / Hegemony
+Corp / Dominion), not a shared toolkit with a doctrine dial.
 
-**What this draft resolves (Phase 2b).** Four owned open questions are closed in
-the prose below and reflected in Part III: the resource model (§3.1, three
-resources, propellant refined), team-to-slot assignment (§6.2, contiguous team
-arcs), the signature-verb specs (§5.3–5.6, each verb reuses an existing input
-gesture), and the projectile-budget derivation (§4.2, a local-density cap,
-co-derived with architect `03` §5.2 and ux `04` §11). Where a resolution is
-still pending a teammate's confirmation of a number, it is marked inline.
+**What this draft resolves (Phase 2c, the revert).** This draft retires the
+four-faction moderate-asymmetry model (Trammel Guild / Grubstake Haulage / the
+Lambent / Longview Syndicate) and replaces it with legacy's three restored
+factions at high asymmetry (§5, wholesale rewrite). Everything the revert
+brief does not touch stands from Phase 2b: the three-resource economy model
+(§3.1), the extraction pulse (§3.3), contiguous team arcs (§6.2), and the
+kinetic weapon-family mechanics (§4.1). Two things now explicitly **defer to
+architect's Phase-2 unit-ceiling spike** rather than asserting a number: the
+per-faction unit-count budget (§5, §6.3) and the projectile-budget derivation's
+worst-case unit count (§4.2) — both are re-derived once architect returns the
+"swarms must feel overwhelming" result. Where a section depends on that
+pending number, it is marked inline.
 
 ---
 
@@ -189,10 +198,10 @@ economy runs on **three resources**, chosen so each pays for a distinct strategi
 tension:
 
 - **Drift** — the high-value, contested ore. Finite and unsharable (lore `01`
-  §2.1). It gates the advanced edge: high-grade propellant (below), the Longview Syndicate
-  and Vision-tier unit classes, and doctrine upgrades. **Drift extraction is the
-  loud one** — it emits the detectable pulse (§3.3). Drift is scarce and
-  concentrated, so its deposits are the map's natural contested objectives.
+  §2.1). It gates the advanced edge: high-grade propellant (below), Vision-tier
+  unit classes, and faction upgrades. **Drift extraction is the loud one** — it
+  emits the detectable pulse (§3.3). Drift is scarce and concentrated, so its
+  deposits are the map's natural contested objectives.
 - **Minerals** — the bulk construction material, mined from many bodies and
   comparatively common. Feeds hull and structure production. **Mineral extraction
   emits no pulse** — the pulse is a property of cracking dark-energy Drift
@@ -203,8 +212,10 @@ tension:
   **Propellant is refined, not mined.** A refinery converts minerals into
   standard-grade propellant; a **Drift-boosted high grade** (higher specific
   impulse → more delta-v per unit mass) is available to those willing to spend
-  scarce Drift on it, and is the fiction/mechanics basis for the Lambent's thrust
-  advantage (§5.5). Propellant is then physically shipped to the front.
+  scarce Drift on it, open to every faction rather than tied to one doctrine —
+  it is a general lever any faction can pull to buy operational range or feed
+  the Dominion's overclock draw (§5.5). Propellant is then physically shipped
+  to the front.
 
 The strategic spine this creates: **you must mine Drift to stay competitive on
 tech and high-performance fuel, but mining Drift broadcasts your position.** A
@@ -251,9 +262,11 @@ Mechanical detail this section owns:
   drifts (§2.10): a shadow that hides you now opens later as bodies move, and an
   observer can reposition to buy the angle. Occluded mining buys time and forces
   the enemy to work for line of sight; it is not permanent silence.
-- **Interaction with sensor denial (Vision).** The Longview Syndicate's denial doctrine
-  (§5.6) can locally suppress or spoof pulse detection within its physical jamming
-  zone — a Vision-tier interaction, deferred with the faction.
+
+None of the three restored factions carry a dedicated sensor-denial doctrine
+(the prior Longview Syndicate concept retired with the four-faction model —
+`notes/faction-revert-brief.md`); concealment is symmetric across factions and
+comes entirely from occlusion and throttled extraction rate, above.
 
 Exact numbers (radius-per-rate curve, ping cadence, decay time) are balancing
 work (Part III), but the mechanic is fully specified above and its visualization
@@ -280,25 +293,32 @@ propellant ship; full tanker micromanagement is deferred** (`00-vision` §Locked
 decisions). The Vision tanker-micro layer is sketched in Part III (OQ10).
 
 **3.5 Production and construction.** The home base and outposts build units and
-structures. Build costs and times are tuned so that fielding **up to the
-tens-ceiling** is the optimal strategy and mass-producing *beyond* it is
-impossible, not merely inefficient: the ceiling is a hard invariant enforced in
-the entity model (architecture doc §5.1), so there is no build order that puts
-more than the per-player cap of live units on the board. Within that cap, the
-economy decides *what mix* you field and *how fast you replace losses* — which is
-precisely the axis the Grubstake doctrine competes on (§5.4). Production is
-**local**: units are built at a structure and must physically transit to where
-they are needed, so *where* you build matters as much as *what*.
+structures. Build costs and times are tuned so that fielding **up to a
+faction's unit-count ceiling** is the optimal strategy and mass-producing
+*beyond* it is impossible, not merely inefficient: the ceiling is a hard
+invariant enforced in the entity model (architecture doc §5.1) — for each
+faction, not one uniform number (§5.1, `00-vision` §Scope). **The construction
+system itself is where the highest-asymmetry faction, the Collective, diverges
+from the other two**: Hegemony Corp and the Dominion build fixed-loadout hull
+types off a build menu, exactly like a conventional RTS production queue; the
+Collective instead **assembles ships from interchangeable modules** at
+production time (§5.3) — a genuinely different construction surface, not a
+build-menu reskin, and the reason its data-model feasibility is an explicit
+architect dependency (§5.3, architecture doc). Production is **local** for all
+three factions: units are built at a structure and must physically transit to
+where they are needed, so *where* you build matters as much as *what*.
 
-**3.6 Tech and upgrades (Vision).** A shared-shape tech progression: all factions
-climb the same structure, and the doctrine dial (§5.2) tunes the numbers rather
-than granting different trees. Tech gates access to Vision-tier unit classes
-(missiles, point defense, the Longview Syndicate) and to doctrine upgrades bought with
-Drift. **Tech is deferred from First Playable** (decided — Part II): doctrine
-dials plus base units carry FP balance, so the core loop is validated without
-tech-tree confounds. Progression depth and the upgrade-application model
-(instant-on-purchase vs. per-unit retrofit vs. build-forward) are Vision-tier
-open questions (Part III, OQ8).
+**3.6 Tech and upgrades (Vision).** Tech gates access to Vision-tier unit classes
+(missiles, point defense) and to faction upgrades bought with Drift. With high
+asymmetry, upgrades are **faction-specific rather than a shared tree tuned by a
+dial**: the Collective's tree unlocks new module types, Hegemony Corp's unlocks
+per-hull retrofits on its small roster, and the Dominion's unlocks deeper
+overclock tiers (§5.4–5.6) — each faction's tech expresses its own doctrine
+rather than climbing a common structure. **Tech is deferred from First
+Playable** (decided — Part II): base rosters and doctrines carry FP balance, so
+the core loop is validated without tech-tree confounds. Progression depth and
+the upgrade-application model (instant-on-purchase vs. per-unit retrofit vs.
+build-forward) are Vision-tier open questions (Part III, OQ8).
 
 ### 4. Combat
 
@@ -317,9 +337,13 @@ the orbital geometry:
   travel time and no leading, but hard-countered by breaking LOS behind a body
   (§4.6). Not a particle, so it costs nothing against the projectile budget.
 
-Factions **favor** families via the doctrine dial, not through exclusive access —
-every faction can field every unlocked family; doctrine makes some cheaper or
-more effective (§5.2).
+Every faction can field every unlocked family — there is no exclusive access —
+but each favors one through its construction identity rather than a numeric
+dial: the Collective slots weapon modules into its ships (§5.3), so its favored
+family is whatever module mix the player builds; Hegemony Corp's few hulls
+ship fixed, powerful integrated loadouts (§5.4); the Dominion's overclock verb
+(§5.5) burst-boosts whatever family a unit already carries, favoring kinetic
+in practice since closing-velocity damage compounds with a burst.
 
 **4.2 Projectiles as particles and the projectile budget (resolved — local
 density cap, co-derived with architect `03` §5.2 and ux `04` §11).** Projectiles
@@ -339,14 +363,27 @@ Three facts fix the budget:
   per-client budget. **4 s / 0.4 Hz is locked, not proposed** (architect `03`
   §5.2).
 - **Global perf headroom is the outer bound, ~200 projectiles** (architect
-  `03` §5.1). Worst-case units = 8 × ~50 = 400, leaving ~200 projectile
-  headroom under the ≤600 ceiling — rarely the limit that bites.
+  `03` §5.1), derived against the **prior uniform ~50–60 ceiling**. That
+  ceiling is retired (§5.1, `00-vision` §Scope) — with three asymmetric
+  per-faction budgets pending architect's Phase-2 spike, the worst-case-units
+  figure (previously 8 × ~50 = 400) is **stale and marked for re-derivation**
+  once the spike returns per-faction numbers. Architect `03` §5.1 is itself
+  mid-resolution on whether ≤600 is a fixed match-wide ceiling or a
+  worst-case-scenario baseline (a Collective-heavy 8-player mirror trends
+  toward ~1,600 per ux `04`'s working number) — this document does not assert
+  which; it inherits whatever architect locks. Directional read regardless of
+  that outcome: total live units almost certainly rises for a swarm-heavy
+  match over the old ~400 estimate, tightening the projectile side of whatever
+  total is set.
 - **The binding limit is ux's peak-local-legibility number** (ux `04` §11, OQ2),
   in the single most-contested interest zone where sim cost, per-client traffic,
   and icon density all peak. ux's locked line: **~150 total concurrent icons per
   contested tactical region = ≤~50 clickable unit icons + ~100 visible kinetic
   rounds**, above which fleet-abstraction (§4.4) collapses units into sub-fleet
-  markers.
+  markers. This line was tuned against the old uniform roster; it is the number
+  most exposed to the Collective's high-count swarm budget (§5.3) reaching a
+  contested zone faster than ~50 units, and is flagged for ux/gameplay joint
+  recheck once architect's spike lands.
 
 **Gameplay's two levers, tuned to that ceiling:** a **kinetic-round lifetime cap
 `T_life = 4 s`** (inside architect's 3–5 s guidance; a missed round decays rather
@@ -354,13 +391,15 @@ than flying forever) and a **per-mount fire rate `R_fire ≈ 0.4 Hz`** (one roun
 per ~2.5 s), so each firing mount holds `ceil(R_fire × T_life) ≈ 2` live rounds
 at once. A contested zone at ux's ≤~50-unit abstraction threshold therefore
 produces ~100 concurrent rounds — landing exactly on ux's ~100-projectile cap
-(≤~50 units + ~100 rounds = ~150 icons total). **This closes the co-derivation:**
-the ≤~50-unit contested-cluster target
-(enforced by force-concentration throttling and anti-deathball, §6.4) and the
-kinetic caps together keep the hot zone inside ux's legibility line and well under
-architect's ~200 global headroom. If playtesting pushes real clusters higher,
-fleet-abstraction bites at tactical zoom (ux `04` §2) and/or `R_fire` drops —
-the global ~600 ceiling is never touched. First Playable's kinetic+energy pair
+(≤~50 units + ~100 rounds = ~150 icons total), **as derived under the retired
+uniform ceiling.** Whether the ≤~50-unit contested-cluster target still holds
+once a faction (most plausibly the Collective, §5.3) can budget more than ~50
+units total is exactly what architect's spike must confirm; force-concentration
+throttling and anti-deathball (§6.4) still bound how much of any faction's
+total count can physically mass in one zone, which is the load-bearing backstop
+regardless of the top-line number. If playtesting or the spike push real
+clusters higher, fleet-abstraction bites at tactical zoom (ux `04` §2) and/or
+`R_fire` drops — the global ~600 ceiling is never touched. First Playable's kinetic+energy pair
 already halves projectile load, since energy is hitscan and only kinetic rounds
 are particles. Projectiles render as a distinct lightweight visual class (small,
 unlabeled, not click-targetable — ux `04` §8) so they never compete with units
@@ -401,8 +440,8 @@ stat matrix:
   defense**. *PD and missiles are Vision-tier and arrive together* — PD exists to
   counter missiles, so shipping one without the other is pointless (Part II).
 
-PD, when it ships, is available to all factions via the shared toolkit (§5.1),
-tuned by doctrine like everything else.
+PD, when it ships, is available to all factions — no exclusive access (§4.1) —
+tuned per faction like every other weapon family.
 
 **4.6 Fog of war, sensors, and LOS.** A player sees only what their sensors
 cover; **celestial bodies occlude line of sight** (architecture doc §6.1's
@@ -414,8 +453,10 @@ hides both the unit and its arc. The extraction pulse (§3.3) is the one thing t
 pierces the *scouting* requirement without a sensor lock — it is *the* reason a
 hidden economy cannot stay hidden while it grows — **but it is still subject to
 body occlusion** (§3.3), so it is not an exception to the LOS rules, only to the
-need-a-scout-there rule. Vision-tier sensor denial (§5.6) is the counter-tool that
-locally degrades an enemy's coverage. A pulse is detected if any friendly sensor
+need-a-scout-there rule. No faction carries a dedicated sensor-denial counter
+(§3.3 — the concept retired with the four-faction model); concealment is
+symmetric and comes entirely from occlusion and throttled extraction rate. A
+pulse is detected if any friendly sensor
 is **both** within its radius **and** has unoccluded line of sight to the emitter
 — the same occlusion-aware union architect implements (`03` §6.2); visualized by
 ux `04` §3a.
@@ -435,111 +476,144 @@ landmarks (ux `04` §12) and the only win-condition target (§6.5).
 
 ### 5. Factions
 
-**5.1 Asymmetry model.** Moderate asymmetry over a **shared commander toolkit** —
-same economy, same physics, same win condition, same UI verbs for everyone.
-Per-faction identity is exactly two things: a **doctrine dial** (numeric tuning,
-§5.2) and **one signature verb** (§5.3–5.6). Factions are **data, not code**
-(architect-verified — architecture doc §4.1): a faction is a row of parameters
-plus one flagged verb, with no per-faction branches in hot loops. Hard invariants:
-all factions are **mirror-matchable**; **no faction may depend on another faction
-or on a single irreplaceable unit type** (legacy's Prism single-point-of-failure
-is rejected — lore `01` §3.6); and **no faction may raise the per-player unit
-ceiling** (§5.4, architecture doc §5.1).
+**5.1 Asymmetry model (high — the doctrine-dial model is retired).** Legacy's
+three factions are restored as **player-picked competitive sides** with
+genuinely distinct playstyles, per director call (`notes/faction-revert-brief.md`):
+**The Collective** (Linux), **Hegemony Corp** (Mac), **The Dominion** (PC). The
+prior "moderate asymmetry over a shared commander toolkit / doctrine dial"
+model — one numeric dial plus one reskinned verb per faction — is dead. What
+still holds every faction to a common frame, so the game stays one game and not
+three: the **same economy resources** (§3.1), the **same physics** (mutual
+gravity, delta-v, discrete impulse burns), the **same movement command grammar**
+(§2.2 — point-burn, planned transfer, queued burn are universal input verbs, not
+faction-specific), and the **same win condition** (§6.5). What is **not** shared
+— and is exactly where the high asymmetry lives — is each faction's
+**construction system, roster shape, and one signature combat mechanic**:
 
-**5.2 The doctrine dial.** The numeric axes tuned per faction, and their
-downstream effects:
-
-| Axis | What it changes | Downstream |
+| Faction | Diverges at | This document's section |
 | --- | --- | --- |
-| Thrust | Max impulse per burn, burn responsiveness | Reactive vs. committed play |
-| Fuel efficiency | Delta-v per unit propellant | Operational range, tanker dependence |
-| Mass | Unit HP-per-cost, inertia | Attrition throughput vs. agility |
-| Sensor range | Scouting reach, pulse-detection radius | Information posture |
+| The Collective | **construction time** — how ships are built | §5.3 |
+| Hegemony Corp | **roster shape** — how many ships, at what cost | §5.4 |
+| The Dominion | **combat time** — an activated verb on existing units | §5.5 |
 
-Identity lives in *where a faction sits on these axes* plus its one verb — never a
-separate subsystem, never a unique resource or a parallel tech tree. This is what
-keeps four factions balanceable and mirror-safe. **Motion is a sixth expression
-of the same dial**, not an extra knob: a faction's thrust/efficiency/mass values
-*produce* its motion signature (the Trammel Guild = long smooth coasts and rare
-efficient burns; Grubstake = slow ballistic wallow with frequent small
-corrections; the Lambent = hard darting high-thrust burns and sharp re-vectors;
-the Longview Syndicate = a **patient
-lurker** — mostly holding, sparse precise long-range burns, deliberate late
-repositioning; low mass makes the precise burns *possible*, but the posture is
-patient, not twitchy). This is the three-way identity lock with ux (`04` §4, OQ7 —
-legibility) and lore (`01` §4.3 — fiction); gameplay confirms these profiles read
-consistently with the dial values above.
+Three different layers, not three positions on one dial, is *why* this is high
+rather than moderate asymmetry: no shared parameter table can express "build
+custom ships from modules" and "few expensive inflexible ships" and "overclock
+for burst power at self-damage risk" as the same kind of knob. Hard invariants
+that still bind all three, carried over because they are good hygiene
+independent of the asymmetry model: all factions are **mirror-matchable** (the
+balance baseline, §5.7); **no faction may depend on a single irreplaceable unit
+type** (legacy's Prism single-point-of-failure stays rejected — lore `01` §3.5,
+and is the specific risk Hegemony Corp's small roster must design around, §5.4).
+**Unit-count ceilings are no longer uniform across factions** — each faction
+gets its own budget, shaped by its doctrine (Collective high-count swarm,
+Hegemony Corp low-count elite, Dominion mid-count heavies) but the concrete
+numbers **defer to architect's Phase-2 spike** ("swarms must feel overwhelming"
+— highest netcode-survivable count, per-faction or uniform). Every reference
+below to "high/low/mid" unit count is a directional design intent, not a locked
+figure; §6.3 covers the fairness consequence.
 
-**5.3 The Trammel Guild — patient / logistics (First Playable).** Delta-v
-ascetics: the largest reserves, the best fuel efficiency, the least tolerance for
-waste. They win by reading the field better and paying less to act on it.
-**Signature verb: *lay a flight-plan*** (in-fiction *"scribe an arc"* — lore `01`
-§4.2) — commit a unit or fleet to a highly efficient, pre-computed transfer
-(often incorporating a slingshot leg) at a **doctrine fuel discount**: a tunable
-percentage reduction on the solved transfer's delta-v cost that approaches
-near-zero only on **slingshot-dominated solutions**, where gravity already
-supplies most of the delta-v and the discount covers the remainder. **Input
-mapping (ux `04` §6):** this **reuses the planned-transfer / destination-
-designation gesture** every faction has — the player designates a destination
-exactly as normal; the Guild difference is that the solver returns a cheaper
-multi-arc solution (including gravity-assist legs others would pay full price for)
-at that discount. **No new input mode.** Identity leans on efficient-transfer mastery, not Lagrange fortresses
-(§2.8, lore `01` §3.2). The counterplay: a flight-plan is a long, readable coast
-(§2.4), so a scouted Guild transfer can be pre-positioned against.
+**5.2 What replaces the doctrine dial: fairness is validated at the outcome
+level.** With three factions expressed through different systems rather than
+shared axes, there is no single numeric table to eyeball for balance. The
+fairness target is **mirror parity and pairwise 1v1 win-rate parity across all
+three matchups** (Collective-vs-Hegemony, Collective-vs-Dominion, Hegemony-vs-
+Dominion), validated by playtesting, not derived from a shared formula — this
+is the necessary cost of literal doctrines and is called out as a balance risk
+in this draft's report. Motion signature still reads per faction (ux `04` §4,
+lore `01` §4.3): the Collective's many small hulls read as a loose, drifting
+swarm; Hegemony Corp's few hulls read as deliberate, minimal-correction glides
+(each unit is precious, piloted carefully); the Dominion's heavies read as
+lumbering until an overclock burst snaps them into a sudden hard burn.
 
-**5.4 Grubstake Haulage — mass / attrition (First Playable).** Cheap,
-salvage-built, expendable hulls. Crucially this is **economic mass, not numeric
-mass**: Grubstake sits under the **same uniform per-player unit ceiling** as everyone
-(raising N would raise every client's sim and bandwidth cost — a hard invariant,
-architecture doc §5.1). They win by **cheaper units, faster replacement, and
-attrition throughput** — churning losses back onto the board faster than an
-opponent can, not by having more units on the board at once. **Signature verb:
-*dump expendable bodies*** (in-fiction *"cut 'em loose"* — lore `01` §4.2) —
-rapid, cheap deployment of a batch of hulls toward a rally point. **Input mapping (ux `04` §6):** **reuses the deploy-to-rally
-gesture** (drag a destination from a production source); the Grubstake difference is
-throughput — lower cost and shorter build time per hull within the ceiling. **No
-new input mode.** Anti-deathball incentives (§6.4, ux peak-local-density) prevent
-this from becoming one-orbit stacking: cheap hulls concentrated in a single
-contested zone hit the local-density cap (§4.2) and gain nothing from further
-massing, so Grubstake is pushed to apply attrition across *fronts and time*, not in
-a single ball.
+**5.3 The Collective — modular swarm (First Playable).** Archetype: Linux.
+Personality: communal, adaptive, open (lore `01`). Doctrine: an open-source
+swarm — many cheap, self-repairing ships, and deliberately **no vulnerable
+command ship** among its fielded units (the home base remains the universal
+win-condition anchor, §6.5; this is about the fleet having no flagship whose
+loss cripples it). **Signature hook: modular ship construction** — instead of
+picking fixed hull types off a build menu, a Collective player assembles a ship
+from **interchangeable modules** at a production structure: a chassis plus
+slotted weapon, engine, sensor, and armor/repair modules, each an independent
+build cost. Recipes can be saved and reused. This is a genuine **construction-
+time system**, not a reskinned verb — it is the one place in this document
+where a faction's asymmetry is a new UI surface rather than a new number, and
+its feasibility (module data model, how many slot types, whether recipes are
+validated client-side) is an explicit **architect dependency** (`notes/faction-
+revert-brief.md`; architecture doc). **Self-repair**, the doctrine's other named
+trait, is a passive HP-regen on damaged (not destroyed) Collective hulls away
+from active combat — the Collective's answer to attrition is healing losses
+back rather than (Hegemony Corp's approach, §5.4) fielding fewer, tougher
+targets, or (the Dominion's, §5.5) burning risk for burst power. **Unit-count
+budget: high** (swarm-sized), figure pending architect's spike (§5.1). Named
+balance risk: a high-count, self-repairing swarm is the faction most likely to
+strain ux's local-legibility cap and the projectile-budget assumptions (§4.2),
+flagged there for recheck.
 
-**5.5 The Lambent — high-thrust strike (First Playable).** The highest raw
-thrust in the game, bought by burning **high-grade, Drift-boosted propellant**
-(§3.1) — at a cost in instability/heat and in being **loud on sensors** (their
-thrust signature and Drift use tie to §3.3's economy-vs-concealment tension).
-**Signature verb: *rapid powered re-vector*** (in-fiction *"the Rapture"* —
-lore `01` §4.2) — a single high-thrust course change of a magnitude other factions
-cannot match, letting the Lambent reach a target or escape a trap on a timescale
-nobody else can. **Input mapping (ux `04` §6):** **reuses the burn-by-drag
-gesture** exactly — same drag-to-set-a-burn input; the Lambent difference is a raised
-magnitude cap on that single impulse. The **one new visual affordance** any FP
-signature verb needs is the Lambent's **heat meter** — an exception-style HUD readout
-(ux `04` §9, hosted in ux's exception-signaling set; the gesture itself is ux `04`
-§6) showing accumulated thrust risk, so the "burn hot and pay for it" trade is felt. Over-using the re-vector overheats and
-penalizes the unit (temporary thrust lockout / damage — tuning TBD), keeping the
-verb a spike, not a spam.
+**5.4 Hegemony Corp — premium integrated (First Playable).** Archetype: Mac.
+Personality: premium, proud, inflexible (lore `01`). Doctrine: integrated
+quality — few expensive, powerful, **self-contained** ships, each a
+fixed-loadout build (no field modification, the direct contrast to the
+Collective's modularity). **Signature hook: a small roster of high-quality
+units** — the doctrine expresses at the **roster-shape layer**: fewer hulls,
+each individually stronger and costlier, rather than a new verb or a new
+construction system. **Unit-count budget: low**, figure pending architect's
+spike (§5.1); per-unit power/cost scaled up to compensate, so total fielded
+combat power is the balance target, not head count (§5.7). **Named balance
+risk, and the one this faction must design around explicitly:** a low-count
+roster is structurally the closest to the single-irreplaceable-unit trap
+(§5.1, legacy's rejected Prism). The mitigation is architectural, not
+incidental — Hegemony Corp's roster floor must be **at least two or three
+distinct hull roles** (§8) with power spread across them, so that losing any
+one ship is a real loss but never a full defeat. This is a hard constraint on
+however architect and this document eventually size the low-count budget, not
+a nice-to-have.
 
-**5.6 The Longview Syndicate — precision / sensor-denial (deferred 4th, Vision).**
-Fragile, surgical, information-warfare doctrine: the lowest mass and HP, the
-longest sensor and strike reach, and a signature built on **denying the enemy
-information**. Its verb (area sensor denial / extreme-range precision strike) is
-**deliberately out of First Playable** because it touches **netcode trust** — a
-unit withheld or degraded per-client is genuine reconciliation work (architecture
-doc §6.3). By design its disruption stays **local and physical**: a jamming zone
-you can fly around, parasitism that needs proximity you can punish — **never a
-global or remote disable**. This keeps even the information faction inside the
-"physics is the gameplay" frame. Full spec lands when the faction graduates from
-Vision (Part III).
+**5.5 The Dominion — overclocking heavies (First Playable).** Archetype: PC.
+Personality: brash, brute-force, maximalist (lore `01`). Doctrine: overwhelming
+mixed old-and-new tech, backwards-compatible weapons across a roster that spans
+legacy and modern hull types — the Dominion is the faction with the **most
+distinct functional roles fielded at once** (§8), the opposite of the
+Collective's single modular chassis and Hegemony Corp's minimal set.
+**Signature hook: overclocking** — heavy, durable units carry an
+**activated burst ability**: push a unit past its safe operating limit for a
+temporary boost (candidate axis: thrust, fire rate, or weapon damage — which
+axis, or a mix, is a tuning open question, Part III) at the cost of
+**self-damage** (HP loss, temporary system lockout, or both — tuning TBD),
+echoing the shape of the old heat-meter concept but framed as genuine risk
+rather than a soft cooldown. **This is the one faction whose signature hook is
+a combat-time verb**, not a construction-time or roster-shape divergence: the
+player triggers overclock on a unit or group mid-engagement, and it needs a
+HUD/exception-signaling affordance to make the "burn hot and pay for it" trade
+legible (co-owned with ux, analogous to the old heat-meter's home in ux's
+exception-signaling set, `04` §9). **Unit-count budget: mid**, figure pending
+architect's spike (§5.1), traded for durability (heavy, tanky hulls) rather than
+count. Named balance risk: the self-damage cost must be tuned as a real
+constraint, not a free burst — otherwise the Dominion gets the old Lambent's
+"highest raw thrust" identity without its cost, breaking the non-hard-counter
+principle (§5.7).
 
-**5.7 Faction fairness rules.** Mirror matches must be balanced (identical
-doctrine on both sides is the balance baseline). The doctrine dial must keep
-factions **non-hard-countering**: they express *preference and emergent synergy*
-(a Trammel Guild + Grubstake team's efficient logistics feeding Grubstake's attrition is a
-real, discovered combination), **not a rock-paper-scissors matrix** where faction
-A auto-beats faction B. Ownership color is a **separate per-player channel** from
-faction palette (`00-vision` §Factions; ux `04` §8; lore `01` §4.3) — faction
-palettes never double as the eight owner colors.
+**5.6 Faction fairness rules.** Mirror matches are the balance baseline
+(identical faction on both sides). Factions must stay **non-hard-countering** —
+preference and emergent synergy, not a rock-paper-scissors matrix where one
+faction auto-beats another. This is a **live tension under literal doctrines**,
+flagged explicitly as a balance risk in this draft's report: "many cheap
+self-repairing hulls," "few expensive powerful hulls," and "durable
+tank-with-burst" read, on their face, like exactly the ingredients of a soft RPS
+triangle (swarm saturates the few, the few's burst punishes the tank, the
+tank's durability shrugs off the swarm's individually weak hits). The mitigation
+is the same outcome-level validation as §5.2 — pairwise 1v1 win-rate parity,
+playtested, not assumed — and, where a genuine counter-relationship does emerge
+from the physics, keeping it **soft** (a real but not automatic advantage,
+counterable by play skill and geometry, §2.7) rather than hard. **Fairness is
+measured as roughly equal fielded combat power per economy tempo, not equal
+head count** — the direct consequence of retiring the uniform unit ceiling
+(§5.1): Hegemony Corp's low count times high per-unit power should land near
+the Collective's high count times low per-unit power, for the same production
+investment, and the Dominion's mid count times durability-plus-burst should
+land in the same neighborhood. Ownership color is a **separate per-player
+channel** from faction palette (`00-vision` §Factions; ux `04` §8; lore `01`
+§4.3) — faction palettes never double as the eight owner colors.
 
 ### 6. Multiplayer, Team Composition & Fairness
 
@@ -694,12 +768,32 @@ sooner.
 
 The consolidated manifest of what exists, by **functional role name**. Per the
 naming-ownership split (lore `01` §7.8): **gameplay owns these role names** —
-stable, faction-agnostic, load-bearing for the tables here; **lore owns the flavor
-name + per-faction linguistic skin** layered on top (one role = one gameplay
-concept, up to four faction-flavored names — lore `01` §4.2). Roles are shared
-across all factions (the shared commander toolkit, §5.1); the doctrine dial tunes
-their numbers, it does not add or remove roles. There is **no one-generic-combatant-
-per-faction** — every faction fields the same role set.
+stable, load-bearing for the tables here; **lore owns the flavor name +
+per-faction linguistic skin** layered on top (one role = one gameplay concept,
+up to three faction-flavored names, one per restored faction — lore `01` §4.2).
+
+**Economy/production structures are faction-agnostic** (home base through
+tanker, below) — all three factions build the same structures, tuned only by
+cost/build-time, because logistics is part of the shared frame (§5.1), not the
+asymmetry. **Combat unit roles diverge in how each faction expresses them, not
+in whether they exist:**
+
+- **Hegemony Corp and the Dominion** field roles as **whole hulls** off a build
+  menu — a ship *is* a strike craft or a lance craft, built as such (§5.4, §5.5).
+- **The Collective** expresses the same functional roles as **modules** slotted
+  into a shared chassis (§5.3) — a role is which module(s) a given hull carries,
+  and one hull can combine roles (a kinetic-module-plus-sensor-module hull is
+  simultaneously a strike craft and a sensor picket). The role names below are
+  therefore the Collective's **module-type vocabulary**, not separate hull
+  types.
+
+There is **no one-generic-combatant-per-faction floor** any more than there is a
+uniform ceiling: Hegemony Corp's low unit-count budget must still cover **at
+least two or three distinct hull roles** (§5.4's hard constraint against
+single-point-of-failure), and the Dominion's roster is explicitly the widest
+(§5.5, "most distinct functional roles fielded at once"). The Collective's
+count is highest but its distinct *role* vocabulary can be narrowest, since
+modularity substitutes combinatorial recipes for a long hull list.
 
 | Role | Tier | Class | Function |
 | --- | --- | --- | --- |
@@ -709,16 +803,15 @@ per-faction** — every faction fields the same role set.
 | **refinery** | FP | structure | Converts minerals (+ optional Drift for high grade) into propellant (§3.1). May be a home-base/outpost capability rather than a standalone build — tuning. |
 | **depot** | FP | structure | Forward propellant cache; units refuel within range (§3.4). |
 | **tanker** | FP role / Vision micro | unit | Ferries propellant to depots/fleets. The **role and depot-tier logistics ship in FP; full tanker routing micro is deferred** (§3.4, OQ10). |
-| **strike craft** | FP | unit | Baseline **kinetic** combatant — closing-velocity ballistics, must lead the target (§4.1). |
-| **lance craft** | FP | unit | **Energy/hitscan** combatant — LOS-required, fixed damage, countered by breaking LOS behind a body (§4.1). |
-| **sensor picket** | FP | unit | Scout / mobile sensor-coverage unit; extends fog-of-war vision and pulse-detection reach (§4.6). |
+| **strike craft** | FP | unit (hull for Hegemony/Dominion; module for Collective) | Baseline **kinetic** combatant — closing-velocity ballistics, must lead the target (§4.1). |
+| **lance craft** | FP | unit (hull for Hegemony/Dominion; module for Collective) | **Energy/hitscan** combatant — LOS-required, fixed damage, countered by breaking LOS behind a body (§4.1). |
+| **sensor picket** | FP | unit (hull for Hegemony/Dominion; module for Collective) | Scout / mobile sensor-coverage unit; extends fog-of-war vision and pulse-detection reach (§4.6). |
 | **interceptor (PD craft)** | Vision | unit | Point defense vs. missiles; arrives *with* missiles (§4.5). |
 | **missile craft** | Vision | unit | Guided-missile combatant (§4.1). |
-| **denial craft** | Vision | unit | Longview Syndicate sensor-denial/jammer; deferred for netcode trust (§5.6). |
 
-**First Playable combat roster = two hull roles** (strike craft + lance craft),
-both faction-agnostic and doctrine-tuned — this is what exercises the two signature
-orbital-combat ideas (lead-the-target vs. break-LOS) at zero extra
+**First Playable combat roster = two functional roles** (strike craft + lance
+craft), expressed per faction per the split above — this is what exercises the
+two signature orbital-combat ideas (lead-the-target vs. break-LOS) at zero extra
 projectile-budget cost (§4.2, Part II). Everything else in FP is economy/logistics
 structures, the tanker role, the sensor picket, and the home base.
 
@@ -737,7 +830,8 @@ gravity board with fuel logistics and elimination.** Marked in/out per system.
 - **Economy (IN):** the three-resource model — **Drift + minerals + propellant**
   (§3.1, resolved) — mine sites/extractors, depletion-driven expansion, refineries
   producing propellant, and the **Drift extraction pulse** (§3.3). High-grade
-  Drift-boosted propellant IN (it is the Lambent's thrust basis).
+  Drift-boosted propellant IN, available to all three factions and feeding the
+  Dominion's overclock draw (§3.1, §5.5).
 - **Fuel-as-cargo (PARTIAL — explicit cut):** forward **depots** and shipped
   propellant **IN**; **full tanker micromanagement DEFERRED** (depots without
   tanker micro first — `00-vision` §Locked decisions). The role name "tanker"
@@ -750,11 +844,18 @@ gravity board with fuel logistics and elimination.** Marked in/out per system.
   fog of war + LOS, scouted speculative enemy arcs, and siege/home-base assault
   (§4.7). **Deferred to Vision:** **missiles and point defense — together** (PD
   needs missiles to counter).
-- **Factions (IN):** **3 — the Trammel Guild, Grubstake Haulage, the Lambent** — with doctrine dials
-  and their signature verbs (§5.3–5.5), each verb reusing an existing input
-  gesture. **Deferred:** the Longview Syndicate and all sensor-denial (§5.6).
-- **Tech (DEFERRED):** decided — **no tech tree in First Playable.** Doctrine
-  dials plus base units carry FP balance, so the core loop is validated without
+- **Factions (IN):** **all 3 — The Collective, Hegemony Corp, The Dominion**
+  (`00-vision` §Factions: all three ship in First Playable, no deferred 4th).
+  Collective modular construction (§5.3), Hegemony Corp's small high-quality
+  roster (§5.4, with its ≥2–3-hull-role floor), and the Dominion's overclock
+  verb (§5.5) all ship at FP scope; the **FP cut of modular construction is a
+  limited starter module set** (a small number of weapon/engine/sensor/armor
+  modules — the exact count is architect-dependent on data-model feasibility,
+  Part III), not the full Vision-tier module catalog. **Unit-count budgets per
+  faction defer to architect's spike** (§5.1) — FP ships with directional
+  high/low/mid counts and re-tunes once the spike lands.
+- **Tech (DEFERRED):** decided — **no tech tree in First Playable.** Base
+  rosters and doctrines carry FP balance, so the core loop is validated without
   tech-tree confounds (§3.6).
 - **Compositions (IN):** **build and test for 8, tune from small** (shared
   one-truth with architecture doc §FP.1). First Playable's engine *exercises* up to
@@ -776,8 +877,9 @@ gravity board with fuel logistics and elimination.** Marked in/out per system.
 
 ## Part III — Open Questions
 
-Explicit; nothing vague hides in prose. Cross-referenced to owners. Four items
-resolved in this draft are recorded as such.
+Explicit; nothing vague hides in prose. Cross-referenced to owners. Items
+carried over from Phase 2b and still resolved are recorded as such; OQ4 and OQ6
+are reopened by the faction revert and marked accordingly.
 
 1. **Resource model (§3.1) — RESOLVED.** Three resources (Drift high-value+loud,
    minerals bulk+quiet, propellant refined+shipped); propellant is refined from
@@ -790,34 +892,53 @@ resolved in this draft are recorded as such.
    matching architect's occlusion-aware visibility union (`03` §6.2). Residual:
    the radius-per-rate curve, ping cadence, and decay-time numbers (balancing).
    Visualization owned by ux `04` §3a/§9.
-3. **Fairness-under-drift & team-to-slot (§6.2–6.3) — RESOLVED.** Bounded-regime
-   mutual gravity + seeds validated over architect's horizon (architecture doc
-   §3.4); N-fold rotational-symmetry generator (offline-validated C_N seed pool +
-   variety overlay) is the FP/competitive default; **team-to-slot = contiguous
-   team arcs**, with **within-arc slot ordering the team's own lobby choice**
-   (edge vs. interior — a strategy lever, not a fairness gap); interleaved =
-   Vision variety. No residual blockers.
-4. **Mass-doctrine particle budget (§5.4).** The exact uniform per-player unit cap
-   and Grubstake cost/replacement tuning within it. **Co-owned with architect**
-   (architecture doc §5.1). Residual: the concrete N and Grubstake cost/build-time
-   multipliers.
-5. **Signature-verb specs (§5.3–5.6) — RESOLVED & CONFIRMED for the 3 FP
-   factions.** Each FP verb specced and mapped to an existing gesture (Guild →
-   planned-transfer; Grubstake → deploy-to-rally; Lambent → burn-by-drag + heat meter);
-   **ux confirmed all three fit their input model** (`04` §6; heat meter hosted in
-   ux `04` §9), and lore supplied in-fiction names (§5.3–5.5). None violate the
-   no-single-unit-dependency or netcode-trust rules. Residual: the Longview Syndicate verb,
-   specced when the faction graduates from Vision.
-6. **Projectile budget derivation (§4.2) — RESOLVED & LOCKED.** Local
-   concurrent-density cap. Architect locked bandwidth as *not* binding (kinetic
-   rounds are fire-events; ~100 rounds/zone ≈ ~4 KB/s aggregate — `03` §5.2) with
-   ~200 global headroom; ux locked the binding peak-local-legibility line (~150
-   icons = ≤~50 units + ~100 rounds per contested region — `04` §11/OQ2).
-   Gameplay's caps **`T_life = 4 s` and `R_fire ≈ 0.4 Hz`** (~2 in-flight
-   rounds/mount) land the worst-case cluster exactly on ux's cap — **confirmed by
-   both, not proposed.** Residual: the closing-velocity damage curve and final
-   fire-rate tuning are balancing numbers, with fleet-abstraction as the
-   playtest pressure valve.
+3. **Fairness-under-drift & team-to-slot (§6.2–6.3) — RESOLVED, spawn geometry
+   unaffected by the faction revert.** Bounded-regime mutual gravity + seeds
+   validated over architect's horizon (architecture doc §3.4); N-fold
+   rotational-symmetry generator (offline-validated C_N seed pool + variety
+   overlay) is the FP/competitive default; **team-to-slot = contiguous team
+   arcs**, with **within-arc slot ordering the team's own lobby choice** (edge
+   vs. interior — a strategy lever, not a fairness gap); interleaved = Vision
+   variety. No residual blockers. Fairness **between factions** (as opposed to
+   between spawn slots) is now a separate, unresolved question — tracked in
+   OQ4 below, since it is a consequence of the faction revert, not the map
+   geometry.
+4. **Per-faction unit-count budgets and cross-faction fairness (§5.1, §5.6,
+   §5.7) — OPEN, blocked on architect's spike.** The high-asymmetry model
+   replaces one uniform ceiling with three faction-specific budgets (Collective
+   high-count, Hegemony Corp low-count, Dominion mid-count), but the concrete
+   numbers **defer to architect's Phase-2 "swarms must feel overwhelming"
+   spike** (`00-vision` §Scope, §Handed to Phase 2). Once that lands, this
+   document owes: the actual per-faction N, the per-unit cost/power scaling
+   that makes "fielded combat power per economy tempo" roughly equal across
+   factions (§5.7), and validation (playtest-driven, §5.2/§5.6) that the three
+   pairwise 1v1 matchups don't collapse into a hard-counter triangle. Hegemony
+   Corp's ≥2–3-hull-role floor (§5.4) is a hard constraint on however the
+   low-count number is eventually set.
+5. **Signature-hook specs (§5.3–5.5) — RESOLVED for the 3 FP factions, with
+   named dependencies.** Each hook is specced at the layer the revert brief
+   assigns it: Collective → modular construction (a construction-time system,
+   **architect-dependent** on module data-model feasibility); Hegemony Corp →
+   small high-quality roster (a roster-shape constraint, self-contained);
+   Dominion → overclocking (a combat-time activated verb, **ux-dependent** on
+   an exception-signaling HUD affordance analogous to the old heat-meter
+   concept). None violate the no-single-unit-dependency rule (§5.1). Residual:
+   the overclock's exact boosted axis (thrust / fire-rate / damage / a mix) and
+   self-damage severity, the FP starter module count for the Collective, and
+   the low/high/mid unit-count numbers (OQ4) are all open tuning/feasibility
+   items.
+6. **Projectile budget derivation (§4.2) — REOPENED, pending re-derivation.**
+   The prior "RESOLVED & LOCKED" status was derived against the retired
+   uniform ~50–60 ceiling (worst-case units = 8 × ~50 = 400). Architect's
+   invariants that still hold: bandwidth is not the binding constraint (kinetic
+   rounds are fire-events; ~100 rounds/zone ≈ ~4 KB/s aggregate — `03` §5.2)
+   and the ≤600 total-particle ceiling. What's now open: the worst-case units
+   figure and ux's ≤~50-unit local-legibility line (`04` §11/OQ2), both tuned
+   against the old roster and most exposed to the Collective's high-count
+   swarm budget. Gameplay's caps (**`T_life = 4 s`, `R_fire ≈ 0.4 Hz`**) stay
+   as the current best numbers but are flagged for joint recheck with
+   architect and ux once the unit-ceiling spike (OQ4) lands. Residual:
+   everything the prior entry listed, plus this re-derivation.
 7. **Anti-stall pacing numbers (§7.2).** Deposit sizes, depletion/expansion
    cadence, and how the evolving board's exposure events are tuned to hold the
    25–35 min target. Needs playtesting. Gameplay-owned.
@@ -837,9 +958,13 @@ resolved in this draft are recorded as such.
 *Dependencies summary — this document relies on: the architecture doc
 (`03`: mutual-gravity determinism/drift budget §3.3, system-stability validator +
 symmetric generator §3.4, evaluate-vs-solve prediction §3.6, L4/L5 spike §3.7,
-unit-ceiling invariant §5.1, projectile budget §5.2, fog/visibility §6, networking
-§7); the UX doc (`04`: zoom-level fleet abstraction §2, gravity-field and
-trajectory visualization §3/§5, extraction-pulse visualization §3a, input grammar
-§6, HUD/aggregate signaling §9, fuel readability §10, combat/hot-zone density §11,
-siege readability §12); the lore bible (`01`: Drift canon §2, faction fiction §3,
-naming ownership §7.8). Cross-references above point to the relevant sections.*
+**the per-faction unit-ceiling spike (pending — OQ4) and the modular-ship-
+construction data model (pending — §5.3, OQ5)**, projectile budget §5.2,
+fog/visibility §6, networking §7); the UX doc (`04`: zoom-level fleet
+abstraction §2, gravity-field and trajectory visualization §3/§5,
+extraction-pulse visualization §3a, input grammar §6, HUD/aggregate signaling §9
+(**including the Dominion overclock affordance, pending — §5.5, OQ5**), fuel
+readability §10, combat/hot-zone density §11, siege readability §12); the lore
+bible (`01`: Drift canon §2, faction fiction §3, naming ownership §7.8, the
+restored Collective/Hegemony Corp/Dominion identities). Cross-references above
+point to the relevant sections.*

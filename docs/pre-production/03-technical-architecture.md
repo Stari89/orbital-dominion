@@ -1,10 +1,14 @@
 # 03 — Technical Architecture
 
-> **Status:** Phase 2b full draft. Conforms to `00-vision.md` (Gate 1, approved
-> 2026-07-11) and the decision log in `decisions.md`. Structured per the
-> document contract: **Part 1 — Vision** (full technical design), **Part 2 —
-> First Playable** (the MVP cut), **Part 3 — Open Questions**. Cross-references
-> to sibling docs are by section: gameplay `02-gameplay-design.md`, ux
+> **Status:** Revised for the 2026-07-12 three-faction revert (see
+> `notes/faction-revert-brief.md`) and re-conforms to `00-vision.md` (Gate 1
+> re-approval pending) and the decision log in `decisions.md`. This revision
+> retires the four-faction (Trammel/Grubstake/Lambent/Longview) references
+> below and adds two owned mandates: the **unit-ceiling spike** (§5.1) and the
+> **modular-ship-construction data model** (§4.2). Structured per the document
+> contract: **Part 1 — Vision** (full technical design), **Part 2 — First
+> Playable** (the MVP cut), **Part 3 — Open Questions**. Cross-references to
+> sibling docs are by section: gameplay `02-gameplay-design.md`, ux
 > `04-ux-design.md`, lore `01-lore-bible.md`.
 
 ## How to read this document
@@ -12,20 +16,30 @@
 The architecture exists to make one sentence true and cheap: *up to 8 players
 commit units to trajectories on one live, mutually-gravitating board, and every
 client sees the same board and the same outcomes.* Three forces set every
-decision below — **determinism under mutual gravity**, the **~50–60-units/player
+decision below — **determinism under mutual gravity**, the **unit-count
 ceiling**, and **network bandwidth at 8 players** — and they are named wherever
-they bind. Where the design owes another document a number or takes one from it,
-the dependency is called out inline rather than buried; the honest feasibility
-calls (what we are *not* sure of yet, and which spike settles it) are collected
-in Part 3 and cross-referenced from the sections they gate.
+they bind. The ceiling is no longer a fixed number we can just cite: the
+2026-07-12 revert to legacy's three literal faction doctrines (Collective
+swarm / Hegemony few / Dominion heavies) re-opened it, under the mandate
+*"swarms must feel overwhelming."* **Architect owns the resulting Phase-2 spike
+(§5.1)** to find the highest netcode-survivable count and decide uniform vs.
+per-faction; the baseline numbers used elsewhere in this document (~50–60/player,
+~600 total) are the **prior provisional planning figures**, kept where the math
+is illustrative, and explicitly superseded by the spike's output. Where the
+design owes another document a number or takes one from it, the dependency is
+called out inline rather than buried; the honest feasibility calls (what we are
+*not* sure of yet, and which spike settles it) are collected in Part 3 and
+cross-referenced from the sections they gate.
 
 The recurring engineering theme is that **motion in this game is
 reconstructable, not streamed.** Units coast on deterministic rails between
 discrete burns; kinetic rounds coast between firing and impact; the board itself
-evolves from a seed. That single property is what lets a 600-particle,
+evolves from a seed. That single property is what lets a several-hundred-particle,
 8-player, real-time simulation fit inside a browser-first bandwidth budget, and
 it is the thread that ties netcode, prediction, and the performance budgets
-together.
+together — and it is also *why* the unit-ceiling spike (§5.1) is worth running
+rather than assuming: reconstructable motion is cheap per unit, so the ceiling
+is a genuine open question, not a foregone one.
 
 ---
 
@@ -62,8 +76,11 @@ Non-negotiable, restated so the doc is self-contained:
   split between; teams are lobby-locked, no in-match diplomacy.
 - **25–35 minute matches**, elimination win (destroy every opposing home base).
 - **Hard real-time, no pause in multiplayer** (solo/practice may pause).
-- **Fleets in the tens per player (~50–60 ceiling), never hundreds.** A design
-  invariant, not a tuning target (§5.1).
+- **A unit ceiling exists and is architect-spiked, not a fixed uniform number.**
+  Reverted from the prior "~50–60/player, a design invariant" stance — the
+  restored literal faction doctrines (Collective swarm / Hegemony few / Dominion
+  heavies) demand genuinely different counts, so the ceiling is set by
+  feasibility (§5.1), and may be per-faction rather than uniform.
 
 ### 1.2 The mutual-gravity decision and what it costs us
 
@@ -167,15 +184,22 @@ Two populations with deliberately asymmetric cost:
   **O(bodies²)** per step — with ~25 bodies that is ~625 pairwise force terms,
   which is cheap precisely because bodies are few. This population is what makes
   the board a live n-body system.
-- **Massless units and projectiles** (up to the ~600 particle ceiling) feel
-  every body but exert force on nothing — not on bodies, not on each other. This
-  is **O(particles × bodies)**, linear in particle count: ~600 × 25 = ~15,000
-  force terms per step. Because units don't gravitate on each other, there is no
-  O(N²) *physics* cost; the only O(N²) cost in the sim is combat targeting (§5).
+- **Massless units and projectiles** (up to the total-store ceiling — ~600 at
+  the pre-revert Hegemony/Dominion-scale baseline, architect-spiked and
+  provisionally ~1,800–2,000 at the Collective-mirror worst case, §5.1) feel
+  every body but exert force on nothing — not on bodies, not on each other.
+  This is **O(particles × bodies)**, linear in particle count regardless of
+  which figure applies (~600 × 25 ≈ 15,000 force terms per step at the
+  baseline, ~2,000 × 25 = 50,000 at the worst case — either way cheap because
+  the cost is linear, not quadratic, in particle count). Because units don't
+  gravitate on each other, there is no O(N²) *physics* cost; the only O(N²)
+  cost in the sim is combat targeting (§5), which *is* sensitive to which
+  ceiling figure applies (§5.1).
 
 This split is the whole affordability argument for a rich gravity field: the
-expensive many-body coupling is confined to the ~25 bodies, and the ~600
-gameplay particles ride the field linearly. It also directly serves fairness:
+expensive many-body coupling is confined to the ~25 bodies, and the gameplay
+particles — whatever their count, baseline or swarm-scale — ride the field
+linearly. It also directly serves fairness:
 because no unit ever perturbs a body, **the economy can never move the board**
 (a hard canon "no" for lore `01` §1.3, and a determinism/grief protection) — the
 board's evolution depends only on the seed, never on play.
@@ -384,8 +408,9 @@ This is an **owned prototype spike** (§12). Outcomes:
   gravity assists) carries the game regardless.
 
 Lagrange staging is Vision-tier and gated on this spike; First Playable depends
-on none of it. The Trammel Guild's Lagrange-fortress flavor (lore `01` §3.2) is
-explicitly a grace note, not their identity, for the same reason.
+on none of it. Any faction's Lagrange-fortress flavor (gameplay `02` §2.8,
+faction TBD post-revert) is explicitly a grace note, not a faction identity,
+for the same reason.
 
 ## 4. Entity and data model
 
@@ -398,34 +423,147 @@ typed-array ECS and is kept on its merits (it is cache-friendly and
 GC-quiet — §8.1); legacy's *netcode* is discarded, its data layout is not.
 
 **Projectiles are particles distinguished by a type flag**, sharing the same
-store and therefore the **same ≤600 particle ceiling** as units (§5.2). This
-unification means one integration loop, one serialization path, and one memory
-budget — and it is why the projectile budget is a real constraint rather than a
-free-floating spawn pool.
+store and therefore **the same total-store ceiling** as units — a ceiling
+that is architect-spiked, not a fixed ≤600 (§5.1 resolves this explicitly;
+provisionally ~1,800–2,000 in the match-wide worst case). This unification
+means one integration loop, one serialization path, and one memory budget —
+and it is why the projectile budget is a real constraint rather than a
+free-floating spawn pool (§5.2).
 
-### 4.1 Factions as data (doctrine dial + signature verb)
+### 4.1 Factions as data (per-unit stat-row model + signature verb) — reverted to high asymmetry
 
-Faction identity is **per-unit tunable parameters** — thrust, fuel efficiency,
-mass, sensor range, cost, hp, weapon-family fit — plus **one signature verb**
-each. There are **no per-faction branches in the hot loops** (physics,
-targeting, visibility, serialization): a faction is a row of numbers applied to
-a unit, so the simulation stays uniform and fast no matter the matchup, and
-mirror matches are free. This is the architect-verified guarantee behind the
-"factions are data, not code" decision (`00-vision.md` §Factions; gameplay `02`
-§5.1). The dial *values* and the verb *specs* are gameplay `02` §5.2–5.6; this
-document guarantees only that they can be expressed as data over the shared
-particle store without special-casing the engine.
+**The three restored factions** (`00-vision.md` §Factions; lore `01` §4.2;
+source `legacy/docs/.../2026-05-26-game-setting-design.md`): **the Collective**
+(Linux — open-source swarm, modular self-repairing ships, no vulnerable
+command ship), **Hegemony Corp** (Mac — premium integrated, few expensive
+inflexible ships), **the Dominion** (PC — brute-force variety, overclocking
+heavies). This revision retires the four-faction moderate-asymmetry model
+(Trammel Guild / Grubstake Haulage / the Lambent / Longview Syndicate)
+entirely; nothing below refers to it.
 
-**Faction final names** (locked in lore `01` §4.2; this doc uses the canon names
-throughout, with the old working handles noted here only as a cross-reference to
-gameplay/lore): **Trammel Guild** = engineers,
-**Grubstake Haulage** = haulers, **the Lambent** = Drift-cult, **Longview
-Syndicate** = syndicate (deferred 4th).
+The 2026-07-12 revert also overrides the asymmetry stance: **moderate → high.**
+The prior model gave every faction the same toolkit with a doctrine dial
+(cost/speed/durability tradeoffs on otherwise-identical units). The restored
+literal doctrines are not a dial — they are three different *construction and
+combat identities* — which changes what "factions as data" can mean, faction by
+faction:
 
-The Longview Syndicate's signature verb (area sensor-denial) is the one exception that
-would touch the engine rather than the data — it needs per-client state
-withholding and decloak reconciliation (§6.3) — which is exactly why it is
-deferred out of First Playable.
+- **Hegemony Corp and the Dominion still fit the pure per-unit stat-row model
+  unchanged.** Faction identity is **per-unit tunable parameters** — thrust,
+  fuel efficiency, mass, sensor range, cost, hp, weapon-family fit — plus **one
+  signature verb** each (Hegemony: small roster of expensive self-contained
+  units; Dominion: overclock-for-burst-power at self-damage risk, gameplay `02`
+  §5 owns the verb mechanics and numbers). There are **no per-faction branches
+  in the hot loops** (physics, targeting, visibility, serialization) for
+  either: a unit of theirs is a fixed row of numbers, so the simulation stays
+  uniform and fast no matter the matchup, and mirror matches are free. This is
+  the architect-verified guarantee behind "factions are data, not code"
+  (`00-vision.md` §Factions; gameplay `02` §5.1) for these two factions
+  unchanged from the pre-revert model.
+- **The Collective's modular construction does not fit the fixed-row model** —
+  its units are assembled from player-chosen modules at build time, so "the
+  row of numbers" is itself a build-time composition, not a faction constant.
+  This is genuinely new engine surface, assessed in full in §4.2. The short
+  answer: still data, not code, but a second tier of data (a ship's module
+  *loadout*) sits above the per-unit stat row, and the hot loops still take a
+  plain per-unit stat row — the composition step happens once, at build time,
+  not per-tick.
+
+Stat-row *values* and verb *specs* for Hegemony/Dominion are gameplay `02`
+§5.2–5.6; this document guarantees only that they can be expressed as data
+over the shared particle store without special-casing the engine. The
+Collective's module *catalogue* (which modules exist, their stat deltas, build
+costs) is also gameplay's; this document guarantees the *data model* modules
+compose into is deterministic and wire-cheap (§4.2).
+
+No faction currently plans a stealth/sensor-denial signature verb (that was
+Longview Syndicate's, and Longview is retired with the four-faction model). The
+per-client visibility-withholding capability the architecture already supports
+(§6.3) remains available as a forward-compatibility note, not a commitment tied
+to any of the three restored factions.
+
+### 4.2 Modular ship construction (the Collective) — data model and feasibility
+
+**Mandate (new, per the revert brief):** assess whether "factions as data, not
+code" survives the Collective building custom ships from interchangeable
+modules, and if so, spec the data model and its determinism/netcode
+implications.
+
+**Verdict: yes, still data — with one addition, not an exception.** A modular
+ship is not a new kind of engine entity; it is a **normal particle-store row
+(§4) whose stat fields are computed once, at build time, by summing module
+contributions**, then frozen for that unit's lifetime (repairs and module
+loss/replacement recompute it again at that event, not per-tick). The hot loops
+— physics, targeting, visibility, serialization — never see modules; they see
+the same flat `hp`, `fuel`, `thrust`, `sensorRange`, `weaponFit` fields every
+other unit has. This preserves the no-engine-branches guarantee (§4.1) exactly:
+modularity is front-loaded into a composition step, not smuggled into the
+per-tick simulation.
+
+**The data model.**
+
+- **Module catalogue (gameplay-owned data):** a fixed table of module
+  definitions — `{ moduleId, slotType, statDeltas, mass, buildCost, hp }` — no
+  different in kind from the per-unit stat-row table Hegemony/Dominion already
+  use (§4.1); gameplay owns the catalogue's contents and balance.
+- **Hull chassis (gameplay-owned data):** a small set of Collective hull
+  frames, each exposing a fixed number of typed **module slots** (e.g.
+  propulsion, weapon, sensor, structural). A slot's type constrains which
+  modules can fill it; slot count is what bounds build complexity (a hull
+  cannot become arbitrarily powerful by stacking unbounded modules).
+- **Loadout (the per-ship instance data):** `(hullId, moduleId per slot)` — a
+  short, fixed-length list, one entry per slot. This is the *entire*
+  additional state a Collective ship needs beyond the standard unit row; it is
+  tiny (a handful of small integers) because slot count is bounded by the
+  hull.
+- **Build-time composition:** at construction, the server (authoritatively)
+  sums the chosen modules' `statDeltas` onto the hull's base stats and writes
+  the result into that unit's normal particle-store fields. From that instant
+  the unit is indistinguishable, to every hot-loop system, from a Hegemony or
+  Dominion unit — same fields, same layout, same cost model (§8). The loadout
+  itself is retained alongside the unit (a small side table keyed by unit
+  index, not in the hot per-tick arrays) purely so damage/repair/UI can
+  reference it.
+
+**Determinism.** Composition is pure arithmetic over a fixed catalogue — sum of
+`statDeltas`, deterministic order (iterate slots in a fixed hull-defined order,
+never map/set iteration, per the §2.1 rules) — so two engines building the
+same loadout from the same catalogue produce bit-identical stats. This is
+strictly *cheaper* to keep deterministic than the physics integrator, because
+it runs once per build event, not every sub-step.
+
+**Netcode.** A build/modify order is an **intent**, exactly like a burn (§7.1,
+§11): the client proposes `(hullId, slot→moduleId list)`, the server validates
+legality (owned modules, cost, slot compatibility) and, on acceptance, emits a
+**build-event** carrying the loadout — the same sparse, reliable channel as
+burn-events and fuel transfers (§7.2), not a new stream. The event is small
+(hull id + one small int per slot) regardless of how "powerful" the resulting
+ship is, because it carries the *recipe*, not the computed stats — the
+receiving client (owner and any observer who can see the ship, §7.3) computes
+the same summed stats locally from the same catalogue, so **stat data for a
+modular ship never crosses the wire** beyond the loadout itself. This keeps a
+Collective ship exactly as cheap on the wire as a Hegemony or Dominion one:
+the unit keyframe (§7.5) is the same fixed ~12 bytes regardless of faction,
+because keyframes carry live state (hp, fuel, position), not the loadout that
+produced its stat baseline.
+
+**Self-repair implication (flagged for gameplay).** The Collective's "no
+vulnerable command ship, self-repairing" identity implies module-level damage
+and in-field repair/replacement — i.e., a loadout can change *mid-match*, not
+just at build time. Architecturally this is the same build-event channel
+reused for a "reconfigure" event, so it is not a new netcode primitive; the
+open item is gameplay's to spec (rates, in-field repair triggers, whether
+repair requires a depot/tender), and this document's guarantee — reconfigure
+is an event, recomposition is deterministic and cheap — holds for any rate
+gameplay picks.
+
+**What this does not do.** It does not let the Collective raise the unit-count
+ceiling by being "cheaper per unit" — module composition changes a unit's
+*stats*, not its footprint in the particle store, targeting cost, or fog cost
+(§5.1, §8), each of which is still one row regardless of loadout complexity.
+Nor does it reopen "no per-faction branches in the hot loops" (§4.1): the
+composition step is a pre-tick build-time cost, off the simulation's critical
+path entirely.
 
 ## 5. Combat, targeting, and projectiles
 
@@ -440,19 +578,118 @@ ceiling and is the **first thing that would need spatial partitioning** if count
 ever grew past it (§8). We do not build the partitioning now (§Part 2 deferrals);
 we note exactly where it slots in.
 
-### 5.1 The unit-count ceiling as a hard invariant
+### 5.1 The unit-count ceiling — Phase-2 spike (re-opened 2026-07-12)
 
-**~50–60 units/player, ≤~600 total live particles, is a hard invariant, not a
-tuning target.** It is simultaneously the ux legibility line and the
-architect's CPU-and-bandwidth line — the two converge on the same number, which
-is why it holds. Crucially, **no faction may raise N.** Grubstake Haulage's
-mass/attrition identity is **economic, not numeric**: cheaper hulls, faster
-replacement, more expendable throughput, under the *same* simultaneous cap as
-everyone else (gameplay `02` §5.4; lore `01` §3.3). If any faction could raise N
-it would raise *everyone's* O(N²) targeting cost, O(players × N × bodies)
-visibility cost, and every client's visible-set bandwidth at once. This uniform
-cap is the single assumption under every CPU and bandwidth budget in §8 and §7;
-it is load-bearing and non-negotiable.
+**Mandate (revert brief):** the prior "~50–60/player, ≤~600 total, a design
+invariant" stance is retired — Vision now calls it "architect-spiked, no
+longer a fixed uniform number." The literal restored doctrines demand it:
+Collective swarms must "feel overwhelming," Hegemony fields a deliberately
+small elite roster, Dominion sits somewhere heavier-but-fewer than the swarm.
+A single uniform N cannot serve "overwhelming swarm" and "small elite roster"
+as identities at once — one of them would be reading as a compromise. This
+section owns the spike: the methodology, the variables, the provisional
+envelope, and a defensible stance gameplay (fairness) and ux (legibility) can
+build against now, ahead of the measured result.
+
+**What actually bounds N (the variables, restated from §8/§7 so this section
+is self-contained).** Four independent costs converge on the same N, and the
+*lowest* of them binds:
+
+1. **Targeting, O(N²)** across the whole match (§8) — the dominant CPU cost,
+   and the one most sensitive to N: doubling N quadruples this line.
+2. **Fog/visibility, O(players × N × bodies)** (§6) — linear in N but
+   multiplied by 8 players and ~25 bodies, so it scales fast with total match
+   population.
+3. **Per-client bandwidth** — scales with each player's *visible* set, not
+   total N (§7.3), but a faction built to swarm will put more of its N in
+   front of an observer at once than a faction built to field few, so a swarm
+   faction pushes this harder per point of N than an elite faction does.
+4. **Local icon/legibility density** (§5.2, ux `04` §11) — the ~150
+   concurrent-icon ceiling per contested region. This is ux's line, not
+   architect's, but it interacts directly: ux's existing fleet-abstraction
+   fallback (§5.2 — "above the ceiling, units collapse to sub-fleet markers")
+   is the release valve that lets a swarm faction's *raw* per-player N run
+   higher than its *locally rendered* count, so this cost does not have to
+   cap N by itself — it caps what's drawn, which ux owns.
+
+**Provisional stance: caps are per-faction, not uniform.** Reasoning: (1) the
+vision-mandated identities are incompatible with one shared N by construction;
+(2) targeting/fog costs (items 1–2) are driven by the **match-wide total**,
+which is a function of the *worst-case faction mix* (an 8-player all-swarm
+mirror match), not the average — so a per-faction model lets Hegemony/Dominion
+matches run comfortably under budget while the swarm-mirror case is the one
+actually benchmarked against the ceiling; (3) a single number set low enough
+to survive an 8-way Collective mirror would starve Hegemony/Dominion's design
+space for no reason, and a number set high enough to serve Hegemony would
+under-deliver "overwhelming" for the Collective. The shared invariant that
+**does** survive the revert unmodified: **no faction may exceed its own
+assigned cap**, and the match-wide worst case (all 8 players on the
+highest-cap faction) is the number every CPU/bandwidth budget in §8/§7 must be
+re-derived against, replacing the old flat ~600.
+
+**Provisional envelope (quotable, pending measurement):**
+
+| Faction | Doctrine driver | Provisional per-player cap | Rationale |
+| --- | --- | --- | --- |
+| **The Collective** | swarm must feel overwhelming | **~120–200** | High end set by "overwhelming"; the binding cost at this end is targeting/fog (items 1–2), which is why FP likely lands nearer 120 (naive O(N²), no partitioning, §8) with room to grow toward 200 only if spatial partitioning (§8, currently FP-deferred) is pulled forward specifically to serve this faction. |
+| **The Dominion** | heavy, few-dozen overclocking tanks | **~40–60** | Close to the old flat baseline — this faction was never the reason the ceiling reopened. |
+| **Hegemony Corp** | deliberately small elite roster | **~15–25** | Bounded from *below* by playability (an elite roster that's too small stops being a strategic army), not from above by cost — this faction is nowhere near any technical ceiling. |
+
+**Match-wide worst case to benchmark:** 8-player all-Collective mirror at the
+high end of its range (~1,600 total particles) is the new stress scenario that
+replaces the old "~600 total" assumption everywhere in §7/§8's budgets — this
+is the number the spike must actually run through the headless harness (§12),
+not the mixed-faction average. A Hegemony-heavy match (8 × ~25 ≈ 200 total)
+sits far under every line in §8 by comparison; it is not the risk case.
+
+**Resolving the ≤600 store-allocation ceiling — this is a hard "not still
+600," stated unambiguously so gameplay `02` can align.** The particle-store
+allocation size (§4), the "same ceiling" projectiles share with units (§4,
+§5.2), and every "~600" figure elsewhere in this document (§3.1, §8) are the
+**pre-revert Hegemony/Dominion-scale baseline**, not a figure that survives the
+revert unchanged. The store must be **sized to the spike's confirmed
+match-wide worst case**, provisionally **~1,600 units** (8 × ~200 Collective)
+**plus projectile headroom on top** — i.e. a provisional total store
+allocation on the order of **~1,800–2,000 particles**, not ≤600. This also
+means **§5.2's projectile-vs-unit split does not merely shift within a fixed
+~600** in a Collective-heavy match: the store itself grows, and §5.2's "global
+perf outer bound" derivation (worst-case units against total ceiling, leaving
+projectile headroom) must be re-run against the Collective's confirmed N and
+its own separately-budgeted projectile headroom, not backed out from 600.
+Every other document citing this doc's "≤600 particle ceiling" as fixed is
+citing a superseded number.
+
+**Method:**
+
+1. Run the headless sim harness (§12) at the worst-case scenario (8-player
+   Collective mirror) sweeping N per player from the current baseline (~50)
+   up through ~200, measuring per-tick targeting cost, fog cost, and total
+   tick time against the ~50–66 ms tick budget (§8).
+2. In parallel, measure per-client bandwidth (§7.5's model, re-run at the
+   swept N) for the same scenario, since a swarm clash concentrates units in
+   one contested, multi-observer zone — the worst case for both icon density
+   and egress simultaneously (§5.2's "three costs peak in the same place"
+   argument applies to the Collective specifically).
+3. The ceiling for the Collective is the **lower of**: the N where tick time
+   exceeds budget, the N where per-client egress exceeds the ~25–50 KB/s
+   provisioned ceiling (§7.5), or the N where ux's local icon ceiling forces
+   fleet-abstraction so aggressively that "overwhelming swarm" stops reading
+   as *units* and starts reading as *fog* (a legibility floor, ux's call —
+   architect supplies the icon-count number, ux rules on whether it still
+   reads).
+4. Hegemony and Dominion do not need the sweep — their provisional caps are
+   already comfortably under every line in §8/§7 at the current baseline; the
+   spike only needs to confirm the Collective's high end and re-run the §8/§7
+   budget tables at the new match-wide worst case.
+
+**Handoff.** Gameplay fits fairness around this — a bounded, elimination RTS
+where one faction fields 4–8× another's raw unit count needs a fairness
+argument that isn't "equal army size" (gameplay `02`, deferred to architect's
+number per the revert brief). Ux fits swarm-scale legibility and
+fleet-abstraction thresholds around whichever end of the Collective range the
+spike lands on (ux `04`). Neither is blocked from starting: the provisional
+envelope above is stable enough to design against, and only the Collective's
+exact top end is genuinely unresolved pending the spike.
 
 ### 5.2 Projectile budget
 
@@ -460,6 +697,16 @@ Projectiles ride the same particle store and are budgeted against the same
 ceiling, with hard **lifetime caps**. This section co-derives the budget with
 gameplay `02` §4.2 and ux `04` §11/OQ2; the architect contribution is the
 bandwidth and encoding analysis, and it changes where the binding limit sits.
+
+**Note on the numbers below (post-revert).** This math still uses the
+pre-spike baseline (~50 units/player, ~600 total) because it holds unmodified
+for Hegemony and Dominion combat under the provisional envelope (§5.1) — it is
+not a stale carry-over, it is the correct case for two of the three factions.
+The harder case — a Collective swarm clash, where per-player N and therefore
+local unit-icon density run well above this baseline — is exactly what §5.1's
+spike must re-derive this section's local-legibility argument against; the
+formula (`firing units in zone × fire rate × flight time`) carries over
+unchanged, only the input N changes for that faction.
 
 **Kinetic rounds are fire-events, not streamed.** A kinetic round is fired with
 an impulse and then **coasts the gravity field exactly like a unit between
@@ -483,10 +730,18 @@ round's observer set is inherited from its shooter and target, §6), leaving the
 budget set by the **global perf headroom** as an outer bound and the **local
 legibility cap** as the realistic binding limit:
 
-- **Global perf outer bound ≈ 200 concurrent projectiles.** Worst case units =
-  8 players × ~50 = ~400, against the ~600 ceiling, leaves ~200 particle
-  headroom system-wide. This binds only if a battle somehow spreads max fire
-  across the whole board at once — rare.
+- **Global perf outer bound ≈ 200 concurrent projectiles — at the
+  Hegemony/Dominion-scale baseline.** Worst case units = 8 players × ~50 = ~400,
+  against the ~600 baseline store ceiling, leaves ~200 particle headroom
+  system-wide. This binds only if a battle somehow spreads max fire across the
+  whole board at once — rare. **This derivation does not carry over to a
+  Collective-heavy match unmodified:** at the Collective's provisional ~200/
+  player cap, 8-player worst-case units alone (~1,600) already exceed this
+  baseline's total store, so the store is sized larger (§4, §5.1) and
+  projectile headroom for that scenario must be re-derived against the
+  Collective's confirmed N and its own store allocation, not backed out from
+  600. Pending that, treat the swarm faction's global projectile headroom as
+  an open figure, not this baseline's ~200.
 - **Local legibility — the binding limit (locked with ux `04` §11 and gameplay
   `02` §4.2).** Concurrent rounds in a zone ≈ `(firing units in zone) × (fire
   rate) × (flight time)`. ux's per-contested-region legibility ceiling is
@@ -559,7 +814,7 @@ multi-client-expensive case and empty-space rounds are nearly free.
 A body blocks sight when the segment from observer to target passes within the
 body's radius — a segment-vs-circle test per (observer, target, body). Coverage
 is contributed by **units, structures, and relays**, each with a sensor range
-from the doctrine dial (§4.1). Per-player coverage is the union of that player's
+from its per-unit stat row (§4.1). Per-player coverage is the union of that player's
 emitters; **per-team coverage is a static union** because teams are lobby-locked
 (`00-vision.md` §Teams) — team visibility sets don't change composition
 mid-match, so team fog can be aggregated once per tick rather than renegotiated.
@@ -582,19 +837,27 @@ marks the emitter a visible source for its duration, and the **occlusion-aware
 visibility union already computed each tick** (§6.1) does the rest, then it
 decays.
 
-### 6.3 Forward-compatibility for sensor denial (deferred)
+### 6.3 Forward-compatibility for sensor denial (capability, unclaimed)
 
-The visibility system is designed so a unit can later be **withheld or degraded
-per-client** — the Longview Syndicate's stealth/jamming (gameplay `02` §5.6; lore `01`
-§3.5). Because the server already computes and sends *only* each client's visible
-set (§7.3), withholding is a natural extension of the existing filter. The
-genuinely hard part, deliberately deferred, is **decloak reconciliation against
+**Post-revert note:** this was previously written for the Longview Syndicate's
+stealth/jamming verb; Longview is retired with the four-faction model, and
+none of the three restored factions (Collective / Hegemony / Dominion) currently
+carry a stealth signature verb. The capability below is kept as a
+forward-compatibility property of the architecture, not a commitment tied to
+any faction or First Playable deferral.
+
+The visibility system is designed so a unit **could later be withheld or
+degraded per-client**, if any future mechanic needs it. Because the server
+already computes and sends *only* each client's visible set (§7.3),
+withholding would be a natural extension of the existing filter. The
+genuinely hard part, were it ever built, is **decloak reconciliation against
 client prediction**: when a hidden unit becomes visible, the client has no
-predicted history for it and must be handed a clean keyframe and interpolated in
-without a visible "pop" that leaks information about *when* it decloaked. That is
-real netcode-trust work; it is out of First Playable but **not architecturally
-precluded** — the interest-management join/leave path (§7.3) is the same
-machinery, so the deferral is a scope choice, not a redesign.
+predicted history for it and must be handed a clean keyframe and interpolated
+in without a visible "pop" that leaks information about *when* it decloaked.
+That would be real netcode-trust work — **not architecturally precluded**, the
+interest-management join/leave path (§7.3) is the same machinery it would
+reuse — but nothing in the current three-faction model requires it, so it is
+not built and not on the First Playable risk register.
 
 ## 7. Netcode and networking
 
@@ -825,8 +1088,13 @@ small target surface, not a dependency. (See Open Question: transport substrate.
 ## 8. Performance budgets
 
 A per-tick CPU budget at **N ≈ 600** particles and **8 players**, single-threaded
-(§9.1). At a 15–20Hz tick the budget per tick is ~50–66 ms; these analytical
-figures (confirmed by the §12 micro-benchmark) show the work fits with headroom:
+(§9.1). This N is the pre-revert Hegemony/Dominion-scale baseline (§5.1) —
+still the right figure for a Hegemony- or Dominion-heavy match, and the
+reference point the unit-ceiling spike measures *against*; a match-wide
+Collective-mirror worst case runs this table again at the spike's confirmed N
+(§5.1, §12). At a 15–20Hz tick the budget per tick is ~50–66 ms; these
+analytical figures (confirmed by the §12 micro-benchmark) show the work fits
+with headroom:
 
 | System | Cost model | At N≈600, 8p | Notes |
 | --- | --- | --- | --- |
@@ -1041,6 +1309,17 @@ is cross-referenced from Part 3):
   per-client and aggregate bandwidth (§7.5), and — feeding Open Question #1 — the
   **preview-divergence-vs-horizon curve** on shipped systems, which fixes the
   concrete preview horizon (§7.4) and the tick/sub-step numbers (§3.2).
+- **Unit-ceiling spike (§5.1, new — 2026-07-12 revert).** *Question:* what is
+  the highest netcode-survivable unit count under mutual gravity + burn-events
+  netcode + fog-culled interest management, and are caps per-faction or
+  uniform? *Method:* sweep N per player in the worst-case 8-player Collective
+  mirror scenario through the headless harness, measuring targeting/fog tick
+  cost against the ~50–66 ms budget (§8) and per-client bandwidth against the
+  ~25–50 KB/s provisioned ceiling (§7.5); confirm Hegemony/Dominion sit
+  comfortably under budget at their provisional caps without a sweep. *Output:*
+  the Collective's confirmed per-player cap, whether spatial partitioning is
+  pulled forward to reach it, and the re-derived match-wide worst-case budget
+  tables (§7, §8) — mandate *"swarms must feel overwhelming"* (`00-vision.md`).
 
 ---
 
@@ -1057,9 +1336,12 @@ after this renumber.)
   full-body-keyframe model (§3.3); fixed-timestep sub-stepped integrator (§3.2);
   the offline-validated **C_N symmetric map class** for player counts 2–8
   (§3.4); discrete impulse burns, coast-on-rails, delta-v/fuel budgets (§3.5).
-- **Factions as data:** 3 factions — Trammel Guild (engineers), Grubstake Haulage
-  (haulers), the Lambent (Drift-cult) — via doctrine dial + signature verb, no
-  engine branches (§4.1; values in gameplay `02`).
+- **Factions as data:** all **3** restored factions ship in First Playable —
+  the Collective, Hegemony Corp, the Dominion — Hegemony/Dominion via doctrine
+  dial + signature verb with no engine branches (§4.1); the Collective via the
+  build-time module-composition model (§4.2). Per-faction unit-count caps use
+  the provisional envelope (§5.1) until the spike confirms the Collective's
+  high end; values in gameplay `02`.
 - **Netcode:** burn-events + unit keyframes + full body-state sync + fire-events;
   **fog-culled interest management**; binary quantized encoding; **WebSocket**
   substrate (§7).
@@ -1086,11 +1368,14 @@ tune from small.**
 
 ## FP.2 Deferred to post-MVP / Vision
 
-- Longview Syndicate faction and **sensor-denial / stealth netcode** including decloak
-  reconciliation (§6.3).
+- **Sensor-denial / stealth netcode** including decloak reconciliation (§6.3) —
+  capability only; no faction currently requires it post-revert.
 - **Lagrange metastable parking** (pending the spike, §3.7).
-- **Spatial partitioning** for targeting/visibility — unneeded at the ceiling
-  (§8); slots into targeting first if ever needed.
+- **Spatial partitioning** for targeting/visibility — unneeded at the
+  Hegemony/Dominion baseline (§8); **may be pulled forward for the Collective
+  specifically** if the unit-ceiling spike (§5.1) shows naive O(N²) targeting
+  caps the swarm below the "overwhelming" bar — a decision the spike's output
+  triggers, not a default assumption.
 - **WebTransport / WebRTC** substrate — only if WebSocket proves insufficient at
   load (§7.6).
 - **Advanced reconciliation smoothing** beyond the working smooth/snap baseline
@@ -1113,6 +1398,13 @@ spike or early vertical slice:
 3. **System-stability tuning** — can we author fun, readable systems that are
    also ejection/collision-free for ≥2–3× match length without over-constraining
    level design? → §3.4; validator spike + first seed pool (§12).
+4. **Unit-ceiling for the Collective** — does the swarm faction's per-player
+   count land high enough to read as "overwhelming" without breaking the
+   targeting/fog/bandwidth budget, and does it need spatial partitioning
+   pulled forward to get there? This is First-Playable-load-bearing because
+   all three factions ship in FP — if the Collective can't hit a distinct
+   count, its core identity doesn't land at launch, not just at Vision-tier. →
+   §5.1; unit-ceiling spike (§12).
 
 A secondary (Vision-gating, not FP-breaking) risk is **L4/L5 parking
 feasibility** — it changes a Vision mechanic, not the First Playable core (§3.7).
@@ -1148,6 +1440,19 @@ doc, cross-referenced.
   cost.
 - **L4/L5 stability (§3.7).** The spike outcome and whether Lagrange fortresses
   graduate from Vision-tier. Blocks the gameplay `02` §2.8 positioning mechanic.
+- **[NEW, OPEN — architect-owned] Unit-ceiling spike (§5.1).** Re-opened
+  2026-07-12: highest netcode-survivable count under mutual gravity + this
+  netcode model, and whether caps are per-faction or uniform. Provisional
+  stance given now (per-faction; Collective ~120–200/player, Dominion ~40–60,
+  Hegemony ~15–25) so gameplay (fairness) and ux (legibility) can build
+  against it; the Collective's confirmed high end and whether spatial
+  partitioning is pulled forward remain open pending the spike (§12).
+- **[NEW, RESOLVED in §4.2] Modular-ship-construction data model.** Can the
+  Collective's build-from-modules identity stay "factions as data, not code"?
+  Yes: a build-time composition step (loadout → summed stat row) keeps the
+  hot loops untouched; the loadout itself is the only new state, and it rides
+  the existing sparse event channel on the wire. No open item remains here
+  beyond gameplay's module-catalogue balance, which is gameplay `02`'s.
 - **[LOCKED in §5.2] Projectile budget number.** Closed with ux and gameplay:
   binding limit is ux's **~150 concurrent icons per contested region (≤~50 unit
   icons + ~100 projectiles)** (ux `04` §11); gameplay's **`T_life` = 4 s /
