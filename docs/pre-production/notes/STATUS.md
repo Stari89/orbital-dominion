@@ -1,6 +1,6 @@
 # Pre-Production Status (paused 2026-07-11, evening — usage budget)
 
-**PAUSED at Phase 3.** Gates 1+2 done. **ALL FOUR DOCUMENTS SIGNED OFF + committed (01, 02, 03, 04). Phase 2b complete.** No findings outstanding — do NOT re-litigate L*/G*/A* items; all verified fixed on disk.
+**PAUSED at GATE 3 (final).** Phases 1, 2a, 2b, and 3 are ALL COMPLETE. Critic declared **PACK-READY** (2026-07-11 evening): all four docs signed off, Phase 3 batches applied and verified, stale-status lines cleaned, decisions.md logged through Phase 3. **The ONLY remaining step: the creative director reviews the pack (00-04) and gives Gate 3 approval, possibly with revision notes.** On approval: log Gate 3 in decisions.md, final commit, propose merging branch docs/pre-production-charter to master via PR. If revisions are requested: route each note to the owning author (spawn from .claude/agents/), critic re-verifies touched docs once, re-present Gate 3. Do NOT redo any other work — everything else is done and committed.
 
 ## Resume ledger
 
