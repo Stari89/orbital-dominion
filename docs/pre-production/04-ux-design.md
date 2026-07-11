@@ -32,7 +32,9 @@ silhouettes/naming. This doc owns how all of it is seen and operated.
 - **Zoom-level fleet abstraction is mandatory, not polish** (per the ≤600-particle
   ceiling): at system scale, clusters collapse to fleet/count markers and only
   resolve into individual icons as the player zooms into a region — this is the
-  load-bearing mechanism that keeps up to ~400 units + ~200 projectiles legible.
+  load-bearing mechanism that keeps the full particle ceiling legible (an
+  illustrative ~400 units + ~200 projectiles — the split is still the co-derived,
+  open projectile-budget question; see OQ2 and gameplay `02` / architect `03`).
 
 ### 3. Reading the board: gravity-field visualization
 - The gravity field must be *seen*, not inferred (`00-vision` Aesthetic): dithered
@@ -44,6 +46,20 @@ silhouettes/naming. This doc owns how all of it is seen and operated.
   readability problem, not a static legend.
 - Transfer-window indicators show *when and where* a transfer is cheap right now,
   turning the invisible "good burn window" into an on-screen, time-bound cue.
+
+### 3a. Sensing, fog of war & the extraction pulse
+- What you can *see* is its own readability layer: sensor coverage, body-occluded
+  line-of-sight, and scouting freshness all need a legible read, since enemy-path
+  visibility (§5) and combat targeting depend on it.
+- **The extraction pulse has two distinct reads** (mechanic owned by gameplay `02`
+  §3.3; its visualization is owned here): the *emitter* read — your own "you are
+  loud right now, at this radius" feedback, so the economy-vs-concealment tradeoff
+  is felt, not guessed — and the *detector* read — a contact ping that is clearly
+  distinct from a normal sensor contact (it says "someone is mining over there,"
+  not "a unit is here"). Emitter feedback surfaces in the HUD (§9); the detector
+  ping is a spatial, time-decaying board cue.
+- Scouting freshness decays: a scouted position (and the speculative enemy arc in
+  §5) must visibly age so players never over-trust stale contact.
 
 ### 4. Reading motion & time
 - Motion carries meaning: orbit direction, speed, and burn cadence are read from
@@ -200,3 +216,8 @@ silhouettes/naming. This doc owns how all of it is seen and operated.
 8. **Enemy-path honesty** — exactly how "speculative" is drawn so players never
    over-trust a dashed enemy arc, including how it decays as scouting data ages.
    (depends on gameplay `02` scouting/fog state model.)
+9. **Extraction-pulse visualization** — the concrete emitter-loudness readout and
+   the detector-ping treatment (radius, intensity, time-decay, distinctness from a
+   normal sensor contact) that make the mine-broadcasts-your-position tradeoff
+   legible on both ends. (visualization owned here; mechanic depends on gameplay
+   `02` §3.3 extraction-pulse.)

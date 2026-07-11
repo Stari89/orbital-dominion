@@ -75,10 +75,21 @@ cross-engine floats; full bit-determinism is scoped as a replay/test tool
 
 ### 3.4 System generation and stability validation
 Match systems must survive 25–35 min without ejection or collision (legacy lost
-comets to slingshot ejection). Defines a stability validator that simulates a
-candidate system for match-length before it ships, and constrains generation to
-validated-stable configurations — an architecture requirement created directly
-by the mutual-gravity decision.
+comets to slingshot ejection). Defines a stability validator that simulates each
+candidate system for **≥2–3× match length** and rejects any that eject, collide,
+or leave a bounded orbital-radius **ratio band** before it ships, constraining
+generation to validated-stable configurations — an architecture requirement
+created directly by the mutual-gravity decision. This is the spec gameplay `02`
+§6.3 cites for fairness-under-drift. **First Playable map class = the N-fold
+rotational-symmetry generator** (agreed with gameplay `02` §6.3): the full
+massive-body layout has cyclic C_N symmetry by player count, so the N home slots
+are exact rotational images of each other and stay dynamically equivalent as the
+board precesses — geometry-guaranteed fairness that still evolves. Symmetry is
+rotational, not mirror, because orbits have handedness (a reflection flips orbit
+direction). Interface: the generator emits N equally-spaced, dynamically-
+equivalent home slots; **team-to-slot assignment is gameplay's lever, not the
+generator's.** The validated-bounded *asymmetric* generator (variety/casual
+maps) is Vision-tier, lower priority.
 
 ### 3.5 Burns as discrete impulse events; delta-v and fuel
 Burns are discrete impulse events (not held continuous thrust) — the rule that
@@ -266,8 +277,16 @@ Authoritative mutual-gravity sim with the canonical-board + body-keyframe model;
 3 factions via doctrine dial + signature verb; burn-events/keyframes networking
 with fog-culled interest management and binary encoding; per-player occlusion
 fog; kinetic + basic combat; fuel-as-cargo at a reduced cut (e.g. depots without
-full tanker micro — align with gameplay `02`); elimination with remnant fleets;
-8-player lobby with any composition.
+full tanker micro — align with gameplay `02`); elimination with remnant fleets.
+
+**Player count — infrastructure vs. balance validation (reconciled with gameplay
+`02` Part II).** First Playable's *engine* supports up to 8 players in any
+composition and is exercised at 8, because the load-bearing technical risks
+(bandwidth under fog-culling, per-player visibility cost, the unit-count ceiling)
+only de-risk at full scale — a netcode that only ever ran at 1v1 is unproven
+where it matters. Separately, *balance/design validation* sequences upward from
+1v1 and small symmetric team/FFA formats before full-8 play is tuning-guaranteed.
+One truth for an implementer: **build and test for 8; tune from small.**
 
 ## 2.2 Deferred to post-MVP / Vision
 Syndicate faction and sensor-denial/stealth netcode (§6.3); Lagrange metastable

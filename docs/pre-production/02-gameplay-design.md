@@ -211,22 +211,39 @@ a separate per-player channel from faction palette (§00-vision "Factions").
 (1v1, 2v2, 4v4, FFA, 2v2v2, uneven). **Teams are fixed at lobby**, no in-match
 diplomacy (§00-vision "Locked decisions"); relationships render static per match.
 
-**6.2 Per-capita economy and spawns.** Each player owns one economy and one
-symmetric home body; no team gets a resource bonus for size — a larger team
-claims more territory and must defend more of it. Body-count and system size
-scale with player count; spawns are rotationally/mirror-symmetric at t=0.
+**6.2 Per-capita economy and spawns.** Each player owns one economy and one home
+body; no team gets a resource bonus for size — a larger team claims more
+territory and must defend more of it. Body-count and system size scale with
+player count. Spawns use **N-fold rotational symmetry by player count** (§6.3):
+home bodies equally spaced on shared orbital radii so every player's start is
+dynamically equivalent, with team composition applied as a lobby overlay on top.
+Teammate placement on the ring — adjacent (clustered mutual defense) vs.
+dispersed/interleaved — is itself a fairness and strategy lever, and it matters
+most for uneven comps (2v6, 2v2v2v2); the assignment policy is an owned decision
+(§Open Question 3). The map is generated per match from the player count N (a
+parameterized C_N family, not a fixed map pool — the lobby passes N at
+generation time).
 
 **6.3 Fairness under board drift (reworked — director's mutual-gravity call).**
-The old "symmetric board stays symmetric" argument is dead: on a mutually
-gravitating board, spawns diverge. Fairness is re-grounded on mechanisms that
-**tolerate drift**: (a) symmetric *initial* conditions plus architect's
-stability tuning keep the system bounded (no ejections) over a 25–35 min match,
-so it stays *approximately* fair; (b) board drift is a **symmetric-in-expectation
-shared hazard**, environmental pressure every player navigates equally, not a
-per-player advantage; (c) competitive fairness comes from **equal opportunity
-and constraints, not identical geography** — the standard RTS-on-procedural-maps
-acceptance. Depends on architect's bounded-system tuning (see architecture doc,
-system-stability).
+The naive "symmetric board stays symmetric" argument is dead: on a mutually
+gravitating board, spawns diverge. But architect confirmed mutual gravity here
+lives in a **bounded regime** (precession, wobble, resonance — the ejection/chaos
+case is design-excluded), with a stability generator that simulates every shipped
+seed over architect's validation horizon (architecture doc §3.4) and rejects any
+that ejects, collides, or leaves a ratio band. Fairness is then two-tier: (a) **geometry — an N-fold rotationally
+symmetric system (cyclic C_N by player count — rotational, *not* mirror, because
+orbits have handedness and a reflection would flip orbit direction and break
+equivalence) precesses and rotates *together*, keeping every home body
+equivalent by the dynamics themselves, not merely at t=0.** This
+is the strongest lever and the competitive default; drift is slow and
+quasi-periodic, so even the varied-asymmetric map class (Vision-only, for map
+variety) stays a symmetric-in-expectation shared hazard rather than a per-player
+advantage. (b) **dynamics — force-concentration throttling (§6.4)** is the
+load-bearing, fully drift-independent backbone regardless of map class. Net:
+geometry handles starting-position fairness, force-concentration handles
+everything after. This also honors the director's call — the board still visibly
+evolves, it just evolves *symmetrically* (architecture doc: system-stability
+validator + symmetric-system generator).
 
 **6.4 Force-concentration throttling (the drift-independent backbone).** The
 load-bearing fairness mechanism survives the physics change untouched because it
@@ -276,16 +293,30 @@ live gravity board with fuel logistics and elimination. Marked in/out per system
 - **Fuel-as-cargo (PARTIAL — explicit cut):** forward **depots** and shipped
   propellant IN; **full tanker micro deferred** (depots without tanker
   micromanagement first), per §00-vision "Locked decisions."
-- **Combat (IN):** at least kinetic + one of {missiles, energy}; projectile
-  budget caps; fog of war + LOS; scouted speculative enemy arcs; siege/home-base
-  assault. **Deferred:** the fuller weapon/PD matrix if it strains the projectile
-  budget.
+- **Combat (IN):** **kinetic (closing-velocity ballistics) + energy (hitscan,
+  LOS-required)** — decided. This pair exercises both signature orbital-combat
+  ideas (lead-the-target vs. break-LOS-behind-a-body) at zero extra
+  projectile-budget cost, since energy is hitscan and only kinetic rounds are
+  particles. Includes projectile-budget caps on kinetic rounds, fog of war +
+  LOS, scouted speculative enemy arcs, and siege/home-base assault. **Deferred
+  to Vision:** missiles and point defense (they arrive together — PD needs
+  missiles to counter).
 - **Factions (IN):** 3 — engineers, haulers, Drift-cult — with doctrine dials
   and their signature verbs. **Deferred:** the syndicate and all sensor-denial.
-- **Tech (OPEN for MVP):** minimal shared upgrades or fully deferred — decision
-  pending (§3.6, §Part III).
-- **Compositions (IN):** 1v1 and small symmetric team/FFA first; validate the
-  fairness-under-drift model at low player counts before scaling to 8.
+- **Tech (DEFERRED):** decided — no tech tree in First Playable. Doctrine dials
+  plus base units carry FP balance, so the core loop is validated without
+  tech-tree confounds. Tech progression is a Vision feature (§3.6).
+- **Compositions (IN):** **build and test for 8, tune from small** (shared
+  one-truth with the architecture doc). First Playable *exercises* up to 8
+  players in any lobby-locked composition — running 8-player matches is a
+  technical-validation requirement, since the netcode/fog/bandwidth risks only
+  de-risk at full scale (architecture doc). Gameplay balance-validation then
+  *sequences* tuning from 1v1 and small symmetric comps upward to 8 — an order
+  of tuning effort, not a scope exclusion.
+- **Maps (IN):** N-fold rotationally-symmetric systems (guaranteed-fair,
+  dynamically-equivalent starts). Validated-bounded *asymmetric* maps deferred to
+  Vision (variety layer); variety within symmetry (body count/size, orbital
+  radii/periods, resource placement) is available in First Playable.
 - **Time control (IN):** hard real-time + the planning-aid set above; solo
   practice may pause.
 
@@ -297,9 +328,13 @@ Explicit list; nothing vague hides in prose. Cross-referenced to owners.
    refined, and from what? Bounds the whole economy and the fuel pillar.
 2. **Extraction-pulse mechanics (§3.3).** Pulse radius, scaling with extraction
    rate, interaction with fog and sensor denial. (Touches ux visualization.)
-3. **Fairness-under-drift validation (§6.3).** Depends on architect's
-   bounded-system stability tuning — how bounded, over what match length, before
-   the "approximately fair" claim holds. **Blocking dependency on architect.**
+3. **Fairness-under-drift validation (§6.3).** Largely resolved by architect:
+   bounded-regime mutual gravity, seeds validated over architect's validation
+   horizon (architecture doc §3.4), and an **N-fold rotational-symmetry
+   generator** adopted as the competitive default.
+   Remaining Phase 2b items: team-to-position assignment for uneven/FFA comps
+   (interleaved vs. adjacent), and confirming the First Playable map class.
+   (Was a blocking dependency; now unblocked.)
 4. **Mass-doctrine particle budget (§5.4).** The exact uniform per-player unit
    cap and hauler cost/replacement tuning within it. Co-owned with architect.
 5. **Signature verb specs (§5.3–5.6).** Turn the working verbs into concrete
@@ -310,8 +345,9 @@ Explicit list; nothing vague hides in prose. Cross-referenced to owners.
    flight time.
 7. **Anti-stall pacing numbers (§7.2).** Deposit sizes, depletion/expansion
    cadence, and how the evolving board's exposure events are tuned.
-8. **Tech scope (§3.6).** Depth, upgrade-application model, and First Playable
-   inclusion.
+8. **Tech scope (§3.6).** First Playable inclusion resolved: **deferred** (no FP
+   tech tree). Remaining Vision-tier: progression depth and the
+   upgrade-application model.
 9. **Home-base defense model (§4.7).** Ground defenses, bombardment rules, and
    HP tuning for a legible but non-trivial siege.
 10. **Fuel-as-cargo full cut (§3.4).** The tanker-micro layer deferred from First

@@ -31,12 +31,14 @@
   locations with frontier character (mining camps, derelicts, hazard bodies),
   not just physics props; naming pass in §4.2. Cross-ref **04-ux** (gravity-field
   visualization) and **03-architecture** (body configuration).
-- **1.3 The live, unstable board (fiction cover for mutual gravity).** The
-  system reads as *young and unsettled* — the primaries visibly perturb one
-  another — giving diegetic cover for the director's mutual-gravity choice
-  (`00-vision.md §Physics`); an in-fiction reason for the instability (young
-  system vs. Drift perturbing orbits) is an open question (§7). Cross-ref
-  **03-architecture** (stability/ejection budget).
+- **1.3 The live, restless board (fiction cover for mutual gravity).** The
+  system reads as *alive and restless* — the primaries visibly pull on one
+  another, orbits precessing and interlocking — giving diegetic cover for the
+  director's mutual-gravity choice (`00-vision.md §Physics`). **Canon guardrail
+  (architect-confirmed):** the board is dynamic-but-**bounded and
+  deterministic**, never *chaotic*, *unpredictable*, or *collapsing*, and **no
+  player action (mining included) ever moves a body**. In-fiction cause resolved
+  in §7.4. Cross-ref **03-architecture** (stability/ejection budget).
 - **1.4 Tech level & why ships coast.** A delta-v world: chemical/ion-era
   propulsion, no in-system FTL, fuel is finite and physical — this grounds
   "commit to trajectories, coast on rails" as fiction, not abstraction.
@@ -151,14 +153,20 @@
   placeholders; lock names + per-faction linguistic style.
 - **7.3 Drift's in-world nomenclature** — is "Drift" the common miners' slang, a
   brand, or the formal name; what do factions each call it?
-- **7.4 Why is the system unstable?** In-fiction cause of mutual-gravity drama
-  (young system vs. Drift perturbation vs. left implied) — coordinate with
-  **03-architecture** so fiction doesn't contradict the stability model.
+- **7.4 [RESOLVED with architect] Cause of the restless board.** Canonized as
+  *Drift-saturation makes the system unusually lively* — strictly static
+  backstory (a fixed property of the place), paired with "young/restless"
+  imagery, under the bounded/deterministic guardrail in §1.3. Final wording
+  lands in Phase 2b drafting; no remaining conflict with the stability model.
 - **7.5 History depth** — how much backstory to canonize vs. leave implied for
   an MVP that needs a place, not an epic.
 - **7.6 Cult emission color** — the fixed faction-signal hue for Drift glow —
   co-decide with **04-ux** so it never collides with an ownership tint.
 - **7.7 FFA vs. team framing** — does free-for-all get distinct fiction flavor
   (the "shifting loyalties" register) or is it purely a lobby setting?
-- **7.8 Naming ownership** — confirm lore owns unit/ship type names or shares
-  them with **02-gameplay** (which owns roles/verbs).
+- **7.8 [RESOLVED with gameplay] Naming ownership.** **02-gameplay** owns the
+  functional *role* names (tanker, strike craft, sensor picket…) — stable,
+  faction-agnostic, load-bearing for its tables. **Lore** owns the *flavor*
+  names + per-faction linguistic skin layered on top (what each faction calls
+  that role). One role = one gameplay concept with up to 4 faction-flavored
+  names. Applied in §4.2.
