@@ -432,11 +432,10 @@ this is *how ~50 units per player stays legible*:
 
 - **Aggregate by default.** The persistent HUD shows fleet-level and empire-level
   summaries: your bases and their status, your economy at a glance (tracking
-  gameplay's working resource model — Drift / minerals / propellant stocks and
-  flow, pending gameplay `02` §3.1 / their OQ1 resolution of two-vs-three
-  resources), your fleet count and overall fuel state, and the alert stack (§7). The
-  readout follows whatever the final resource count is; the HUD architecture
-  (aggregate stocks + flow per resource) is resource-count-agnostic. The player
+  gameplay's resolved resource model — Drift / minerals / propellant stocks and
+  flow, per gameplay `02` §3.1, OQ1 resolved), your fleet count and overall fuel
+  state, and the alert stack (§7). The HUD architecture (aggregate stocks + flow
+  per resource) is resource-count-agnostic. The player
   reads the whole situation without opening anything.
 - **Drill down on selection.** Selecting a unit or fleet opens a **selected-unit /
   selected-fleet panel**: owner, faction, HP, **delta-v budget remaining**, current

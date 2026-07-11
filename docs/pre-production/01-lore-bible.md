@@ -615,8 +615,8 @@ Explicit and owned; nothing vague hides in the prose above.
 
 - **7.2 — Final faction names.** *(Resolved.)* Locked in §4.2: Trammel Guild,
   Grubstake Haulage, the Lambent, the Longview Syndicate. The `00-vision.md`
-  working names are superseded. Remaining: propagate into `02`/`04` at the Phase 3
-  consistency pass.
+  working names are superseded. Propagation into `02`/`03`/`04` completed at the
+  Phase 3 consistency pass.
 
 - **7.3 — Drift's in-world nomenclature.** *(Resolved.)* "Drift" is the universal
   miners' slang and the canonical term (§2.1); "slush" is propellant (§2.3). Each
@@ -674,6 +674,6 @@ Explicit and owned; nothing vague hides in the prose above.
   per-faction generic combatant), and refinery is a nameable role (minerals →
   slush) even if it ends up a base capability rather than a standalone build. The
   Vision-only roles (interceptor/PD, missile craft, the syndicate's denial craft)
-  are skinned in the Vision pass (§6.2). Closed. (Note: `02` still uses working
-  descriptors engineers/haulers/cult as functional handles; final-name propagation
-  is a Phase 3 cross-consistency item, not a conflict.)
+  are skinned in the Vision pass (§6.2). Closed. (Final-name propagation into `02`
+  completed at the Phase 3 consistency pass; working descriptors survive there only
+  as parenthetical glosses.)
