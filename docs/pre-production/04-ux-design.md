@@ -1,11 +1,10 @@
 # 04 — UX / UI Design (Orbital Dominion)
 
-> **Status:** Revised for the 2026-07-12 three-faction revert (Gate 1
-> RE-OPENED; see `notes/faction-revert-brief.md`). Conforms to `00-vision.md`
-> as re-drafted for the revert; every section stays consistent with it. Owner:
-> ux. Structured per the document contract: **Part 1 — Vision** (the full
-> design), **Part 2 — First Playable** (the marked MVP cut), **Part 3 — Open
-> Questions**.
+> **Status:** Current as of 2026-07-12, reflecting the three-faction revert
+> (see `notes/faction-revert-brief.md`). Conforms to `00-vision.md`; every
+> section stays consistent with it. Owner: ux. This document describes one
+> coherent design, iterated on directly rather than staged — see numbered
+> sections below, and **Open Questions** at the end for what's still unsettled.
 
 **Scope.** This document owns how Orbital Dominion is *seen and operated*: the
 camera and spatial model, reading the board (gravity field, motion, time),
@@ -26,11 +25,9 @@ mechanics, signature verbs, and the extraction-pulse mechanic; architect `03`
 owns interest management / fog culling, the projectile/particle caps, per-frame
 field data, and what the client can compute; loremaster `01` owns faction
 silhouettes, material treatments, and naming. Live cross-owned threads carried in
-this draft are listed with their status in Part 3.
+this draft are listed with their status in Open Questions.
 
 ---
-
-## Part 1 — Vision (the full design)
 
 ### 1. Readability philosophy
 
@@ -47,7 +44,8 @@ Two rules govern every later decision:
   for previews, so the UI spends that computation on the player's behalf.
 - **Legibility is a design invariant, not a polish pass.** The unit ceiling
   (`00-vision.md` §Scope) is no longer a fixed uniform number: architect `03`
-  §5.1's Phase-2 spike has landed a **provisional per-faction envelope** — the
+  §5.1's unit-count spike (an architect-owned investigation, ongoing) has
+  landed a **provisional per-faction envelope** — the
   Collective ~120–200/player, the Dominion ~40–60/player, Hegemony Corp
   ~15–25/player, with an 8-player all-Collective mirror (~1,600 units) as the
   match-wide stress case — and only the Collective's exact top end awaits the
@@ -92,7 +90,14 @@ scale, and that change is load-bearing:
   legibility ceiling regardless of which faction is on screen (§8a, §11). Zoom
   is only half the trigger — see §11 for the peak-local-icon-density rule that
   forces collapse even at tactical zoom inside a dense siege, which is the rule
-  doing the real work for a swarm faction.
+  doing the real work for a swarm faction. **A single collapse tier (raw units
+  → one sub-fleet marker) is the core mechanism this design needs.** Deeper,
+  multi-tier abstraction (sub-fleet markers themselves clustering into
+  higher-order markers at very high counts or very far zoom, plus finer label
+  decluttering) is a natural extension of the same mechanism if the
+  Collective's confirmed top end or actual play density calls for it — it
+  isn't a different design, just another layer of the same collapse rule
+  applied recursively.
 - **The camera is free-roaming and decoupled from unit selection.** In a no-pause
   game a player must be able to look at one front while a fleet coasts elsewhere;
   the camera never yanks to a selected unit. Selection, alerts (§7), and a
@@ -119,10 +124,13 @@ not inferred. Three overlay layers render it:
   planet–moon pairs above a mass-ratio / separation threshold — rendering all five
   L-points for every body pair would itself be clutter — and the exact threshold is
   handed to architect alongside the OQ1 field-data contract, since it derives from
-  the body configuration the generator emits (`03` §3.4). Their metastability
-  status is Vision-tier and gated on architect's L4/L5 spike (`03` §3.7); the marker
-  renders regardless, because *where* the L-point is remains meaningful even if
-  parking there costs station-keeping fuel.
+  the body configuration the generator emits (`03` §3.4). Whether a unit can
+  actually **park** at an L-point (metastable station-keeping, not just pass
+  through it) is gated on architect's L4/L5 stability spike (`03` §3.7) — the
+  marker itself renders regardless, because *where* the L-point is remains
+  meaningful even if parking there costs station-keeping fuel; UI affordances
+  for metastable parking specifically (beyond the marker) wait on that spike's
+  result.
 - **Sphere-of-influence boundaries.** A light boundary where one body's pull
   dominates its neighbor's, so the player can read handoffs between wells (the
   moment a transfer "captures" into a moon's influence).
@@ -383,7 +391,7 @@ Interim UX treatment, pending gameplay `02`'s doctrine-hook specs:
 
 Status: this replaces the old fully-resolved OQ6. It is **reopened** because the
 prior "all three verbs reuse existing grammar" finding no longer holds under high
-asymmetry — see OQ6 in Part 3.
+asymmetry — see OQ6 below.
 
 ### 7. Planning aids (the no-pause toolkit)
 
@@ -406,7 +414,10 @@ extraction-pulse detection, a fleet entering combat. Each alert is
 **click-to-jump** (moves the camera to the event) and is ranked so a flood of
 low-priority pings never buries a base-under-siege alert. Alert density is itself
 a legibility budget: the system pushes *only what needs attention*, consistent
-with the aggregate-and-exception philosophy in §9.
+with the aggregate-and-exception philosophy in §9. Alerts are specified here as
+a visual system; an audio layer on top of the same event stream is a natural
+complement (off-screen alerts are exactly what audio is good at) but audio
+design is outside this document's scope and isn't specified here.
 
 ### 8. Identity & color system
 
@@ -533,8 +544,8 @@ with an 8-player Collective mirror (~1,600 units) as the match-wide stress case
   legitimate and even thematically apt read of "overwhelming" — it does not
   require every one of 200 hulls to be a separate icon. The floor that *would*
   break this is losing either property (an uncountable blob, or a marker that
-  can't be commanded); First Playable's existing marker design (§2, §9) already
-  carries both, so no new affordance is required — only the collapse
+  can't be commanded); the marker design already specified (§2, §9) carries
+  both, so no new affordance is required — only the collapse
   *threshold* is per-faction, not the marker's own behavior.
 - **What else changes: the silhouette must read as "swarm" in aggregate, not just
   individually.** Because Collective hulls are individually mismatched and
@@ -559,7 +570,15 @@ scale-tier rule already used for every faction (§15):
   mechanically. Any player's custom loadout therefore still resolves into the
   same recognizable "lumpy, visibly bolted-segments" Collective silhouette
   family at a glance — the player reads "that's a Collective ship, roughly this
-  size/role" without needing to parse the specific build.
+  size/role" without needing to parse the specific build. **The block library
+  stays bounded even if gameplay's module catalog is large or grows over
+  time:** many mechanically distinct modules can share one visual block (a
+  block reads as "weapon slot," not as which specific weapon module is
+  socketed) — this is a permanent legibility rule, not a size cap on the
+  catalog itself. Gameplay `02` §5.3 scopes the initial catalog to a small
+  starter set for the same reason from its side (manageable build-order
+  complexity); either way, the visual-block count this doc renders against
+  stays small and fixed.
 - **Selected/close-up scale:** the actual module loadout becomes legible —
   which specific modules are attached, their individual detail and any
   distro-name flavor (loremaster) — as a close-up reward, never a legibility
@@ -568,9 +587,9 @@ scale-tier rule already used for every faction (§15):
   faction's material treatment (§8, §15).
 - **Cross-doc dependency.** This tiering only works if the module→visual-block
   mapping is stable and enumerable, which depends on architect `03`'s
-  modular-ship-construction data model (pending, per the revert brief) having a
-  fixed, finite module catalog rather than fully free-form parts. Flagged as a
-  new open question (OQ11, Part 3) rather than assumed.
+  modular-ship-construction data model having a fixed, finite module catalog
+  rather than fully free-form parts. Flagged as an open question (OQ11) rather
+  than assumed.
 
 ### 9. HUD & information architecture
 
@@ -627,11 +646,20 @@ must make propellant a **visible, spatial thing**, not a hidden number:
   fleet is beyond its fuel reach" are shown on the board and in the aggregate HUD
   (§9): a fleet's reachable envelope, a depot's stock and draw, a supply line's
   health. The player manages logistics by reading the map, not a spreadsheet.
-- **First Playable cut.** The simplified tier gameplay ships first — forward
-  **depots** and shipped propellant, with **full tanker micro deferred** (gameplay
-  `02` Part II) — so First Playable visualizes depots and reach envelopes without
-  the tanker-routing UI (that is Vision-tier). Exact aggregate/exception scheme for
-  fuel and orbital-depth state is OQ5, depending on gameplay `02`'s fuel model.
+- **Depots are the baseline; full tanker-routing UI is a known complexity
+  risk, not a settled cut.** Forward depots and shipped propellant are the
+  core of the design — a fleet's reach envelope and a depot's stock/draw
+  render regardless. A full tanker-routing UI (individual tanker assignment,
+  route editing, supply-line micromanagement) is genuinely harder to keep
+  legible without turning logistics into a second, fiddly mini-game on top of
+  the trajectory-commitment core loop — whether gameplay `02`'s fuel model ends
+  up needing that much manual routing, or whether depots-with-automatic-draw is
+  enough, is still open on gameplay's side. **Fallback if full tanker-routing
+  proves too complex to keep legible:** the simplified depot-only
+  visualization (stock, draw, reach envelope, no per-tanker routing UI) stands
+  on its own as a complete design, not a stopgap. Exact aggregate/exception
+  scheme for fuel and orbital-depth state is OQ5, depending on gameplay `02`'s
+  fuel model.
 
 ### 11. Combat readability
 
@@ -687,9 +715,14 @@ re-confirms the ratio, only the Collective's raw input N differs):
 Collective's exact per-player top end (OQ2) and gameplay's Collective-specific
 fire-rate re-derivation remain open, and neither blocks the mechanism above.
 
-First Playable eases the projectile side further: combat is kinetic + energy, and
-**only kinetic rounds are particles** — energy is hitscan (gameplay `02` Part II) —
-so hot-zone particle pressure is kinetic-only.
+Combat's two weapon types keep the projectile side bounded further: **only
+kinetic rounds are particles** — energy weapons are hitscan (gameplay `02`) —
+so hot-zone particle pressure is kinetic-only. **Known risk if a third,
+guided-missile weapon type is added later** (mentioned but not specified by
+architect `03`): a guided particle with its own fuel would add a third
+particle class to this budget, and the ~150-icon/~100-projectile math above
+would need re-checking against it — flagged here so it isn't silently missed
+if that weapon type gets specified.
 
 **Visual hierarchy in the hot zone** (so density stays legible):
 
@@ -748,7 +781,10 @@ The full screen inventory and transitions:
 - **Spectator view.** For eliminated players and observers; visibility policy
   (full-board vs. fog-limited) is architect `03` §10.1 — this doc presents whatever
   policy is chosen, with the eliminated player transitioning here after their
-  remnant fleet dies (§12).
+  remnant fleet dies (§12). A live spectator view (camera, HUD read-only) is
+  what this document specifies in depth; richer replay tooling (scrubbing back
+  through a finished match, saved replays) is a natural extension of the same
+  screen but isn't detailed here.
 - **Victory / defeat.** Clear resolution screens; defeat routes through the remnant
   last-stand and spectate flow rather than an abrupt cut.
 
@@ -768,8 +804,13 @@ core loop.
   gesture and coast (§6), then the gravity field and transfer windows (§3), then
   fuel-as-cargo and sieges (§10, §12). The evolving-field concept is introduced
   last and reinforced, because it is the hardest (OQ1).
-- **First Playable scope.** Baseline evolving-field tutorialization ships; the full
-  evolving-field teaching suite is Vision-tier (Part 2).
+- **A single practice-mode scenario is the fallback if the fuller teaching
+  suite doesn't land.** Teaching a player to read a field that keeps *changing*
+  is a genuinely hard design problem (OQ1) that will need iteration — richer
+  layers (multiple scenarios, a staged curriculum across several practice
+  sessions) are the target, but a single well-built practice scenario covering
+  the three layered-introduction steps above is a complete, self-sufficient
+  design on its own if the richer suite doesn't converge in time.
 
 ### 15. Pixel-art & art-readability direction
 
@@ -837,85 +878,7 @@ rebindable), and **readable-at-distance text scale** for the HUD.
 
 ---
 
-## Part 2 — First Playable (the MVP cut)
-
-The smallest UX that proves the make-or-break loop — *read the evolving field →
-commit a trajectory → resolve* — at real scale with three legible factions, without
-the netcode-sensitive or high-polish surfaces.
-
-**In scope:**
-
-- **3 factions** — **The Collective, Hegemony Corp, The Dominion** — with the
-  silhouette + material + motion identity and the ownership-color split (§8),
-  including the interim motion-signature profiles (§8 table, pending
-  loremaster/gameplay lock — OQ7). All three ship in First Playable (no faction
-  is deferred, per `00-vision.md`).
-- **System ↔ tactical zoom** with basic fleet-marker abstraction (§2), including
-  density-driven collapse in the hot zone (§11).
-- **Selective path display** (§5): own paths authoritative/solid, enemy paths
-  dashed-and-dimmed when scouted, with freshness decay.
-- **Core gravity overlay** (§3): L-point markers + one gravity-contour treatment
-  (instantaneous potential Φ, log-spaced) + transfer-window cue, live and drifting,
-  per architect's confirmed client-side shader field contract (`03` §9.2).
-- **Sensing & extraction-pulse reads** (§3a): sensor coverage, occlusion, the
-  emitter loudness readout, and the detector ping (at the baseline tier gameplay
-  ships).
-- **Commit / queue burn gesture** (§6) with live cost + preview; queued orders.
-- **Planning-aid readouts** (§7): time-to-intercept + window ETAs + the alert
-  system.
-- **Aggregate HUD** (§9) with low-fuel / stranded / damaged exception alerts and the
-  selected-unit panel.
-- **Fuel-as-cargo at the simplified tier** (§10): depots and shipped propellant, no
-  tanker-routing UI.
-- **Combat readability** (§11) with the locked hot-zone rendering budget (~150
-  icons/region: ≤~50 clickable units + ~100 projectiles) and per-faction
-  fleet-abstraction collapse thresholds so a Collective swarm (~120–200/player,
-  OQ2 pending only its exact top end) still lands under it; the projectile
-  lightweight class (kinetic particles only; energy is hitscan).
-- **Signature-verb inputs** (§6): Hegemony Corp reuses existing gestures with no
-  new verb; the Dominion's *overclock* toggle with its self-damage-risk meter
-  (§9) as the added exception readout; the Collective's **module-assembly
-  interface** (§6, §8a) as the other added surface, with First Playable bounding
-  the module catalog to a **small, fixed set** (a handful of block types) rather
-  than open-ended customization, for the same legibility reason §8a requires a
-  fixed visual-block library at icon scale.
-- **Modular-ship and swarm-scale legibility** (§8a): fixed module-to-silhouette
-  mapping at system/tactical scale, module detail as a close-up reward only;
-  swarm legibility riding the same fleet-abstraction mechanism as every other
-  faction.
-- **Home bases, siege states, remnant last-stand, spectate transition** (§12).
-- **Screens:** lobby (team lock + faction pick with doctrine/hook telegraph,
-  including the Collective's assembly-loop preview), match HUD, spectator view,
-  victory/defeat (§13).
-- **Practice mode with pause** for onboarding (§14); baseline evolving-field
-  teaching.
-- **Colorblind-safe ownership palette** with redundant cues (§16), including the
-  Collective green-glow-vs-owner-slot-3 mitigation (§8) at whatever loremaster
-  locks the final hue to.
-
-**Deferred to Vision:**
-
-- **Full free-form module customization** for the Collective beyond First
-  Playable's small fixed block catalog (gameplay's construction depth,
-  bounded here for legibility — §6, §8a).
-- **Polished multi-tier fleet abstraction** and advanced label declutter beyond the
-  basic marker collapse.
-- **Rich spectator / replay tooling.**
-- **Audio cue layer.**
-- **Advanced logistics visualization** (tanker-routing UI).
-- **Full evolving-field tutorialization** beyond the baseline.
-- **Lagrange metastable-parking UI** affordances beyond the L-point marker (gated on
-  architect `03` §3.7 spike).
-
-**Rationale.** This cut proves the core readability bet — that a player can read a
-*changing* gravity field, commit a trajectory against the predicted future, and
-resolve combat legibly at real scale — with three factions distinguishable by
-look, motion, and name, and without the high-polish or netcode-trust surfaces that
-add risk without testing the core hypothesis.
-
----
-
-## Part 3 — Open Questions
+## Open Questions
 
 Explicit and owned; nothing load-bearing hides in prose. Cross-owned threads note
 their current status.
@@ -1028,10 +991,10 @@ their current status.
     open.** Two threads opened by the revert: (a) §8a's module→visual-block
     silhouette tiering only works if architect `03`'s modular-ship-construction
     data model (gameplay `02` OQ5, architect dependency confirmed) resolves to a
-    **fixed, finite module catalog** — gameplay `02` §8's First Playable scope
-    already commits to "a limited starter module set," which is compatible with
-    this doc's fixed-block-library approach, but the exact count and whether the
-    Vision-tier catalog stays finite is still architect `03`'s to confirm; (b)
+    **fixed, finite module catalog** — gameplay `02` already commits to starting
+    with "a limited starter module set," which is compatible with this doc's
+    fixed-block-library approach, but the exact count and whether the catalog
+    stays finite as it grows is still architect `03`'s to confirm; (b)
     **loremaster has now locked the fiction-level commitment for both emission
     signatures** (`01` §4.3/§7.6 — Collective: dim desaturated CRT-phosphor
     green, bloom-only; Dominion: cycling rig, adopted outright), closing the
@@ -1054,7 +1017,8 @@ faction silhouettes and materials, motion fiction, naming — role flavor-names
 locked `01` §4.2 if needed for HUD/UI labels; **the two emission-signature
 commitments are now canon-locked**, closing loremaster's side of OQ4/OQ11).
 Cross-references above point to the relevant sections. Cross-owned numeric
-threads are tracked in Part 3 with live status as of the 2026-07-12 revert:
+threads are tracked in Open Questions with live status as of the 2026-07-12
+revert:
 **OQ2** re-confirmed (rendering ceiling locked, Collective top end residual),
 **OQ3** re-derived per-faction, **OQ4** mitigations resolved and canon-locked
 (residual is ux's own value-pinning pass, no longer cross-doc), **OQ6** reopened

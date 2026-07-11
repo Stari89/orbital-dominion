@@ -1,11 +1,10 @@
-# Orbital Dominion — Vision (Gate 1 RE-OPENED 2026-07-12, awaiting re-approval)
+# Orbital Dominion — Vision
 
-The creative direction approved at Gate 1 (2026-07-11), **re-opened 2026-07-12**
-by director call to revert to legacy's three-faction premise (see
-`notes/faction-revert-brief.md`). The faction model, asymmetry stance, and unit
-ceiling below are revised; everything else stands as originally approved. Every
-Phase 2 outline and draft must be consistent with this document. Pitches and
-review commentary that fed the original decision: `notes/phase1-pitches.md`.
+The creative direction for the game. This is a living document — we iterate on
+it until the director is satisfied, and every other document in the pack stays
+consistent with it. The faction model reflects the 2026-07-12 revert to legacy's
+three-faction premise (see `notes/faction-revert-brief.md`). Early pitches and
+review commentary that fed the direction: `notes/phase1-pitches.md`.
 
 ## The game in one paragraph
 
@@ -30,7 +29,7 @@ Drift's two fictional properties exist to pay for gameplay:
 - **Finite and unsharable** — the reason powers fight instead of trade.
 - **Extraction emits a detectable pulse** — mining broadcasts your position.
   This is a core mechanic (adopted from lore into gameplay): economy growth
-  fights concealment. Gameplay owns its mechanical detail in Phase 2.
+  fights concealment. Gameplay owns its mechanical detail.
 
 ## Scope: the fusion
 
@@ -39,7 +38,7 @@ Macro-RTS structure with kinetic-duel discipline:
 - Full economy, expansion, production, and tech — a real strategic map for 8.
 - **Unit ceiling: architect-spiked, no longer a fixed uniform number.** The
   original ~50–60 uniform ceiling is retired (see Factions, below). Because the
-  literal faction doctrines demand swarms, **architect owns a Phase-2 spike** —
+  literal faction doctrines demand swarms, **architect owns a spike** —
   mandate *"swarms must feel overwhelming"* — to find the highest
   netcode-survivable unit count and decide whether caps are per-faction.
   Legibility (ux) and fairness (gameplay) are fit around architect's result, not
@@ -68,9 +67,9 @@ Consequences the team now owns:
 Units remain massless: they fly the full live gravity field, coast on rails
 between burns, and are exactly predictable while coasting.
 
-## Locked gameplay decisions (Gate 1)
+## Locked gameplay decisions
 
-- **Teams: lobby-locked only.** No in-match diplomacy, Vision included.
+- **Teams: lobby-locked only.** No in-match diplomacy, ever.
   Lore's "shifting alliances" register survives as FFA-mode flavor, not
   mechanics. Relationship rendering is static per match (ally/enemy fixed).
 - **Time control: hard real-time + planning aids.** No pause, no slow-mo in
@@ -79,15 +78,16 @@ between burns, and are exactly predictable while coasting.
 - **Enemy trajectories: visible while scouted.** A currently-visible coasting
   enemy shows its projected arc, drawn as visibly speculative (dashed/dimmed).
   Commitment cuts both ways; counterplay is mid-course burns, breaking line of
-  sight, and (Vision-tier) sensor denial.
+  sight, and sensor denial.
 - **Elimination: remnant fleets fight on.** Losing your home base kills your
   production; surviving ships keep flying on the fuel they carry — a doomed
   but dangerous last stand — then you spectate. Kingmaking is accepted FFA
   texture, bounded by dwindling fuel.
 - **Fuel-as-cargo is a named pillar.** Propellant is mined/refined and
   physically shipped; tankers, depots, and supply-line raiding are real
-  gameplay. Gameplay owes it a first-class section with an explicit First
-  Playable cut (e.g., depots without tanker micro).
+  gameplay. Gameplay owns its full first-class spec; if the full tanker-micro
+  loop proves too heavy in practice, depots-without-tanker-micro is the natural
+  simplification to fall back on.
 - **Win condition: elimination** — destroy every opposing home base; last
   team standing wins. Home bases are fixed anchors: spawn, economy heart,
   siege target, and the board's persistent visual landmarks.
@@ -101,7 +101,7 @@ They share the same economy, physics, and win condition, but **not** a common
 toolkit — each has its own construction and combat identity. The prior "moderate
 asymmetry over a shared commander toolkit / doctrine dial" model is retired.
 Factions remain **data, not code** where feasible (architect to confirm the
-modular-construction data model). **Three factions, all in First Playable.** With
+modular-construction data model). **Three factions.** With
 3 factions and up to 8 players, mirror matches occur (owner-color-vs-faction-
 color system handles it).
 
@@ -140,7 +140,7 @@ indicators. The CRT-radar/command-screen look is discarded.
   four-faction moderate-asymmetry model (Trammel/Grubstake/Lambent/Longview) it
   briefly replaced is now itself retired.
 
-## Handed to Phase 2 (owned open questions)
+## Open questions (by owner)
 
 - **gameplay:** resource model made explicit (Drift + propellant? refining?),
   extraction-pulse mechanics, fairness-under-drift rework **now with asymmetric

@@ -14,10 +14,15 @@ Durable state = files on disk + `decisions.md`; agent context is disposable.
   `notes/faction-revert-brief.md`. Logged in `decisions.md` (reversal + two
   overrides: asymmetry moderate→high; unit ceiling → per-faction spike).
 - **00–04 verified consistent** (2026-07-12): no live stale references, only
-  intentional supersession notes; high-asymmetry model and "3 factions, all in
-  First Playable" stated consistently.
+  intentional supersession notes; high-asymmetry model and the three factions
+  stated consistently.
+- **Milestone framing removed** (2026-07-12): phase/gate/First-Playable/MVP
+  language stripped from the pack; the game is specced as one coherent design we
+  iterate on. Deferred features became either part of the design or noted
+  fallbacks. `decisions.md` tags cleaned to plain topics; frozen historical
+  notes (`phase1-pitches.md`) left as dated provenance.
 
-## Live open threads (not blocking, tracked in each doc's Part 3)
+## Live open threads (not blocking, tracked in each doc's open-questions section)
 
 - **Architect's unit-ceiling spike** — provisional per-faction envelope in use
   (Collective ~120–200/player, Dominion ~40–60, Hegemony ~15–25; 8-player
@@ -29,5 +34,5 @@ Durable state = files on disk + `decisions.md`; agent context is disposable.
   mitigation agreed on both the lore (01 §4.3) and ux (04) sides; exact
   hue/value picks still to pin.
 - **Collective modular-construction data model** — architect confirmed feasible
-  as data-not-code (build-event on the burn channel); FP module-set depth is
-  gameplay's to scope.
+  as data-not-code (build-event on the burn channel); starter module-set depth
+  is gameplay's to scope.

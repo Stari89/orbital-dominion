@@ -1,15 +1,14 @@
 # 01 — Lore Bible (Orbital Dominion)
 
-> **Status: REVERT PASS 2026-07-12.** Gate 1 was re-opened by director call to
-> restore legacy's three-faction Linux/Mac/PC premise
-> (`notes/faction-revert-brief.md`); this bible's faction section (§3) and all
-> faction-dependent naming and visual-fiction content are rewritten to match the
-> revised `00-vision.md`. Everything the revert does not touch — the Spindle/Claim
-> setting, Drift/slush canon, the body archetypes, the bounded-board and
-> no-body-moving guardrails — carries over unchanged from the Phase 2b draft.
-> Cross-references to `02`/`03`/`04` use their pre-revert section numbers where
-> those docs haven't yet landed their own revert passes; expect drift until the
-> next cross-consistency pass reconciles them.
+> **Status: current, 2026-07-12.** This bible's faction section (§3) and all
+> faction-dependent naming and visual-fiction content were rewritten to match
+> `00-vision.md`'s restored three-faction Linux/Mac/PC premise, per director
+> call (`notes/faction-revert-brief.md`). Everything that rewrite didn't
+> touch — the Spindle/Claim setting, Drift/slush canon, the body archetypes,
+> the bounded-board and no-body-moving guardrails — carries over unchanged.
+> Cross-references to `02`/`03`/`04` use their own current section numbers
+> where those docs have landed matching updates; expect drift until the next
+> cross-consistency pass reconciles them.
 
 ## 0. How to use this bible
 
@@ -38,7 +37,7 @@ each pillar of the world is load-bearing for something a player sees or does.
 
 ---
 
-## PART 1 — VISION
+## PART 1 — CANON
 
 ### 1. The world
 
@@ -250,15 +249,14 @@ outfit, including two players picking the same one in a mirror match
 survive being duplicated and recolored — silhouette, material, and motion,
 never ownership hue (§4.3).
 
-**Three powers, all shipping in First Playable**, spaced across as wide a
-personality gamut as three sides can hold so each reads instantly, even at a
-handful of pixels: **The Collective**, **Hegemony Corp**, and **The Dominion**
-— three answers to the same question ("how do you build and crew a fleet to
-take a Claim?") drawn from a joke as old as computing itself. There is no
-fourth outfit and no deferred faction; the prior Longview Syndicate concept is
-retired outright (`notes/faction-revert-brief.md`).
+**Three powers**, spaced across as wide a personality gamut as three sides can
+hold so each reads instantly, even at a handful of pixels: **The Collective**,
+**Hegemony Corp**, and **The Dominion** — three answers to the same question
+("how do you build and crew a fleet to take a Claim?") drawn from a joke as
+old as computing itself. There is no fourth outfit; the prior Longview
+Syndicate concept is retired outright (`notes/faction-revert-brief.md`).
 
-#### 3.2 The Collective — the open-source swarm *(ships in First Playable)*
+#### 3.2 The Collective — the open-source swarm
 
 Communal, adaptive, unbothered by ownership. The Collective isn't a company or
 a crew — it's a *practice*: anyone with the plans and enough scrap can build a
@@ -289,7 +287,7 @@ nerdy, distro-flavored — but shipped copy must use **invented parody names**,
 never real distro trademarks (§4.2). "Is this hull named after a real project"
 is a standing check on any Collective flavor text before it ships.
 
-#### 3.3 Hegemony Corp — the premium integration *(ships in First Playable)*
+#### 3.3 Hegemony Corp — the premium integration
 
 Proud, proprietary, and allergic to a loose bolt. Hegemony Corp doesn't build a
 fleet, it *launches a product line* — once, perfectly, rather than iterate in
@@ -313,7 +311,7 @@ Hegemony's linguistic skin (§4.2) is corporate product-naming: clean,
 singular, capitalized nouns presented like trademarks. "Hegemony doesn't need
 a slogan. Hegemony *is* the slogan."
 
-#### 3.4 The Dominion — the overclocked brute force *(ships in First Playable)*
+#### 3.4 The Dominion — the overclocked brute force
 
 Brash, maximalist, and constitutionally unable to leave a part under-rated.
 The Dominion runs whatever hardware it could scavenge, buy, or bolt together
@@ -423,10 +421,9 @@ before it ships.
 Gameplay (`02`) owns the stable, faction-agnostic *role*; this bible owns the
 *flavor name* each outfit gives that role. One role = one gameplay concept,
 worn by up to **three** faction-flavored names (down from four — the Longview
-row is retired, not merely deferred). The table below maps the **First
-Playable role list gameplay locked** (`02 §8`: home base, outpost, extractor,
-refinery, depot, tanker, strike craft, lance craft, sensor picket) into each
-faction's linguistic skin. Note the flavor names deliberately avoid gameplay's
+row is retired). The table below maps the **role list gameplay locked** (`02
+§8`: home base, outpost, extractor, refinery, depot, tanker, strike craft,
+lance craft, sensor picket) into each faction's linguistic skin. Note the flavor names deliberately avoid gameplay's
 functional words — the energy unit's *role* is "lance craft," so no faction's
 flavor name is "Lance."
 
@@ -452,7 +449,7 @@ Collective *modular ship construction* → **compiling a hull**; Hegemony Corp
 
 #### 4.3 Visual-fiction rules
 
-The identity split is a **hard constraint** (agreed loremaster ↔ ux, Phase 1;
+The identity split is a **hard constraint** (agreed loremaster ↔ ux;
 `00-vision` Factions; `04 §8`) and survives the revert unchanged:
 
 - **Faction = silhouette + material treatment + motion signature.** This is the
@@ -494,7 +491,7 @@ single instant. Hegemony Corp's achromatic hull clears all 8 by construction —
 no open issue there.
 
 **Motion signature is a three-way shared spec** (loremaster + gameplay + ux,
-locked Phase 1; `04` OQ7 — reopened by the revert, §7.6). Motion is the most
+long agreed; `04` OQ7 — reopened by the revert, §7.6). Motion is the most
 legible identity carrier on a moving board — the eye reads velocity and burn
 cadence even at ~3 px — so a faction's movement profile must serve fiction
 (this bible), doctrine (`02 §5`), and legibility (`04 §4`) at once:
@@ -567,13 +564,14 @@ exactly the register "The Claim" is written in — bounded, in the end, by the t
 
 ---
 
-## PART 2 — FIRST PLAYABLE (lore MVP cut)
+## PART 2 — SCOPE & DEPTH
 
-The First Playable proves the core loop with the minimum fiction required to make
-it read as a coherent *place*, not a physics sandbox. Lore's bar is small and
-concrete (§6.3); everything past it is Vision.
+The bar for lore is small and concrete (§6.3): the fiction has to make a Claim
+read as a coherent *place*, not a physics sandbox. What follows is what's
+currently specified versus what hasn't been written yet — not a staged cut,
+just where the writing effort has and hasn't gone so far.
 
-### 6.1 What ships
+### 6.1 What's specified
 
 - **Three factions, fully identified and finally named:** **The Collective**,
   **Hegemony Corp**, and **The Dominion** — each with its silhouette, material,
@@ -592,20 +590,21 @@ concrete (§6.3); everything past it is Vision.
   phosphor-green terminal-glow and the Dominion's cycling multicolor rig —
   cleared against the revert's owner-hue set with ux (§7.6).
 
-### 6.2 What is deferred to Vision
+### 6.2 Not yet detailed
 
-- Deep **Spindle history and timeline** (§7.5) — the MVP needs a place, not an
-  epic.
+- Deep **Spindle history and timeline** (§7.5) — the design needs a place, not
+  an epic, so this stays implied until a body, an outfit, or a mechanic
+  actually needs more.
 - Extended **codex, unit barks, and secondary flavor**; the full multi-faction
   naming roster beyond the shipped roles.
 - Any **FFA-specific "shifting loyalties" framing** beyond a one-line stance
   (§5.1, §7.7).
 
-### 6.3 First Playable acceptance for lore
+### 6.3 Acceptance bar for lore
 
 The bar, stated so it can be tested: **a new player can tell the three factions
 apart by look, motion, and name, and can say in one sentence why everyone is
-fighting.** That is the whole of what lore owes the MVP. Concretely:
+fighting.** That is the whole of what lore owes the design right now. Concretely:
 
 - Shown three ships at icon scale (no color, no labels), a new player can name
   which outfit each belongs to from silhouette + motion alone (§4.3).
@@ -613,7 +612,7 @@ fighting.** That is the whole of what lore owes the MVP. Concretely:
   outfit's personality and state the stakes ("there's a strike, nobody owns it,
   everybody wants it").
 
-Nothing more is required of lore for First Playable.
+Nothing more is required of lore right now.
 
 ---
 
@@ -632,7 +631,7 @@ Explicit and owned; nothing vague hides in the prose above.
   §4.2: The Collective, Hegemony Corp, The Dominion. Supersedes the Trammel
   Guild / Grubstake Haulage / the Lambent / the Longview Syndicate model
   entirely, per `notes/faction-revert-brief.md`. Propagation into `02`/`03`/`04`
-  is each author's parallel Phase-2 revert work; cross-doc section numbers this
+  is each author's parallel revert work; cross-doc section numbers this
   bible cites (e.g. `02 §5.x`) may drift until those passes land and get
   reconciled at the next cross-consistency pass.
 
@@ -652,9 +651,9 @@ Explicit and owned; nothing vague hides in the prose above.
   `03 §3.4` (stability validator). No remaining conflict; no digging shifts a body.
 
 - **7.5 — History depth.** *(Open, low priority.)* How much backstory to canonize
-  vs. leave implied. First Playable needs a place, not an epic (§6.2); the current
+  vs. leave implied. The design needs a place, not an epic (§6.2); the current
   stance is to canonize only what a body, an outfit, or a mechanic needs, and
-  leave the Spindle's deeper history implied. Revisit for Vision.
+  leave the Spindle's deeper history implied. Revisit if that stops being enough.
 
 - **7.6 — Emission-signature clearance.** *(Resolved with ux, revert
   2026-07-12.)* Two factions now carry a fixed emission signature instead of
@@ -678,7 +677,7 @@ Explicit and owned; nothing vague hides in the prose above.
   bible owns the *flavor* name and per-faction linguistic skin layered on top
   (§4.2). One role = one gameplay concept with up to **three** faction-flavored
   names (down from four — the process, not just the Longview row, survives the
-  revert). The First Playable role list (`02 §8`: home base, outpost,
+  revert). The role list (`02 §8`: home base, outpost,
   extractor, refinery, depot, tanker, strike craft, lance craft, sensor
   picket) is now fully re-skinned for the three restored factions in the §4.2
   table. Checked against gameplay's parallel `02` revert: strike craft and

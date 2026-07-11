@@ -1,15 +1,15 @@
 # 03 — Technical Architecture
 
-> **Status:** Revised for the 2026-07-12 three-faction revert (see
-> `notes/faction-revert-brief.md`) and re-conforms to `00-vision.md` (Gate 1
-> re-approval pending) and the decision log in `decisions.md`. This revision
-> retires the four-faction (Trammel/Grubstake/Lambent/Longview) references
-> below and adds two owned mandates: the **unit-ceiling spike** (§5.1) and the
-> **modular-ship-construction data model** (§4.2). Structured per the document
-> contract: **Part 1 — Vision** (full technical design), **Part 2 — First
-> Playable** (the MVP cut), **Part 3 — Open Questions**. Cross-references to
-> sibling docs are by section: gameplay `02-gameplay-design.md`, ux
-> `04-ux-design.md`, lore `01-lore-bible.md`.
+> **Status:** Living document, last revised 2026-07-12 for the three-faction
+> revert (see `notes/faction-revert-brief.md`); conforms to `00-vision.md` and
+> the decision log in `decisions.md`. This revision retires the four-faction
+> (Trammel/Grubstake/Lambent/Longview) references below and adds two owned
+> mandates: the **unit-ceiling spike** (§5.1) and the **modular-ship-construction
+> data model** (§4.2). The design is described as one continuous whole, iterated
+> on until it's right — not a staged plan: §1–12 are the full technical design,
+> §13 lists known gaps and deferred capabilities, §14 the top implementation
+> risks, §15 open questions. Cross-references to sibling docs are by section:
+> gameplay `02-gameplay-design.md`, ux `04-ux-design.md`, lore `01-lore-bible.md`.
 
 ## How to read this document
 
@@ -21,15 +21,15 @@ ceiling**, and **network bandwidth at 8 players** — and they are named whereve
 they bind. The ceiling is no longer a fixed number we can just cite: the
 2026-07-12 revert to legacy's three literal faction doctrines (Collective
 swarm / Hegemony few / Dominion heavies) re-opened it, under the mandate
-*"swarms must feel overwhelming."* **Architect owns the resulting Phase-2 spike
-(§5.1)** to find the highest netcode-survivable count and decide uniform vs.
-per-faction; the baseline numbers used elsewhere in this document (~50–60/player,
-~600 total) are the **prior provisional planning figures**, kept where the math
-is illustrative, and explicitly superseded by the spike's output. Where the
+*"swarms must feel overwhelming."* **An architect-owned spike (§5.1)** finds
+the highest netcode-survivable count and decides uniform vs. per-faction; the
+baseline numbers used elsewhere in this document (~50–60/player, ~600 total)
+are the **prior provisional planning figures**, kept where the math is
+illustrative, and explicitly superseded by the spike's output. Where the
 design owes another document a number or takes one from it, the dependency is
 called out inline rather than buried; the honest feasibility calls (what we are
-*not* sure of yet, and which spike settles it) are collected in Part 3 and
-cross-referenced from the sections they gate.
+*not* sure of yet, and which spike settles it) are collected in §15 (open
+questions) and cross-referenced from the sections they gate.
 
 The recurring engineering theme is that **motion in this game is
 reconstructable, not streamed.** Units coast on deterministic rails between
@@ -42,8 +42,6 @@ rather than assuming: reconstructable motion is cheap per unit, so the ceiling
 is a genuine open question, not a foregone one.
 
 ---
-
-# Part 1 — Vision (full technical design)
 
 ## 1. Scope, non-goals, and the driving constraints
 
@@ -84,7 +82,7 @@ Non-negotiable, restated so the doc is self-contained:
 
 ### 1.2 The mutual-gravity decision and what it costs us
 
-At Gate 1 the creative director overrode the architect+gameplay joint
+The creative director overrode the architect+gameplay joint
 recommendation of fixed Keplerian rails and chose **mutually-gravitating
 primaries** (`00-vision.md` §Physics; `decisions.md` 2026-07-11 Physics),
 accepting the costs for the sake of emergent primary-body drama. This document
@@ -105,8 +103,8 @@ owns the resulting bills and pays each in a named section:
   Resolved by keyframe freshness and a bounded preview horizon (§3.6, §7.4, and
   Open Question #1).
 - **Lagrange staging** — L-points now move continuously under perturbation, so
-  metastable parking is no longer assumable. Demoted to Vision-tier, gated on a
-  spike (§3.7, §12).
+  metastable parking is no longer assumable. Downgraded to a spike-gated
+  feature (§3.7, §12).
 
 The crucial reframe that makes all of this affordable: **mutual gravity here is
 not chaos.** We tune to a bounded, hierarchical regime (well-separated,
@@ -304,7 +302,7 @@ reliable enough to run live within join budget, live generation becomes a later
 optimization; we do not depend on it. This keeps match-start cheap and stability
 *guaranteed*, not hoped for.
 
-**First Playable map class — the N-fold rotational-symmetry generator** (agreed
+**The committed map class — the N-fold rotational-symmetry generator** (agreed
 with gameplay `02` §6.2–6.3). The full massive-body layout has **cyclic C_N
 symmetry by player count**: the N home slots are exact rotational images of one
 another, so they are dynamically equivalent at t=0 *and stay equivalent as the
@@ -323,7 +321,7 @@ layout). This section is the spec gameplay `02` §6.3 cites for
 fairness-under-drift.
 
 The **validated-bounded *asymmetric* generator** (variety/casual maps that are
-stable but not symmetric) is Vision-tier and lower priority — it relies on the
+stable but not symmetric) is lower priority — it relies on the
 same validator but drops the symmetry check, so starting fairness then leans
 entirely on gameplay's force-concentration throttling (`02` §6.4) rather than on
 geometry. Do not build it until the symmetric generator is solid.
@@ -348,7 +346,8 @@ cannot burn and is a drifting particle on a fixed arc. **Fuel-as-cargo**
 events**: when a tanker/depot and a receiver are co-located within a threshold,
 a transfer event moves fuel between their budgets. The transfer is an event on
 the same sparse channel as burns; the mechanical detail (rates, depot capacity,
-the First Playable "depots without full tanker micro" cut) is gameplay's.
+and whether full tanker micro is part of the design or intentionally simplified
+to depots-only) is gameplay's to specify (§15 flags this as still open).
 
 ### 3.6 Trajectory prediction and queries (evaluate vs. solve)
 
@@ -399,18 +398,18 @@ This is an **owned prototype spike** (§12). Outcomes:
 
 - **Pass** — a parked unit holds L4/L5 within a "parked" tolerance over match
   length with negligible station-keeping → Lagrange fortresses graduate cleanly
-  and gameplay's §2.8 mechanic ships to Vision.
+  and gameplay's §2.8 mechanic is included in the design as specified.
 - **Partial** — it drifts, but a measured station-keeping delta-v/min holds it →
   the **"Lagrange fortress that slowly bleeds delta-v"** fallback (gameplay
   §2.8), and the spike reports the bleed rate so gameplay can cost it.
 - **Fail** — unstable even with heavy station-keeping → Lagrange parking is cut
-  from Vision; general orbital positioning (high/low orbit, transient staging,
-  gravity assists) carries the game regardless.
+  from the design; general orbital positioning (high/low orbit, transient
+  staging, gravity assists) carries the game regardless.
 
-Lagrange staging is Vision-tier and gated on this spike; First Playable depends
-on none of it. Any faction's Lagrange-fortress flavor (gameplay `02` §2.8,
-faction TBD post-revert) is explicitly a grace note, not a faction identity,
-for the same reason.
+Lagrange staging is conditional on this spike's outcome; the rest of the
+design does not depend on it. Any faction's Lagrange-fortress flavor (gameplay
+`02` §2.8, faction TBD post-revert) is explicitly a grace note, not a faction
+identity, for the same reason.
 
 ## 4. Entity and data model
 
@@ -571,16 +570,16 @@ Combat is **server-authoritative**: the server owns target selection and hit
 resolution and is the sole source of damage outcomes. Kinetic damage scales with
 **closing velocity**, which is free to compute because both particles' velocities
 are already in state (the relative-velocity dot product at impact). Energy
-weapons are hitscan along a line-of-sight test; missiles (Vision-tier) are guided
-particles with their own fuel. Target acquisition is **O(units²)** in the naive
-form — every unit considering every candidate — which is comfortable at the
-Hegemony/Dominion-scale baseline and is the **first thing that would need
-spatial partitioning** once counts run at the Collective's higher provisional
-cap (§5.1, §8). We do not build the partitioning for First Playable by
-default (§Part 2 deferrals); §5.1's spike decides whether it must be pulled
+weapons are hitscan along a line-of-sight test; missiles (a future weapon
+class, not yet specified) are guided particles with their own fuel. Target
+acquisition is **O(units²)** in the naive form — every unit considering every
+candidate — which is comfortable at the Hegemony/Dominion-scale baseline and
+is the **first thing that would need spatial partitioning** once counts run
+at the Collective's higher provisional cap (§5.1, §8). We do not build the
+partitioning by default (§13); §5.1's spike decides whether it must be pulled
 forward for the Collective specifically.
 
-### 5.1 The unit-count ceiling — Phase-2 spike (re-opened 2026-07-12)
+### 5.1 The unit-count ceiling — an architect-owned spike (reopened 2026-07-12)
 
 **Mandate (revert brief):** the prior "~50–60/player, ≤~600 total, a design
 invariant" stance is retired — Vision now calls it "architect-spiked, no
@@ -633,7 +632,7 @@ re-derived against, replacing the old flat ~600.
 
 | Faction | Doctrine driver | Provisional per-player cap | Rationale |
 | --- | --- | --- | --- |
-| **The Collective** | swarm must feel overwhelming | **~120–200** | High end set by "overwhelming"; the binding cost at this end is targeting/fog (items 1–2), which is why FP likely lands nearer 120 (naive O(N²), no partitioning, §8) with room to grow toward 200 only if spatial partitioning (§8, currently FP-deferred) is pulled forward specifically to serve this faction. |
+| **The Collective** | swarm must feel overwhelming | **~120–200** | High end set by "overwhelming"; the binding cost at this end is targeting/fog (items 1–2), which is why the design likely lands nearer 120 (naive O(N²), no partitioning, §8) with room to grow toward 200 only if spatial partitioning (§8, not built by default) is pulled forward specifically to serve this faction. |
 | **The Dominion** | heavy, few-dozen overclocking tanks | **~40–60** | Close to the old flat baseline — this faction was never the reason the ceiling reopened. |
 | **Hegemony Corp** | deliberately small elite roster | **~15–25** | Bounded from *below* by playability (an elite roster that's too small stops being a strategic army), not from above by cost — this faction is nowhere near any technical ceiling. |
 
@@ -771,9 +770,9 @@ ceiling, and bandwidth will still not be the wall.
 **The levers, owned by gameplay.** Flight-time cap and per-mount fire density are
 the two knobs that relieve all three costs at once; capping them caps concurrency
 directly, which is why lifetime is the master lever. Energy weapons being
-**hitscan produce zero projectile particles**, so gameplay's First Playable
-kinetic+energy weapon pair already halves the FP projectile load for free
-(gameplay `02` Part II). Projectiles render as a distinct lightweight visual
+**hitscan produce zero projectile particles**, so gameplay's currently
+specified kinetic+energy weapon pair already halves the projectile load for
+free (gameplay `02`). Projectiles render as a distinct lightweight visual
 class — small, no label, no click target (ux `04` §8) — so they never compete
 with units for targeting.
 
@@ -848,7 +847,7 @@ stealth/jamming verb; Longview is retired with the four-faction model, and
 none of the three restored factions (Collective / Hegemony / Dominion) currently
 carry a stealth signature verb. The capability below is kept as a
 forward-compatibility property of the architecture, not a commitment tied to
-any faction or First Playable deferral.
+any faction.
 
 The visibility system is designed so a unit **could later be withheld or
 degraded per-client**, if any future mechanic needs it. Because the server
@@ -861,7 +860,7 @@ in without a visible "pop" that leaks information about *when* it decloaked.
 That would be real netcode-trust work — **not architecturally precluded**, the
 interest-management join/leave path (§7.3) is the same machinery it would
 reuse — but nothing in the current three-faction model requires it, so it is
-not built and not on the First Playable risk register.
+not built and not on the current risk register (§14).
 
 ## 7. Netcode and networking
 
@@ -1065,9 +1064,9 @@ is the whole justification for the rebuild.
 
 **WebSocket is the baseline** — reliable, ordered, universally available in
 browsers, and adequate for burn-events, keyframes, and body-state (all of which
-we *want* reliable). It is the First Playable substrate. The **reliability split**
-follows the event-reconstruction model (§7.4/§7.5), and it is deliberately
-lopsided toward reliable:
+we *want* reliable). It is the transport substrate we build against. The
+**reliability split** follows the event-reconstruction model (§7.4/§7.5), and
+it is deliberately lopsided toward reliable:
 
 - **Reliable (must not drop):** burn-events, fire-events, fuel transfers, and
   body-state keyframes. These are *state-defining* — a lost burn-event leaves the
@@ -1116,10 +1115,9 @@ the baseline sits under it deliberately. The **dominant cost is O(N²)
 targeting**, and post-revert **N now does rise for the Collective by design**
 (§5.1) — this is exactly why targeting is the **first and only** system this
 document expects will need spatial partitioning (a uniform grid or similar),
-and why §5.1's spike explicitly asks whether it must be pulled forward into
-First Playable to serve that faction, rather than assuming it stays deferred
-(§Part 2). Fog is the second cost to watch at a raised N. Everything else is
-comfortably linear.
+and why §5.1's spike explicitly asks whether it must be built to serve that
+faction, rather than assuming it's unnecessary by default (§13). Fog is the
+second cost to watch at a raised N. Everything else is comfortably linear.
 
 ### 8.1 Memory and allocation
 
@@ -1252,6 +1250,15 @@ is gone (or fuel-stranded and destroyed) the player **transitions to spectator.*
 No special-case simulation is needed — elimination is a flag on production, not a
 change to physics.
 
+**Player count — infrastructure vs. balance validation (reconciled with
+gameplay `02`).** The engine supports up to 8 players in any composition
+**and is exercised at 8**, because the load-bearing technical risks —
+bandwidth under fog-culling, per-player visibility cost, the unit-count
+ceiling — only de-risk at full scale; a netcode that only ever ran at 1v1 is
+unproven exactly where it is most likely to break. Separately, *balance/design
+validation* sequences upward from 1v1 and small symmetric formats. One truth
+for an implementer: **build and test for 8; tune from small.**
+
 ### 10.1 Reconnection and spectators
 
 **Reconnection** issues a **full keyframe of the reconnecting player's current
@@ -1263,11 +1270,12 @@ connection doesn't equal elimination.
 **Spectators** raise a bandwidth question, not a simulation one: a
 **full-board** spectator view is the most expensive client on the server
 (nothing is fog-culled for it), and the spectator pool **grows as players are
-eliminated** (`00-vision.md` §Elimination; ux `04` §12). First Playable policy is
-therefore the cheaper default — **eliminated players spectate their former team's
-fog-limited view** (or a delayed/pooled full-board feed if we can afford it),
-with full-board live spectating as a Vision-tier feature whose bandwidth cost is
-budgeted explicitly. (See Open Question: spectator visibility policy.)
+eliminated** (`00-vision.md` §Elimination; ux `04` §12). The default is
+therefore the cheaper option — **eliminated players spectate their former
+team's fog-limited view** (or a delayed/pooled full-board feed if we can
+afford it); full-board live spectating remains a costed upgrade whose
+bandwidth must be budgeted explicitly before it's enabled. (See §15: spectator
+visibility policy.)
 
 ## 11. Authority and anti-cheat
 
@@ -1297,8 +1305,8 @@ Standing tooling:
 - **Headless sim harness** — the sim with no renderer, for the validator, the
   spikes, and load tests at 8-player scale.
 
-Committed pre-production / early-prototype **spikes** (each gates something and
-is cross-referenced from Part 3):
+Committed early-prototype **spikes** (each gates something and is
+cross-referenced from §15):
 
 - **L4/L5 stability spike (§3.7).** *Question:* under our tuned mass ratios plus
   multi-planet perturbation, can a massless unit hold L4/L5 within a "parked"
@@ -1333,67 +1341,33 @@ is cross-referenced from Part 3):
 
 ---
 
-# Part 2 — First Playable (the MVP cut)
+## 13. Known gaps and deferred capabilities
 
-The smallest build that proves the core loop end-to-end for real players, with
-every deferral marked. (Sections are numbered **FP.n** to avoid colliding with
-Part 1's §2.x; sibling docs citing "architecture doc §2.1 in-scope" mean **FP.1**
-after this renumber.)
+Things not currently built, each for a stated reason — folded into the design
+as conditional/future items, not staged behind a milestone:
 
-## FP.1 In scope
+- **Sensor-denial / stealth netcode** including decloak reconciliation (§6.3)
+  — a supported capability, not built; no faction currently requires it
+  post-revert.
+- **Lagrange metastable parking** — conditional on the L4/L5 spike's outcome
+  (§3.7).
+- **Spatial partitioning** for targeting/visibility — not built by default,
+  comfortable at the Hegemony/Dominion baseline (§8); **built specifically for
+  the Collective** if the unit-ceiling spike (§5.1) shows naive O(N²)
+  targeting caps the swarm below the "overwhelming" bar — a decision the
+  spike's output triggers.
+- **WebTransport / WebRTC** substrate — adopted only if WebSocket proves
+  insufficient under load (§7.6).
+- **Advanced reconciliation smoothing** beyond the working smooth/snap
+  baseline (§7.4) — an open refinement, not yet specified.
+- **Full-board live spectating** (§10.1) — a costed upgrade beyond the
+  fog-limited default; not built until its bandwidth is budgeted.
+- **The validated asymmetric map generator** (§3.4) — lower priority than the
+  symmetric generator; not built until that one is solid.
+- **Missiles + point defense** — a future weapon class alongside the current
+  kinetic/energy pair, not yet specified (arrives together, gameplay `02`).
 
-- **Simulation:** authoritative mutual-gravity board with the canonical-board +
-  full-body-keyframe model (§3.3); fixed-timestep sub-stepped integrator (§3.2);
-  the offline-validated **C_N symmetric map class** for player counts 2–8
-  (§3.4); discrete impulse burns, coast-on-rails, delta-v/fuel budgets (§3.5).
-- **Factions as data:** all **3** restored factions ship in First Playable —
-  the Collective, Hegemony Corp, the Dominion — Hegemony/Dominion via doctrine
-  dial + signature verb with no engine branches (§4.1); the Collective via the
-  build-time module-composition model (§4.2). Per-faction unit-count caps use
-  the provisional envelope (§5.1) until the spike confirms the Collective's
-  high end; values in gameplay `02`.
-- **Netcode:** burn-events + unit keyframes + full body-state sync + fire-events;
-  **fog-culled interest management**; binary quantized encoding; **WebSocket**
-  substrate (§7).
-- **Fog:** per-player sensor + body-occlusion visibility, the extraction pulse as
-  a visibility event (§6).
-- **Combat:** kinetic (closing-velocity ballistics, fire-event projectiles) +
-  energy (hitscan, zero projectile particles) — the pair gameplay `02` Part II
-  ships; projectile lifetime/fire-density caps under the co-derived budget
-  (§5.2).
-- **Fuel-as-cargo:** at gameplay's reduced cut — **forward depots + shipped
-  propellant, without full tanker micro** (gameplay `02` §3.4 / Part II).
-- **Lifecycle:** elimination with remnant fleets, reconnection, spectator at the
-  cheaper fog-limited policy (§10).
-
-**Player count — infrastructure vs. balance validation (reconciled with gameplay
-`02` Part II).** First Playable's *engine* supports up to 8 players in any
-composition **and is exercised at 8**, because the load-bearing technical risks —
-bandwidth under fog-culling, per-player visibility cost, the unit-count ceiling —
-only de-risk at full scale; a netcode that only ever ran at 1v1 is unproven
-exactly where it is most likely to break. Separately, *balance/design
-validation* sequences upward from 1v1 and small symmetric formats before full-8
-play is tuning-guaranteed. One truth for an implementer: **build and test for 8;
-tune from small.**
-
-## FP.2 Deferred to post-MVP / Vision
-
-- **Sensor-denial / stealth netcode** including decloak reconciliation (§6.3) —
-  capability only; no faction currently requires it post-revert.
-- **Lagrange metastable parking** (pending the spike, §3.7).
-- **Spatial partitioning** for targeting/visibility — unneeded at the
-  Hegemony/Dominion baseline (§8); **may be pulled forward for the Collective
-  specifically** if the unit-ceiling spike (§5.1) shows naive O(N²) targeting
-  caps the swarm below the "overwhelming" bar — a decision the spike's output
-  triggers, not a default assumption.
-- **WebTransport / WebRTC** substrate — only if WebSocket proves insufficient at
-  load (§7.6).
-- **Advanced reconciliation smoothing** beyond the working smooth/snap baseline
-  (§7.4); **full-board live spectating** (§10.1); the **validated asymmetric map
-  generator** (§3.4); **missiles + point defense** (arrive together, gameplay
-  `02`).
-
-## FP.3 First Playable risk register
+## 14. Top implementation risks
 
 The load-bearing risks whose failure would force a redesign, each mapped to a
 spike or early vertical slice:
@@ -1411,17 +1385,15 @@ spike or early vertical slice:
 4. **Unit-ceiling for the Collective** — does the swarm faction's per-player
    count land high enough to read as "overwhelming" without breaking the
    targeting/fog/bandwidth budget, and does it need spatial partitioning
-   pulled forward to get there? This is First-Playable-load-bearing because
-   all three factions ship in FP — if the Collective can't hit a distinct
-   count, its core identity doesn't land at launch, not just at Vision-tier. →
-   §5.1; unit-ceiling spike (§12).
+   pulled forward to get there? This matters for the whole design, not a later
+   slice — all three factions are part of it now, and if the Collective can't
+   hit a distinct count, its core identity doesn't land. → §5.1; unit-ceiling
+   spike (§12).
 
-A secondary (Vision-gating, not FP-breaking) risk is **L4/L5 parking
-feasibility** — it changes a Vision mechanic, not the First Playable core (§3.7).
+A secondary, lower-severity risk is **L4/L5 parking feasibility** — it changes
+one specific mechanic (§3.7), not the core design.
 
----
-
-# Part 3 — Open Questions
+## 15. Open questions
 
 Explicit, nothing hidden in prose. Each is owned and, where it blocks another
 doc, cross-referenced.
@@ -1449,7 +1421,12 @@ doc, cross-referenced.
   many simultaneous games — a deployment concern, distinct from single-match
   cost.
 - **L4/L5 stability (§3.7).** The spike outcome and whether Lagrange fortresses
-  graduate from Vision-tier. Blocks the gameplay `02` §2.8 positioning mechanic.
+  are included in the design. Blocks the gameplay `02` §2.8 positioning mechanic.
+- **Fuel-as-cargo scope (§3.5).** Whether full tanker micro is part of the
+  design or intentionally simplified to depots-only propellant shipping is
+  gameplay's call (`02` §3.4) — flagged here because it was previously
+  resolved as a milestone cut, and removing that framing surfaces it as a
+  still-open scope decision, not a settled one.
 - **[NEW, OPEN — architect-owned] Unit-ceiling spike (§5.1).** Re-opened
   2026-07-12: highest netcode-survivable count under mutual gravity + this
   netcode model, and whether caps are per-faction or uniform. Provisional
@@ -1476,5 +1453,5 @@ doc, cross-referenced.
   no Jacobi/effective potential exists under mutual gravity (no rotating frame);
   continuous shader-computed refresh. ux specs the visual to this contract.
 - **Spectator visibility policy (§10.1).** Full-board vs. fog-limited, and its
-  bandwidth cost as the eliminated-player pool grows. First Playable ships the
-  cheaper fog-limited default.
+  bandwidth cost as the eliminated-player pool grows. The default is the
+  cheaper fog-limited option; full-board remains a costed upgrade.
