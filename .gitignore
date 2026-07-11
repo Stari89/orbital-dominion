@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Claude Code local state (agents/ and settings.json stay tracked)
+.claude/settings.local.json
+.claude/worktrees/
+
+# Superpowers session working files
+.superpowers/
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
