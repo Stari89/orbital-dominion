@@ -49,7 +49,7 @@ Two rules govern every later decision:
   (`00-vision.md` §Scope) is no longer a fixed uniform number: architect `03`
   §5.1's Phase-2 spike has landed a **provisional per-faction envelope** — the
   Collective ~120–200/player, the Dominion ~40–60/player, Hegemony Corp
-  ~15–25/player, with an 8-player all-Collective mirror (~1,600 total) as the
+  ~15–25/player, with an 8-player all-Collective mirror (~1,600 units) as the
   match-wide stress case — and only the Collective's exact top end awaits the
   headless-harness sweep. Selective path display, fleet abstraction, and
   aggregate-and-exception signaling are all here because a hard-real-time board
@@ -512,7 +512,7 @@ factions don't have, both handed to ux by the revert brief.
 **Swarm-scale legibility.** The Collective is the faction expected to field the
 most units at once — architect `03` §5.1's provisional envelope puts it at
 **~120–200/player** against the Dominion's ~40–60 and Hegemony Corp's ~15–25,
-with an 8-player Collective mirror (~1,600 total) as the match-wide stress case
+with an 8-player Collective mirror (~1,600 units) as the match-wide stress case
 — which makes it the stress case for every mechanism §2 and §11 already specify:
 
 - **Fleet abstraction (§2) is the load-bearing answer, not a new one.** A
@@ -676,9 +676,11 @@ re-confirms the ratio, only the Collective's raw input N differs):
   *firing* units below the raw roster count).
 - **Bandwidth (architect `03` §5.2)** does not bind here: kinetic rounds are
   fire-events, not per-tick streamed state, so a short flight-time cap keeps them
-  cheap on the wire even at the new match-wide worst case (~1,600 total for an
-  8-player Collective mirror) — architect's own confirmation that ~100
-  concurrent rounds in one fog-overlapped zone costs ~0.5 KB/s per observing
+  cheap on the wire even at the new match-wide worst case (~1,600 units for an
+  8-player Collective mirror; architect `03` §5.1's particle-store total for
+  this scenario, including projectile headroom, is ~1,800–2,000) — architect's
+  own confirmation that ~100 concurrent rounds in one fog-overlapped zone costs
+  ~0.5 KB/s per observing
   client, negligible against the ~5–15 KB/s per-client budget.
 
 **Design commitment:** the ~150-icon rendering ceiling does not move; only the

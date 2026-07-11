@@ -345,11 +345,17 @@ ship fixed, powerful integrated loadouts (§5.4); the Dominion's overclock verb
 (§5.5) burst-boosts whatever family a unit already carries, favoring kinetic
 in practice since closing-velocity damage compounds with a burst.
 
-**4.2 Projectiles as particles and the projectile budget (resolved — local
-density cap, co-derived with architect `03` §5.2 and ux `04` §11).** Projectiles
-are sim particles sharing the **≤~600 total live particle ceiling** with units
-(architecture doc §4, §5.1), so they carry **lifetime and fire-density caps**.
-Three facts fix the budget:
+**4.2 Projectiles as particles and the projectile budget (local density cap,
+co-derived with architect `03` §5.2 and ux `04` §11; total-particle ceiling
+now owned outright by architect).** Projectiles are sim particles sharing a
+**match-wide live-particle store with units** (architecture doc §4, §5.1), so
+they carry **lifetime and fire-density caps**. **The prior ≤~600 total ceiling
+is retired outright**, not merely stale: architect `03` §5.1 now scales the
+store to the match-wide worst case rather than a fixed cap — provisionally
+**~1,800–2,000 total particles** (8 × ~200 Collective units + projectile
+headroom). That figure is architect's, sourced from `03` §5.1; this document
+does not assert its own total. Three facts still fix gameplay's part of the
+budget:
 
 - **Bandwidth is not the binding constraint** (architect `03` §5.2). A kinetic
   round is a **fire-event, not streamed state**: it costs one spawn-event
@@ -362,44 +368,41 @@ Three facts fix the budget:
   zone sits in all 8 players' fog at once, negligible against the ~5–15 KB/s
   per-client budget. **4 s / 0.4 Hz is locked, not proposed** (architect `03`
   §5.2).
-- **Global perf headroom is the outer bound, ~200 projectiles** (architect
-  `03` §5.1), derived against the **prior uniform ~50–60 ceiling**. That
-  ceiling is retired (§5.1, `00-vision` §Scope) — with three asymmetric
-  per-faction budgets pending architect's Phase-2 spike, the worst-case-units
-  figure (previously 8 × ~50 = 400) is **stale and marked for re-derivation**
-  once the spike returns per-faction numbers. Architect `03` §5.1 is itself
-  mid-resolution on whether ≤600 is a fixed match-wide ceiling or a
-  worst-case-scenario baseline (a Collective-heavy 8-player mirror trends
-  toward ~1,600 per ux `04`'s working number) — this document does not assert
-  which; it inherits whatever architect locks. Directional read regardless of
-  that outcome: total live units almost certainly rises for a swarm-heavy
-  match over the old ~400 estimate, tightening the projectile side of whatever
-  total is set.
-- **The binding limit is ux's peak-local-legibility number** (ux `04` §11, OQ2),
-  in the single most-contested interest zone where sim cost, per-client traffic,
-  and icon density all peak. ux's locked line: **~150 total concurrent icons per
-  contested tactical region = ≤~50 clickable unit icons + ~100 visible kinetic
-  rounds**, above which fleet-abstraction (§4.4) collapses units into sub-fleet
-  markers. This line was tuned against the old uniform roster; it is the number
-  most exposed to the Collective's high-count swarm budget (§5.3) reaching a
-  contested zone faster than ~50 units, and is flagged for ux/gameplay joint
-  recheck once architect's spike lands.
+- **The match-wide total is architect's to size, not gameplay's** (`03` §5.1,
+  provisionally ~1,800–2,000 per above). Per-faction unit-count budgets
+  (Collective high-count, Hegemony Corp low-count, Dominion mid-count, §5.1)
+  still defer to architect's Phase-2 spike for the concrete split; this
+  document's job is to fit fairness and legibility around whatever that split
+  turns out to be, not to re-derive the total.
+- **The binding limit for *this document's* purposes is ux's peak-local
+  on-screen render budget, which is a separate thing from the match-wide total
+  and still holds** (ux `04` §11, OQ2): in the single most-contested interest
+  zone, ux's locked line is **~150 total concurrent icons = ≤~50 clickable unit
+  icons + ~100 visible kinetic rounds**, above which fleet-abstraction (§4.4)
+  collapses units into sub-fleet markers. This local render cap does not scale
+  with the match-wide particle total — it is bounded by what one screen can
+  stay legible with, regardless of how many units/particles exist system-wide
+  — but it is still the number most exposed to the Collective's high-count
+  swarm budget (§5.3) reaching a contested zone faster than ~50 units, and
+  stays flagged for ux/gameplay joint recheck once architect's spike lands.
 
-**Gameplay's two levers, tuned to that ceiling:** a **kinetic-round lifetime cap
-`T_life = 4 s`** (inside architect's 3–5 s guidance; a missed round decays rather
-than flying forever) and a **per-mount fire rate `R_fire ≈ 0.4 Hz`** (one round
-per ~2.5 s), so each firing mount holds `ceil(R_fire × T_life) ≈ 2` live rounds
-at once. A contested zone at ux's ≤~50-unit abstraction threshold therefore
-produces ~100 concurrent rounds — landing exactly on ux's ~100-projectile cap
-(≤~50 units + ~100 rounds = ~150 icons total), **as derived under the retired
-uniform ceiling.** Whether the ≤~50-unit contested-cluster target still holds
-once a faction (most plausibly the Collective, §5.3) can budget more than ~50
-units total is exactly what architect's spike must confirm; force-concentration
-throttling and anti-deathball (§6.4) still bound how much of any faction's
-total count can physically mass in one zone, which is the load-bearing backstop
-regardless of the top-line number. If playtesting or the spike push real
-clusters higher, fleet-abstraction bites at tactical zoom (ux `04` §2) and/or
-`R_fire` drops — the global ~600 ceiling is never touched. First Playable's kinetic+energy pair
+**Gameplay's two levers, tuned to ux's local render budget:** a **kinetic-round
+lifetime cap `T_life = 4 s`** (inside architect's 3–5 s guidance; a missed round
+decays rather than flying forever) and a **per-mount fire rate `R_fire ≈ 0.4
+Hz`** (one round per ~2.5 s), so each firing mount holds `ceil(R_fire × T_life)
+≈ 2` live rounds at once. A contested zone at ux's ≤~50-unit abstraction
+threshold therefore produces ~100 concurrent rounds — landing exactly on ux's
+~100-projectile local cap (≤~50 units + ~100 rounds = ~150 icons total), **as
+derived under the retired uniform ceiling.** Whether the ≤~50-unit
+contested-cluster target still holds once a faction (most plausibly the
+Collective, §5.3) can budget more than ~50 units total is exactly what
+architect's spike must confirm; force-concentration throttling and
+anti-deathball (§6.4) still bound how much of any faction's total count can
+physically mass in one zone, which is the load-bearing backstop regardless of
+the top-line number. If playtesting or the spike push real clusters higher,
+fleet-abstraction bites at tactical zoom (ux `04` §2) and/or `R_fire` drops —
+the match-wide particle total that architect's `03` §5.1 owns (~1,800–2,000
+provisional) is never touched by this local tuning. First Playable's kinetic+energy pair
 already halves projectile load, since energy is hitscan and only kinetic rounds
 are particles. Projectiles render as a distinct lightweight visual class (small,
 unlabeled, not click-targetable — ux `04` §8) so they never compete with units
@@ -929,16 +932,19 @@ are reopened by the faction revert and marked accordingly.
    items.
 6. **Projectile budget derivation (§4.2) — REOPENED, pending re-derivation.**
    The prior "RESOLVED & LOCKED" status was derived against the retired
-   uniform ~50–60 ceiling (worst-case units = 8 × ~50 = 400). Architect's
+   uniform ~50–60 ceiling (worst-case units = 8 × ~50 = 400) and the ≤600
+   total-particle ceiling, which is **also now retired outright** by architect
+   (`03` §5.1: the particle store scales to the match-wide worst case,
+   provisionally ~1,800–2,000 — architect-owned, not asserted here). Architect
    invariants that still hold: bandwidth is not the binding constraint (kinetic
-   rounds are fire-events; ~100 rounds/zone ≈ ~4 KB/s aggregate — `03` §5.2)
-   and the ≤600 total-particle ceiling. What's now open: the worst-case units
-   figure and ux's ≤~50-unit local-legibility line (`04` §11/OQ2), both tuned
-   against the old roster and most exposed to the Collective's high-count
-   swarm budget. Gameplay's caps (**`T_life = 4 s`, `R_fire ≈ 0.4 Hz`**) stay
-   as the current best numbers but are flagged for joint recheck with
-   architect and ux once the unit-ceiling spike (OQ4) lands. Residual:
-   everything the prior entry listed, plus this re-derivation.
+   rounds are fire-events; ~100 rounds/zone ≈ ~4 KB/s aggregate — `03` §5.2).
+   What's now open: ux's ≤~50-unit local-legibility line (`04` §11/OQ2, a
+   separate on-screen render budget from the match-wide total), tuned against
+   the old roster and most exposed to the Collective's high-count swarm
+   budget. Gameplay's caps (**`T_life = 4 s`, `R_fire ≈ 0.4 Hz`**) stay as the
+   current best numbers but are flagged for joint recheck with architect and
+   ux once the unit-ceiling spike (OQ4) lands. Residual: everything the prior
+   entry listed, plus this re-derivation.
 7. **Anti-stall pacing numbers (§7.2).** Deposit sizes, depletion/expansion
    cadence, and how the evolving board's exposure events are tuned to hold the
    25–35 min target. Needs playtesting. Gameplay-owned.

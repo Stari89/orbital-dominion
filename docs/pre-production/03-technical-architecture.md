@@ -573,10 +573,12 @@ resolution and is the sole source of damage outcomes. Kinetic damage scales with
 are already in state (the relative-velocity dot product at impact). Energy
 weapons are hitscan along a line-of-sight test; missiles (Vision-tier) are guided
 particles with their own fuel. Target acquisition is **O(units²)** in the naive
-form — every unit considering every candidate — which is comfortable at the unit
-ceiling and is the **first thing that would need spatial partitioning** if counts
-ever grew past it (§8). We do not build the partitioning now (§Part 2 deferrals);
-we note exactly where it slots in.
+form — every unit considering every candidate — which is comfortable at the
+Hegemony/Dominion-scale baseline and is the **first thing that would need
+spatial partitioning** once counts run at the Collective's higher provisional
+cap (§5.1, §8). We do not build the partitioning for First Playable by
+default (§Part 2 deferrals); §5.1's spike decides whether it must be pulled
+forward for the Collective specifically.
 
 ### 5.1 The unit-count ceiling — Phase-2 spike (re-opened 2026-07-12)
 
@@ -789,9 +791,11 @@ no legacy equivalent (legacy sent everything to everyone).
 
 Cost is **O(players × units × bodies)**: for each player, for each candidate
 unit, test sensor range and then whether any body occludes the line of sight. At
-8 players × ~400 units × ~25 bodies that is ~80,000 occlusion tests per tick,
-each a cheap segment-vs-circle arithmetic test — affordable at our counts (§8),
-and the first visibility cost to need spatial acceleration if counts grew.
+8 players × ~400 units × ~25 bodies (the Hegemony/Dominion-scale baseline,
+§5.1) that is ~80,000 occlusion tests per tick, each a cheap segment-vs-circle
+arithmetic test — affordable at our counts (§8), and the second visibility
+cost (after targeting) to need spatial acceleration once the Collective's
+higher provisional count is in play.
 
 **Projectiles inherit visibility; they are not occlusion-tested (Minor A2).** A
 projectile is included in a player's stream if that player can see **either its
@@ -1105,18 +1109,24 @@ with headroom:
 | Combat resolution | O(active engagements) | ~1 ms | closing-velocity dot products, already in state |
 | Serialization / encoding | O(visible set × players) | ~1–2 ms | binary quantized, per-client fog-culled |
 
-Total lands on the order of **~10 ms/tick** at the full ceiling, leaving
-substantial headroom under a 50–66 ms tick budget for GC and spikes. The
-**naive-implementation ceiling is ~600–800 particles at 15–20Hz**; our ~600
-budget sits under it deliberately. The **dominant cost is O(N²) targeting**, so
-if N ever rose (it must not, §5.1), targeting is the **first and only** system to
-need spatial partitioning (a uniform grid or similar) — noted, not built (§Part
-2). Fog is the second. Everything else is comfortably linear.
+Total lands on the order of **~10 ms/tick** at the baseline, leaving
+substantial headroom under a 50–66 ms tick budget for GC and spikes at that
+scale. The **naive-implementation ceiling is ~600–800 particles at 15–20Hz**;
+the baseline sits under it deliberately. The **dominant cost is O(N²)
+targeting**, and post-revert **N now does rise for the Collective by design**
+(§5.1) — this is exactly why targeting is the **first and only** system this
+document expects will need spatial partitioning (a uniform grid or similar),
+and why §5.1's spike explicitly asks whether it must be pulled forward into
+First Playable to serve that faction, rather than assuming it stays deferred
+(§Part 2). Fog is the second cost to watch at a raised N. Everything else is
+comfortably linear.
 
 ### 8.1 Memory and allocation
 
-**Pre-allocated typed-array stores** sized to the ceiling; **no per-tick
-allocation in hot loops** — the integration, targeting, visibility, and
+**Pre-allocated typed-array stores**, sized to whichever ceiling governs the
+match — the ~600 baseline for a Hegemony/Dominion-scale game, provisionally
+~1,800–2,000 for the Collective-mirror worst case (§5.1) — not a single fixed
+constant; **no per-tick allocation in hot loops** — the integration, targeting, visibility, and
 serialization passes all operate over the existing arrays and reuse scratch
 buffers, so the steady state produces little garbage and GC pauses stay off the
 tick. Server memory per match is dominated by the particle store and per-player
