@@ -20,6 +20,7 @@ export type Faction = (typeof Faction)[keyof typeof Faction];
 export const UnitType = {
   None: 0,
   Probe: 1,
+  Base: 2,
   CustomShip: 50,
   Monolith: 100,
   Prism: 101,
@@ -53,6 +54,10 @@ export interface GameState {
   projectileDamage: Float64Array; // damage on hit
   projectileLifetime: Float64Array; // seconds remaining before despawn
   projectileTarget: Int32Array; // target entity index (for missile guidance, -1 for dumb kinetic)
+  // Anchor components — glue a unit to a body (-1 = free particle)
+  anchorBody: Int32Array;
+  anchorDx: Float64Array;
+  anchorDy: Float64Array;
   tick: number;
   players: PlayerState[];
 }

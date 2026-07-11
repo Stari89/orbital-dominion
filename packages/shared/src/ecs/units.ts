@@ -23,6 +23,16 @@ const STATS_ARRAY: readonly UnitStats[] = [
     sensorRange: 80,
     cost: { minerals: 50, drift: 0 },
   },
+  {
+    unitType: UnitType.Base,
+    name: 'Base',
+    hp: 1000,
+    maxEnergy: 0,
+    fuel: 0,
+    mass: 0,
+    sensorRange: 100,
+    cost: { minerals: 0, drift: 0 },
+  },
   // Hegemony (energy-based — fuel: 0, they use energy for movement)
   {
     unitType: UnitType.Monolith,

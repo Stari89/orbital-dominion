@@ -45,6 +45,9 @@ export function makeSerializedState(particleCount: number, bodyKinds: number[] =
     projectileDamage: indices.map(() => 0),
     projectileLifetime: indices.map(() => 0),
     projectileTarget: indices.map(() => -1),
+    anchorBody: indices.map(() => -1),
+    anchorDx: indices.map(() => 0),
+    anchorDy: indices.map(() => 0),
     time: 12.5,
     tick: 42,
     players: [

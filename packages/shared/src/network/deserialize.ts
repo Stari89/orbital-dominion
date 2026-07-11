@@ -48,6 +48,9 @@ export function deserializeState(data: SerializedSimState): GameState {
     projectileDamage: Float64Array.from(data.projectileDamage),
     projectileLifetime: Float64Array.from(data.projectileLifetime),
     projectileTarget: Int32Array.from(data.projectileTarget),
+    anchorBody: Int32Array.from(data.anchorBody),
+    anchorDx: Float64Array.from(data.anchorDx),
+    anchorDy: Float64Array.from(data.anchorDy),
     tick: data.tick,
     players: data.players.map((player) => ({
       id: player.id,

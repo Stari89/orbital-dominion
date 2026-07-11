@@ -1,7 +1,7 @@
 import { Faction, G, UnitType } from '@orbital-dominion/shared';
 import { describe, expect, it } from 'vitest';
 
-import { createMatch, DEFAULT_ROSTER, resolveFaction, SELECTABLE_FACTIONS } from '../src/match';
+import { createMatch, DEFAULT_ROSTER, resolveFaction, SELECTABLE_FACTIONS, tickMatch } from '../src/match';
 
 describe('createMatch', () => {
   it('produces zero net momentum so the system does not drift off-screen', () => {
@@ -96,8 +96,41 @@ describe('createMatch roster', () => {
       { ownerId: 2, faction: Faction.Hegemony },
     ]);
     expect(state.owner[0]).toBe(1);
-    expect(state.unitType[0]).toBe(UnitType.FrameA); // first Dominion unit
+    expect(state.unitType[0]).toBe(UnitType.Base); // each player now starts with a base
     expect(state.players[0]).toMatchObject({ id: 1, faction: Faction.Dominion });
+  });
+});
+
+describe('createMatch bases', () => {
+  it('spawns exactly one base per player and no fleet units', () => {
+    const { state } = createMatch();
+    expect(state.sim.particles.count).toBe(DEFAULT_ROSTER.length);
+    for (let i = 0; i < state.sim.particles.count; i++) {
+      expect(state.unitType[i]).toBe(UnitType.Base);
+    }
+    expect(Array.from(state.owner.subarray(0, 2))).toEqual([1, 2]);
+  });
+
+  it('anchors each base to a body that can host it', () => {
+    const { state } = createMatch();
+    for (let i = 0; i < state.sim.particles.count; i++) {
+      const b = state.anchorBody[i]!;
+      expect(b).toBeGreaterThanOrEqual(0);
+      const kind = state.sim.bodies.kind[b]!;
+      expect(kind).not.toBe(0); // not a star
+      expect(kind).not.toBe(3); // not a gas giant
+    }
+  });
+
+  it('keeps each base glued to its body across ticks', () => {
+    const match = createMatch();
+    const { state } = match;
+    for (let t = 0; t < 30; t++) tickMatch(match);
+    for (let i = 0; i < state.sim.particles.count; i++) {
+      const b = state.anchorBody[i]!;
+      expect(state.sim.particles.x[i]).toBeCloseTo(state.sim.bodies.x[b]! + state.anchorDx[i]!, 6);
+      expect(state.sim.particles.y[i]).toBeCloseTo(state.sim.bodies.y[b]! + state.anchorDy[i]!, 6);
+    }
   });
 });
 

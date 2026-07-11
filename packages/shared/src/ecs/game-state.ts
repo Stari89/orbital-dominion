@@ -26,6 +26,9 @@ export function createGameState(config: GameConfig): GameState {
     projectileDamage: new Float64Array(maxP),
     projectileLifetime: new Float64Array(maxP),
     projectileTarget: new Int32Array(maxP).fill(-1),
+    anchorBody: new Int32Array(maxP).fill(-1),
+    anchorDx: new Float64Array(maxP),
+    anchorDy: new Float64Array(maxP),
     tick: 0,
     players: [
       { id: 1, faction: Faction.Collective, minerals: 500, drift: 100, alive: true },

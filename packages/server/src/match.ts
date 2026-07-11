@@ -1,6 +1,7 @@
-import type { FactionChoice, SerializedSimState, SpawnAnchor } from '@orbital-dominion/shared';
+import type { FactionChoice, SerializedSimState } from '@orbital-dominion/shared';
 import {
   addBody,
+  applyAnchors,
   applyBurn,
   BODY_KIND,
   createGameState,
@@ -9,7 +10,7 @@ import {
   findParticleIndexById,
   G,
   processAttacks,
-  spawnFleet,
+  spawnBase,
   spawnProjectiles,
   stepSimulation,
   tickProjectiles,
@@ -74,6 +75,7 @@ export function applyPendingBurns(match: Match): void {
     // Player slots are 1-based owner ids; cmd.slot carries the issuing player's ownerId.
     if (match.state.owner[idx] !== cmd.slot) continue;
     if (match.state.unitType[idx]! >= UnitType.Projectile) continue;
+    if (match.state.anchorBody[idx]! >= 0) continue; // anchored units (bases) can't maneuver
     applyBurn(match.state, idx, cmd.dvx, cmd.dvy);
   }
   match.pendingCommands.length = 0;
@@ -193,17 +195,14 @@ export function createMatch(roster: readonly RosterEntry[] = DEFAULT_ROSTER): Ma
     });
   }
 
-  // Launch anchors per player slot (index = ownerId - 1). Two near-planet
-  // positions ~40 units apart reproduce the original fleet spacing.
-  const SPAWN_POINTS: SpawnAnchor[] = [
-    { x: planetR, y: 0, vx: 0, vy: planetV },
-    { x: planetR + 40, y: 0, vx: 0, vy: planetV },
-  ];
-
+  // Each player starts with a single main base anchored to a body it can host:
+  // player 1 on the planet (Varek-7, body index 1), player 2 on the moon
+  // (Kael, body index 2). Both are valid placeable kinds and sit near each other.
+  const BASE_BODY_INDEX = [1, 2];
   for (const entry of roster) {
-    const anchor = SPAWN_POINTS[entry.ownerId - 1];
-    if (!anchor) throw new Error(`createMatch: no spawn point for ownerId ${entry.ownerId}`);
-    spawnFleet(state, { ownerId: entry.ownerId, faction: entry.faction, anchor });
+    const bodyIndex = BASE_BODY_INDEX[entry.ownerId - 1];
+    if (bodyIndex === undefined) throw new Error(`createMatch: no base body for ownerId ${entry.ownerId}`);
+    spawnBase(state, { ownerId: entry.ownerId, bodyIndex });
   }
 
   state.players = roster.map((entry) => ({
@@ -283,6 +282,9 @@ export function serializeState(match: Match): SerializedSimState {
     projectileDamage: Array.from(state.projectileDamage.subarray(0, particleCount)),
     projectileLifetime: Array.from(state.projectileLifetime.subarray(0, particleCount)),
     projectileTarget: Array.from(state.projectileTarget.subarray(0, particleCount)),
+    anchorBody: Array.from(state.anchorBody.subarray(0, particleCount)),
+    anchorDx: Array.from(state.anchorDx.subarray(0, particleCount)),
+    anchorDy: Array.from(state.anchorDy.subarray(0, particleCount)),
     time: sim.time,
     tick: state.tick,
     players: state.players.map((player) => ({
@@ -301,6 +303,7 @@ export function tickMatch(match: Match): void {
   applyPendingBurns(match);
 
   stepSimulation(match.state.sim, DT);
+  applyAnchors(match.state);
 
   // Combat systems
   updateTargeting(match.state);
