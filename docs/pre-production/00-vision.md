@@ -85,9 +85,10 @@ between burns, and are exactly predictable while coasting.
   texture, bounded by dwindling fuel.
 - **Fuel-as-cargo is a named pillar.** Propellant is mined/refined and
   physically shipped; tankers, depots, and supply-line raiding are real
-  gameplay. Gameplay owns its full first-class spec; if the full tanker-micro
-  loop proves too heavy in practice, depots-without-tanker-micro is the natural
-  simplification to fall back on.
+  gameplay. **How deep the tanker layer goes is UNDECIDED** — full tanker micro
+  vs. automated set-and-forget routes vs. bulk depot-to-depot flow — deferred to
+  a dedicated fuel/logistics pass (gameplay `02` OQ10). The pillar (logistics is
+  a real orbital problem; supply lines are raidable) holds regardless of which.
 - **Win condition: elimination** — destroy every opposing home base; last
   team standing wins. Home bases are fixed anchors: spawn, economy heart,
   siege target, and the board's persistent visual landmarks.

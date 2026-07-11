@@ -287,17 +287,15 @@ never a global pool that teleports to where it is spent. Three structural pieces
   at the logistical scale).
 
 Getting fuel to the front is an orbital-mechanics problem, not an accounting one.
-**Open scope question, flagged for the director rather than decided here (see
-OQ10):** depots and shipped propellant are settled as part of the design either
-way; what's undecided is whether **full tanker micromanagement** — player-
-routed tankers, rendezvous mechanics, per-tanker path planning — ships as part
-of the core design, or whether propellant simply moves in bulk between depots
-without player-directed routing. Full tanker micro was previously scoped out
-for real complexity reasons (routing UI, rendezvous mechanics, depot-network
-management — ux `04` §10); removing that scoping doesn't resolve which version
-is *the* design: the two versions have materially different UI, sim, and
-pacing footprints, so this is called out rather than folded in either
-direction.
+**The tanker routing model is genuinely undecided (see OQ10) — deferred to a
+dedicated fuel-and-logistics pass, not resolved here.** Depots and shipped
+propellant are settled as part of the design either way; what's open is *how*
+a tanker gets fuel from a refinery/depot to where it's needed. Three options
+are on record with no lean toward any of them: full player-directed tanker
+micro, automated set-and-forget standing routes, or bulk depot-to-depot
+movement with no player-directed tanker entity at all. Each has a materially
+different UI, sim, and pacing footprint (ux `04` §10), which is exactly why
+this is being deferred to its own pass rather than decided in passing here.
 
 **3.5 Production and construction.** The home base and outposts build units and
 structures. Build costs and times are tuned so that fielding **up to a
@@ -832,7 +830,7 @@ modularity substitutes combinatorial recipes for a long hull list.
 | **extractor** | structure | Mining installation worked on a single deposit (Drift or minerals); depletes the deposit (§3.2). Distinct from outpost. |
 | **refinery** | structure | Converts minerals (+ optional Drift for high grade) into propellant (§3.1). May be a home-base/outpost capability rather than a standalone build — tuning. |
 | **depot** | structure | Forward propellant cache; units refuel within range (§3.4). |
-| **tanker** | unit | Ferries propellant to depots/fleets. The role and depot-tier logistics are settled; whether it carries full player-routed micro or moves fuel in bulk is an **open scope question** (§3.4, OQ10). |
+| **tanker** | unit | Ferries propellant to depots/fleets. The role and depot-tier logistics are settled; its routing model (full player micro / automated routes / bulk depot-to-depot) is **undecided**, deferred to a dedicated fuel-and-logistics pass (§3.4, OQ10). |
 | **strike craft** | unit (hull for Hegemony/Dominion; module for Collective) | Baseline **kinetic** combatant — closing-velocity ballistics, must lead the target (§4.1). |
 | **lance craft** | unit (hull for Hegemony/Dominion; module for Collective) | **Energy/hitscan** combatant — LOS-required, fixed damage, countered by breaking LOS behind a body (§4.1). |
 | **sensor picket** | unit (hull for Hegemony/Dominion; module for Collective) | Scout / mobile sensor-coverage unit; extends fog-of-war vision and pulse-detection reach (§4.6). |
@@ -923,15 +921,23 @@ Explicit; nothing vague hides in prose. Cross-referenced to owners.
 9. **Home-base defense model (§4.7).** Ground-defense strength and range,
    bombardment rules, and base HP tuning for a legible but non-trivial multi-minute
    siege. Gameplay-owned; interacts with ux `04` §12 siege readability.
-10. **Fuel-as-cargo: full tanker micro vs. bulk-only logistics (§3.4) — OPEN,
-    escalated to the director.** Depots and shipped propellant are settled
-    either way. Undecided: whether **full tanker micromanagement**
-    (player-routed tankers, rendezvous mechanics, per-tanker path planning)
-    ships as part of the core design, or whether propellant simply moves in
-    bulk between depots. The two versions have materially different UI, sim,
-    and pacing footprints (ux `04` §10's tanker-routing UI and depot-network
-    visualization depend on which), so this is flagged rather than decided
-    unilaterally by gameplay.
+10. **Fuel-as-cargo: tanker routing model (§3.4) — UNDECIDED, deferred to a
+    dedicated fuel-and-logistics pass.** Depots and shipped propellant are
+    settled either way; what's genuinely open is how a tanker gets fuel from
+    a refinery/depot to where it's needed. Three options are on record, **none
+    chosen**:
+    - **Full tanker micro** — the player directs individual tankers, plans
+      rendezvous, and routes them by hand, same as any other unit.
+    - **Automated set-and-forget routes** — the player configures a standing
+      route (source, destination, trigger conditions) once, and tankers run it
+      unattended until told otherwise.
+    - **Bulk depot-to-depot** — propellant simply moves between depots without
+      a player-directed tanker entity to manage at all.
+    Each has a materially different UI, sim, and pacing footprint (ux `04`
+    §10's tanker-routing UI and depot-network visualization would look
+    different under each), so none is implied as a default here — this is
+    explicitly deferred, not leaning toward the first-listed or any other
+    option, pending a dedicated fuel-and-logistics design pass.
 
 ---
 
