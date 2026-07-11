@@ -696,13 +696,11 @@ tolerance ε.* Two distinct things can break it, and only one is a bug:
    integrator's intrinsic accuracy — which the bounded regime keeps favorable.
    The *concrete* horizon at which residual error exceeds ε is a **micro-benchmark
    output** (§12): we measure the divergence-vs-horizon curve on the shipped
-   systems and set the honest preview horizon to the ε-crossing. What the renderer
-   *does* at that boundary is ux's signed-off treatment (ux `04` §5): the arc is
-   **solid to the honest horizon, a horizon tick, then a degraded "extrapolated"
-   style beyond** — the plan stays visible past the horizon but is marked
-   subject-to-board-drift, never truncated into a hard, falsely-precise line. My
-   contract is only *where* the honest horizon sits (the ε-crossing number); the
-   boundary styling is ux's.
+   systems and set the honest preview horizon to the ε-crossing. **How the
+   renderer *styles* that boundary is ux's call (ux `04` §5); this doc's contract
+   is only *where* the honest horizon sits — the ε-crossing number from the §12
+   micro-benchmark — not how the arc is drawn at or past it.** (Keeping the styling
+   out of this doc makes it immune to any later change in ux's boundary treatment.)
 
 2. **Contingency (the unit may burn).** A coasting arc is only honest *while the
    unit coasts*. Own units the player is actively planning are shown as
@@ -716,8 +714,8 @@ tolerance ε.* Two distinct things can break it, and only one is a bug:
 Net resolution of OQ#1: the tension dissolves because full-board keyframing is
 affordable at every send; the preview horizon is then set empirically by the
 integrator's accuracy in the bounded regime, and ux's honest-rendering rules
-(solid-to-horizon then marked-extrapolated beyond, ux `04` §5; dashed for
-enemies) cover the residue. What remains for the spike is a *number* (the
+(boundary styling per ux `04` §5; dashed for enemies) cover the residue. What
+remains for the spike is a *number* (the
 ε-crossing horizon), not a *design decision*.
 
 ### 7.5 Encoding and the bandwidth budget
@@ -885,8 +883,8 @@ a *single-match* performance need. (See Open Question: server scale-out.)
 ### 9.2 Client rendering integration
 
 The renderer consumes **predicted/reconstructed state** and draws the field —
-trajectory arcs (solid to the honest horizon, then ux's marked-extrapolated style
-beyond, per ux `04` §5 / §7.4), L-point markers, and gravity contours —
+trajectory arcs (boundary styling per ux `04` §5; this doc supplies only the
+honest-horizon position, §7.4/§12), L-point markers, and gravity contours —
 **without coupling render to sim.** The sim advances on its
 own cadence and exposes a read-only interpolatable state; the renderer samples it
 per animation frame at display refresh, independent of the 15–30Hz tick. This

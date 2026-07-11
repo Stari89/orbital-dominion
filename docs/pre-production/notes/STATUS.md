@@ -1,12 +1,16 @@
 # Pre-Production Status (paused 2026-07-11, evening — usage budget)
 
-**PAUSED late Phase 2b.** Gates 1+2 done. **SIGNED OFF + committed: 01, 02, 04.** Only 03 remains — all its findings are fixed on disk; it needs the critic's re-verify + `SIGN-OFF: 03` only.
+**PAUSED at Phase 3.** Gates 1+2 done. **ALL FOUR DOCUMENTS SIGNED OFF + committed (01, 02, 03, 04). Phase 2b complete.** No findings outstanding — do NOT re-litigate L*/G*/A* items; all verified fixed on disk.
 
 ## Resume ledger
 
-- 03 architecture — ALL findings (A1-A8) FIXED ON DISK; awaiting critic re-verify + SIGN-OFF only (no edits pending). A6 §7.4/§7.6 swept to event-reconstruction (no interpolation stream); A7 arc-boundary cites ux 04 §5; A8 ambient body-pair windows ruled always-on client-computed coarse-refresh (§9.2 iv, §3.6 intermediate tier) — closes ux OQ1/OQ10. Critic's A7/A8 addendum crossed the fix in flight, so it may look open in their transcript — it is not.
-- Phase 3 batch (single consolidated round, one message per author): lore §2.1 "carries across the system" softened under pulse-occlusion canon + §5.3 carried-fuel-only (loremaster reports both already folded — verify on disk); 02 §6.5 "both docs assume it" phrasing; 02's "architecture doc §2.1" citation → FP.1; ux OQ1 status refresh vs architect §9.2; final-name propagation (Trammel Guild, Grubstake Haulage, the Lambent, Longview Syndicate, "Chord") from 01 into 02/03/04; ux post-starfield hex check with loremaster.
-- Then: critic declares pack-ready → **GATE 3** with the director.
+Critic dispatched the four Phase 3 batches (one per author) just before the pause; authors may or may not have applied them — **diff on disk before redoing**:
+- lore: soften §2.1 "carries across the system" per pulse-occlusion ruling; tighten §5.3 to carried-fuel-only (loremaster reported both already folded — verify).
+- gameplay: §6.5 "both docs assume it" phrasing; final-name propagation.
+- architect: strip inline arc-styling, cite ux 04 §5 only (ux's fade model stands as owner's call); final-name propagation.
+- ux: OQ9 note to the landed occlusion ruling; final-name propagation.
+Final names to propagate everywhere: Trammel Guild, Grubstake Haulage, the Lambent, Longview Syndicate, "Chord" (ex-lance).
+- Then: critic verifies once, declares pack-ready → **GATE 3** with the director.
 
 ## How to resume
 
