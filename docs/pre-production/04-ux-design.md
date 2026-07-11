@@ -386,8 +386,9 @@ How faction reads at few-pixel scale, by example:
 
 - **The Drift-cult** carries a **fixed intrinsic emission** (the sacred Drift glow,
   loremaster `01` §3.4/§7.6) that the ownership tint *never recolors* — the glow is
-  a faction signal, the outline still carries ownership. The emission is a **hot
-  white-violet core** (loremaster's working value): it reads on the *brightness /
+  a faction signal, the outline still carries ownership. The emission is a **cool
+  blue-violet-white core** (locked, loremaster `01` §7.6/§4.3 — biased cool for
+  maximum margin from the reddish-purple owner slot): it reads on the *brightness /
   bloom* dimension rather than as a hull hue, which is why it never collides with
   an ownership tint even for the reddish-purple owner — bloom and saturated-outline
   are different visual channels. Reserved out of the 8 ownership hues (OQ4,
@@ -627,9 +628,9 @@ redundant non-hue cue**:
   categorical set** (the canonical 8-color CVD-safe palette), adapted brighter for a
   dark starfield and dropping pure black (unreadable on space) for a warm-neutral.
   Each owner *also* gets a **redundant banner glyph and a fixed roster slot**, so
-  ownership is identifiable without relying on hue at all. Candidate set (final
-  values pending an implementation-time range-check against the actual starfield and
-  loremaster's faction-palette cross-check):
+  ownership is identifiable without relying on hue at all. Locked candidate set
+  (loremaster's faction-palette cross-check complete — `01` §7.6; final values
+  pending only an implementation-time range-check against the actual starfield):
 
   | Slot | Hue | Okabe–Ito base | Dark-bg adapted | Banner glyph |
   | --- | --- | --- | --- | --- |
@@ -725,12 +726,15 @@ add risk without testing the core hypothesis.
 Explicit and owned; nothing load-bearing hides in prose. Cross-owned threads note
 their current status.
 
-1. **Evolving-field readability (OQ1) — hardest item.** How do we continuously
-   render and *teach* a gravity field whose L-points and contours drift during the
-   match? **Depends on architect `03` for the per-frame field-data contract**
-   (grid sampling client-side vs. server field keyframe; potential vs.
-   acceleration scalar; continuous vs. throttled redraw). *Status: proposal sent to
-   architect (client-side coarse-grid sampling); awaiting confirmation.*
+1. **Evolving-field readability (OQ1) — rendering RESOLVED; teaching is the
+   residual.** The per-frame field-data contract is settled (architect `03` §9.2,
+   folded into §3): a client-side fragment-shader field from body uniforms,
+   instantaneous potential Φ at log-spaced levels (|g| fallback), continuous
+   per-frame, no rotating-frame Jacobi potential, with SOI + L-points from the same
+   body array — all at zero bandwidth cost. What remains is not a data question but
+   the **onboarding design** one — teaching a player to *read* a drifting field —
+   owned here and addressed in §14 (practice mode, pause-permitted, layered
+   introduction); not blocked on anyone.
 
 2. **Peak-local-icon-density + projectile budget (OQ2) — RESOLVED.** The binding
    hot-zone budget is **~150 total concurrent icons per contested screen region
@@ -738,7 +742,9 @@ their current status.
    gameplay `02` §4.2 (kinetic ~4 s lifetime + ~0.4 Hz/mount fire → ~2 rounds/unit,
    lands under the cap by construction) and architect `03` §5.2 (projectiles are
    fire-events, not bandwidth-bound; the local legibility figure is the true
-   budget). *Status: locked; architect writes §5.2 citing this §11.*
+   budget). *Status: locked; architect has written `03` §5.2 citing this §11
+   (~0.5 KB/s per client for ~100 rounds), gameplay `02` §4.2 the fire-rate
+   derivation — the number holds as the target, not a floor to drive under.*
 
 3. **Fleet-abstraction thresholds (OQ3).** At what zoom/count do icons collapse into
    markers, and what can a collapsed fleet be commanded to do? **Co-owned with
@@ -746,20 +752,21 @@ their current status.
    OQ2 (collapse past ~50 clickable units/region even at tactical zoom);
    collapsed-fleet command semantics ride gameplay `02` §4.4.*
 
-4. **Ownership color set (OQ4).** The specific 8-color, colorblind-safe palette
-   (final hex) and how faction sprite palette + ownership tint + static relationship
-   layer stack without muddying. **Co-designed with loremaster `01`** (faction
-   palettes and cult emission hue must avoid the 8 owner hues). *Status: advancing —
-   candidate 8-hue hex set drafted (§16, Okabe–Ito anchored + dark-bg adapted +
-   redundant banner glyphs/roster slots) and sent to loremaster. Faction-palette
-   collision **cleared**: loremaster confirms all faction identities are
-   low-saturation and material-based (neutral silver/white, value-based grime, dark
-   chrome), staking no claim on the 8 categorical owner hues; the only saturated
-   faction element is the cult emission, which rides the brightness/bloom dimension
-   and sits outside all 8 hues. Remaining: loremaster's final emission-clearance
-   check against the sent hexes (they'll nudge toward blue-violet/white if the
-   reddish-purple/blue margin is tight) and an implementation-time range-check
-   against the actual starfield.*
+4. **Ownership color set (OQ4) — RESOLVED (pending only an implementation range-
+   check).** Candidate 8-hue hex set locked (§16, Okabe–Ito anchored + dark-bg
+   adapted + redundant banner glyphs/roster slots). **Co-designed with loremaster
+   `01`** and both cross-checks are done: (a) faction-palette collision cleared —
+   loremaster's faction identities are all low-saturation/material-based (Trammel
+   pale metal, Longview dark chrome, Lambent dark-crystalline), clearing all 8 owner
+   hues; the one near-neighbor, Grubstake's rust material, is held **desaturated
+   brown/ochre** and lives on close-up hull-fill only while ownership rides
+   outline/banner/glyph at icon scale, so they never compete on the same channel at
+   the same scale (loremaster `01` §7.6); (b) cult emission locked **cool blue-
+   violet-white** (biased cool for max margin), confirmed clear of the two blues and
+   the reddish-purple on value + saturation + the bloom dimension. *Remaining: a
+   single implementation-time range-check of the 8 hexes against the real starfield;
+   if slots 1/6 shift more saturated, re-ping loremaster to re-verify the hauler
+   ochre, and if slot 7 shifts, re-verify the cool emission bias.*
 
 5. **Fuel & altitude signaling (OQ5).** The exact aggregate/exception scheme for
    fuel-as-cargo and orbital-depth state at few-pixel scale. **Depends on gameplay
@@ -773,12 +780,11 @@ their current status.
    Confirmed with gameplay `02` §5.3–5.5. *Status: locked for FP; syndicate verb
    deferred to Vision with the faction.*
 
-7. **Motion-signature spec (OQ7).** The per-faction velocity/burn-cadence profiles
-   that serve identity, doctrine, and fiction at once. **Three-way lock with
-   loremaster `01` §4.3 and gameplay `02` §5.2.** *Status: table locked on the
-   fiction side (loremaster confirmed; syndicate row corrected to "lurks at range"
-   per canon); dial-consistency rides gameplay `02` §5.2 doctrine values, no
-   objection raised.*
+7. **Motion-signature spec (OQ7) — RESOLVED (three-way lock closed).** The §8
+   table is confirmed by all three: loremaster `01` §4.3 (fiction; syndicate row
+   set to patient "lurks at range / repositions late" per their canon) and gameplay
+   `02` §5.2 (motion framed as a direct expression of the doctrine dial, citing this
+   OQ7 + lore §4.3). *Status: locked and consistent across 01/02/04.*
 
 8. **Enemy-path honesty (OQ8).** Exactly how "speculative" is drawn so players never
    over-trust a dashed enemy arc, including its decay curve as scouting data ages.
@@ -787,7 +793,18 @@ their current status.
 9. **Extraction-pulse visualization (OQ9).** The concrete emitter-loudness readout
    and the detector-ping treatment (radius, intensity, time-decay, distinctness from
    a normal sensor contact). **Visualization owned here; mechanic depends on gameplay
-   `02` §3.3.**
+   `02` §3.3.** *One spec input is gated: whether the pulse is body-occluded (like
+   line-of-sight) or propagates through bodies is a gameplay ruling (critic filed it
+   as gameplay's G1); the detector-ping's occlusion behavior waits on that ruling.*
+
+10. **Ambient transfer-window cost (OQ10 — §3, §7).** The reconciliation with
+    architect's throttled-solve tier assumes ambient windows are computed at cheap
+    **body-pair granularity** (a phase-angle read from the body array — arguably as
+    cheap as the field itself), distinct from the per-unit intercept *solve* that
+    stays throttled (§4/§6; architect `03` §3.6). Whether even body-pair ambient
+    windows are cheap enough to render always-on, or want a coarse refresh cadence,
+    is a focused question out to architect. *Status: UX position stated (§3);
+    confirmation requested — this is the one remaining cross-doc input.*
 
 ---
 
