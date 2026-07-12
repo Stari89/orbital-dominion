@@ -326,7 +326,7 @@ same validator but drops the symmetry check, so starting fairness then leans
 entirely on gameplay's force-concentration throttling (`02` §6.4) rather than on
 geometry. Do not build it until the symmetric generator is solid.
 
-### 3.5 Burns as discrete impulse events; delta-v and fuel
+### 3.5 Burns as discrete impulse events; the Δv fuel model
 
 Burns are **discrete impulse events, not held continuous thrust** — a rule
 locked in gameplay `02` §2.1 and load-bearing here for two reasons. First,
@@ -339,15 +339,189 @@ low-thrust would make every unit a per-tick position stream and collapse the
 whole netcode model — so continuous thrust is architecturally excluded, not just
 a design preference.
 
-A burn is `(unit id, delta-v vector, execution tick)`. **Delta-v is the master
-currency** and **fuel is a consumed per-unit budget**; a unit with an empty tank
-cannot burn and is a drifting particle on a fixed arc. **Fuel-as-cargo**
-(tankers, depots — gameplay `02` §3.4) is modeled as **proximity transfer
-events**: when a tanker/depot and a receiver are co-located within a threshold,
-a transfer event moves fuel between their budgets. The transfer is an event on
-the same sparse channel as burns; the mechanical detail (rates, depot capacity,
-and whether full tanker micro is part of the design or intentionally simplified
-to depots-only) is gameplay's to specify (§15 flags this as still open).
+A burn is `(unit id, delta-v vector, execution tick)`.
+
+**The Δv fuel model (director-locked 2026-07-12, replaces fuel-as-cargo).**
+Fuel is a **per-unit Δv gauge**, and a burn of magnitude |Δv| costs that much
+**1:1** — no rocket equation, no mass term. This is not new engineering risk:
+legacy already implements exactly this primitive, proven in production —
+`packages/shared/src/physics/types.ts` carries per-particle `fuel`/`maxFuel`
+(and, separately, `energy`/`maxEnergy` for energy-based units, below) typed
+arrays; `physics/delta-v.ts` `applyThrust` clamps a requested Δv to remaining
+fuel and deducts 1:1; `ecs/burn.ts` `applyBurn` generalizes this to either pool
+via `getBurnBudget`. We adopt this data model and consumption rule unchanged.
+**Empty does not destroy the unit:** `applyThrust`/`applyBurn` return `false`
+and leave velocity untouched, so an out-of-fuel unit **coasts on its current
+trajectory, unable to maneuver** — a drifting, exactly-predictable particle,
+not a wreck. This costs nothing new to guarantee: it's the same "massless,
+exactly predictable while coasting" invariant (§1.1) already true of every
+coasting unit; an out-of-fuel unit is simply one that coasts permanently until
+resupplied.
+
+**Fuel-as-cargo is retired.** Fuel is abstract per-unit, not a shipped/stored
+resource — there is no propellant cargo hold, no depot inventory, no tanker
+"capacity" in the old logistics-pillar sense (economy is Drift + minerals
+only; lore/gameplay own that consequence). What replaces it is a **real-time
+Δv-sharing mechanic**, per faction, not a stockpile-and-haul mechanic:
+
+- **Home base is the unifying source; factions differ in distribution to the
+  front.** All fuel/energy ultimately originates at the home base (§10); the
+  three doctrines are three different distribution topologies over the same
+  underlying primitive (below).
+- **The Collective — peer-to-peer mesh.** Nearby friendly ships transfer Δv to
+  each other; reserves relay outward from base through the connected swarm
+  emergently — a ship cut off from any base-connected chain is stranded on
+  what it's carrying, exactly like an empty-tank unit above.
+- **Hegemony Corp — one shared energy pool.** A single `energy` budget per
+  unit covers movement *and* weapons/shields — already legacy's proven model
+  (`ecs/burn.ts` spends `energy` for thrust when `maxEnergy > 0`;
+  `ecs/combat/attack.ts` spends the same pool's `energyCost` for firing —
+  "movement and weapons share one pool" is implemented and shipped, not new).
+  No self-regen; recharges only at the home base, slowly, at long range, **one
+  unit at a time** (§3.5.2 below).
+- **The Dominion — dedicated tanker units.** Large mobile Δv reserves transfer
+  fuel to other ships on contact and refill at base themselves; overclock
+  burns (the faction's signature verb, §4.1) draw extra ("thirsty") fuel.
+
+The Collective's mesh and the Dominion's tankers reduce to **the same
+underlying primitive** — a proximity-triggered Δv transfer between two units,
+one losing, one gaining — differing only in topology (Collective: any two
+nearby friendlies, symmetric-capable; Dominion: concentrated in one dedicated
+hull type). That primitive is the one genuinely new sim surface the fuel model
+introduces, spec'd next.
+
+#### 3.5.1 The deterministic fuel-transfer primitive (new engineering surface)
+
+A fuel-transfer event fires when two eligible units (per gameplay's faction
+rules) are in proximity and gameplay's trigger condition holds. Two
+requirements make it deterministic and cheap, both extensions of rules the
+shared package already enforces (§2.1), not new ones:
+
+- **Deterministic pairing order.** When more than one candidate partner is in
+  range (e.g. three Collective hulls clustered), the rule selecting who
+  transfers to whom, and how much, per tick must be a **fixed,
+  order-independent function of unit state** — e.g. sort candidate pairs by a
+  stable key (unit id, or distance with id as tiebreak), never by whatever
+  order the particle store happens to iterate. This is the existing
+  "no Map/Set iteration-order dependence" discipline (§2.1) applied to a new
+  system, not a new rule.
+- **Rate-bounded, not instantaneous-equalization.** A transfer moves a fixed
+  amount (rate × dt) per tick, not "equalize both tanks now" — this makes the
+  result simple, deterministic per-tick arithmetic (the same clamp-and-deduct
+  shape as `applyThrust`) rather than a solve, and keeps a transfer exactly as
+  cheap as a burn.
+
+**Mesh connectivity (Collective-specific cost note).** "Relay outward from
+base through the connected swarm" is a **reachability** question, not just
+pairwise proximity — whether a given hull is topped up depends on whether it
+sits on *some* chain of proximate friendlies back to a base-connected source.
+Computed naively per tick this is a graph traversal (e.g. BFS from base-linked
+seeds through the proximity graph) rather than an O(pairs) check. At the
+unit-ceiling spike's provisional Collective envelope (§5.1, up to ~200/player)
+this is still cheap — a BFS over a few hundred nodes is a fraction of a
+millisecond, dwarfed by targeting (§8) — but it is a **real, if small,
+addition to the per-tick cost model**, not folded into the pairwise-transfer
+cost above. It is deterministic on the same terms (fixed traversal order,
+e.g. by unit id) and does not change the netcode model below: connectivity
+determines *whether* a transfer event fires, not how it's transmitted.
+
+**Netcode.** A fuel-transfer event is `(giver id, receiver id, amount, tick)`
+— structurally identical to a burn-event (§7.2) and rides the **same sparse,
+reliable channel** already anticipated for it (§7.2, §7.6 both already list
+fuel transfers alongside burns). No new transport primitive is needed. The
+event is what *changes* fuel between corrections; the fuel *value* itself
+already rides the existing unit-keyframe `hp`/`fuel` field at its normal
+correction cadence (§7.5) — exactly parallel to how a burn-event changes
+velocity between position corrections.
+
+**Interaction with fog-culled interest management.** A transfer between two
+units both visible to an observer serializes normally (both already in that
+player's visible set, §7.3). A transfer involving a unit outside a given
+observer's visibility simply isn't sent to them, identical to how any other
+off-screen state change is already handled (§6) — no special case.
+
+**Cross-machine determinism scope.** Same tiering as §3.3: live play only
+needs each engine's forward computation to match the server's authoritative
+value over a short window, because the server is authoritative and fuel rides
+the corrected unit-keyframe (§7.5) — a transfer computed slightly differently
+client-side for a frame or two self-heals at the next correction, exactly
+like any other predicted quantity. Bit-exact cross-engine determinism (for
+replay/debugging, §3.3/§12) is guaranteed by the same two rules above (fixed
+pairing order, rate-bounded, plus fixed traversal order for mesh
+connectivity) — no separate mechanism needed.
+
+**Bandwidth impact.** Negligible, for the same reason burn-events are
+negligible (§7.5): a transfer event is ~10 bytes, the same size class as a
+burn or fire event, firing only when gameplay's proximity/trigger condition
+holds — not every tick for every pair. A Collective swarm relaying fuel
+through a chain of N proximate ships in one tick produces at most O(N)
+transfer events that tick, bounded by the same "how many pairs can be mutually
+proximate" geometry that already bounds combat-target density (§5) — well
+inside the existing event-traffic budget line (§7.5's "~0.75–1.5 KB/s" already
+has headroom for an additional sparse event type of this size; it does not
+change the order of magnitude).
+
+**Feasibility verdict: yes — deterministic and cheap.** This is the one
+genuinely new sim surface the fuel model introduces, and it resolves onto the
+existing event/keyframe architecture rather than requiring a new one. The one
+real (if small) new cost is Collective mesh-connectivity reachability, noted
+above, not the transfer arithmetic itself.
+
+#### 3.5.2 Hegemony base recharge — a server-authoritative serialized process
+
+Hegemony energy does not self-regen; it recharges only at the home base,
+slowly, at long range, **one unit at a time**. This is a small, explicit state
+machine the server owns, not a new simulation subsystem:
+
+- Per home base, the server tracks **one active recharge target** (a unit id,
+  or none) — a single mutable field, trivially deterministic since only one
+  thing can be true at a time.
+- Eligibility and queueing (which waiting unit becomes the next target when
+  the current one finishes, tops out, or leaves range) is gameplay's rule to
+  define; architecture's guarantee is that whatever the rule, it is
+  expressible as a **deterministic function of (base state, eligible-unit set,
+  tick)** — e.g. "nearest eligible unit by id-tiebreak distance" — with the
+  same fixed-order discipline as §3.5.1.
+- The recharge is a **rate-bounded per-tick increment** to the target's
+  `energy` field while it remains the active target and in range — the same
+  shape as the transfer primitive above (a bounded per-tick add instead of a
+  bounded per-tick transfer-between-two-units), drawing from the base's
+  effectively-unbounded reservoir rather than another unit's tank, gated
+  one-at-a-time.
+- **Netcode:** a steady per-tick trickle needs no event type of its own — the
+  target's `energy` value already rides the existing unit-keyframe correction
+  cadence (§7.5), so this costs nothing beyond what any unit's live-state
+  field already costs. If gameplay wants a player-visible start/stop moment
+  ("recharge begun/interrupted"), that's a cheap optional sparse event on the
+  same channel — not required for correctness.
+
+**Feasibility verdict: no new determinism or bandwidth risk.** Strictly
+simpler than §3.5.1 (one recharge stream per base, not pairwise transfers),
+server-authoritative by construction, rides existing keyframe correction with
+no new event type unless gameplay wants one for UI feedback.
+
+**Confirms: none of this threatens the mutual-gravity determinism budget or
+the burn-event/keyframe netcode.** Fuel/energy is a per-unit scalar field,
+exactly like hp — it doesn't touch the physics integrator (units still only
+interact with the gravity field, §3.1; fuel gates *whether* a burn executes,
+it doesn't perturb trajectories) and it travels on the event + keyframe
+channels already budgeted in §7. The new work is entirely in the *rules that
+update the scalar* (transfer, recharge, connectivity), not in a new transport
+or a new physics coupling.
+
+**Feasibility limits gameplay must respect (bounds, not gameplay's numbers):**
+
+- Transfer and recharge rates must be expressed as *rate per tick* (converted
+  at the tick rate, §3.2/§7.1) — never "instant equalize" or "instant
+  refill" — to preserve the bounded-arithmetic determinism argument above.
+  This is architecturally required, not a tuning preference.
+- Any per-tick computation choosing among multiple candidate pairs/units must
+  use a fixed, order-independent selection rule (stable sort key, e.g. unit
+  id) — gameplay designs the rule, architecture requires the property.
+- A "continuous fuel beam" design (rather than discrete per-tick transfer
+  ticks) would reopen exactly the problem continuous thrust would (this
+  section's opening argument) and should be avoided for the same reason —
+  bounded, tick-shaped transfers are what keep this cheap and deterministic.
 
 ### 3.6 Trajectory prediction and queries (evaluate vs. solve)
 
@@ -415,11 +589,16 @@ identity, for the same reason.
 
 A **single typed-array particle store** holds every gameplay particle. A
 particle's entity index *is* its slot index into a set of parallel component
-arrays: `owner`, `faction`, `unitType`, `hp`, `fuel`, `posX/posY`, `velX/velY`,
-`targeting`, `flags`, and so on — Structure-of-Arrays, pre-allocated to the
-ceiling, no per-entity object allocation. This is prior art from legacy's
-typed-array ECS and is kept on its merits (it is cache-friendly and
-GC-quiet — §8.1); legacy's *netcode* is discarded, its data layout is not.
+arrays: `owner`, `faction`, `unitType`, `hp`, `fuel`, `maxFuel`, `energy`,
+`maxEnergy`, `posX/posY`, `velX/velY`, `targeting`, `flags`, and so on —
+Structure-of-Arrays, pre-allocated to the ceiling, no per-entity object
+allocation. This is prior art from legacy's typed-array ECS and is kept on
+its merits (it is cache-friendly and GC-quiet — §8.1); legacy's *netcode* is
+discarded, its data layout is not. The `fuel`/`energy` split is itself legacy
+prior art (§3.5): every unit has a `fuel` budget, and energy-based units
+(Hegemony, `maxEnergy > 0`) additionally draw movement *and* weapons from
+`energy` instead — both fields exist on every row regardless of faction, kept
+uniform for the same no-per-faction-branches reason as §4.1.
 
 **Projectiles are particles distinguished by a type flag**, sharing the same
 store and therefore **the same total-store ceiling** as units — a ceiling
@@ -543,18 +722,18 @@ the same summed stats locally from the same catalogue, so **stat data for a
 modular ship never crosses the wire** beyond the loadout itself. This keeps a
 Collective ship exactly as cheap on the wire as a Hegemony or Dominion one:
 the unit keyframe (§7.5) is the same fixed ~12 bytes regardless of faction,
-because keyframes carry live state (hp, fuel, position), not the loadout that
-produced its stat baseline.
+because keyframes carry live state (hp, fuel/energy, position), not the
+loadout that produced its stat baseline.
 
 **Self-repair implication (flagged for gameplay).** The Collective's "no
 vulnerable command ship, self-repairing" identity implies module-level damage
 and in-field repair/replacement — i.e., a loadout can change *mid-match*, not
 just at build time. Architecturally this is the same build-event channel
 reused for a "reconfigure" event, so it is not a new netcode primitive; the
-open item is gameplay's to spec (rates, in-field repair triggers, whether
-repair requires a depot/tender), and this document's guarantee — reconfigure
-is an event, recomposition is deterministic and cheap — holds for any rate
-gameplay picks.
+open item is gameplay's to spec (rates, in-field repair triggers, and any
+support requirement — home-base proximity, mesh connectivity, etc., §3.5),
+and this document's guarantee — reconfigure is an event, recomposition is
+deterministic and cheap — holds for any rate gameplay picks.
 
 **What this does not do.** It does not let the Collective raise the unit-count
 ceiling by being "cheaper per unit" — module composition changes a unit's
@@ -891,7 +1070,7 @@ Three streams, each matched to how its data behaves:
   locally, so a coasting unit costs **zero** ongoing traffic. Fuel-transfer and
   fire-events ride this same sparse channel (§3.5, §5.2).
 - **Unit keyframes (periodic, drift correction):** position + velocity + light
-  state (hp, fuel) for visible units, quantized (§7.5), sent on a rotating
+  state (hp, fuel, energy) for visible units, quantized (§7.5), sent on a rotating
   cadence (illustratively each visible unit corrected ~once or twice per second,
   not every send) to erase prediction drift. This is the safety net under
   prediction, not the primary motion channel.
@@ -994,8 +1173,9 @@ remains for the spike is a *number* (the
 
 State goes over the wire **binary and quantized**, with **one deliberate
 precision split**. *Unit* keyframes quantize positions/velocities to 16-bit
-fixed-point (ids to 2 bytes with flags, hp/fuel to 8-bit buckets) — there are
-hundreds of them and each is prediction-corrected, so 16-bit is fine. *Body*
+fixed-point (ids to 2 bytes with flags, hp/fuel/energy to 8-bit buckets each)
+— there are hundreds of them and each is prediction-corrected, so 16-bit is
+fine. *Body*
 state is different and is sent at **wider precision (float32 positions and
 velocities)**, because every client **re-anchors its canonical board to it 10–15×
 per second** (§3.3): quantizing the body keyframe would re-inject quantization
@@ -1004,9 +1184,11 @@ integration. At only ~15–25 bodies the extra bytes are trivial (below), so
 body-state buys full precision cheaply. The micro-benchmark (§12) confirms the
 re-anchor step stays well under the integrator's drift-per-send so re-anchoring
 never becomes the dominant preview-error source or a visible arc jitter (Minor
-A3). Illustrative per-entity costs: a unit keyframe ≈ **~12 bytes**; a
-**float32 body-state entry ≈ ~17 bytes** (id + pos x/y + vel x/y); a burn or
-fire event ≈ **~10 bytes**.
+A3). Illustrative per-entity costs: a unit keyframe ≈ **~12–13 bytes** (the
+extra byte is the `energy` bucket added alongside `hp`/`fuel` for the fuel
+model, §3.5 — negligible against every KB/s line below); a **float32
+body-state entry ≈ ~17 bytes** (id + pos x/y + vel x/y); a burn, fire, or
+fuel-transfer event ≈ **~10 bytes**.
 
 **The key point before the numbers:** *coasting units are reconstructed from
 burn-events regardless of owner.* Once a burn-event for **any** visible unit
@@ -1243,12 +1425,15 @@ the server construct the identical starting board. Match start hands each client
 a full keyframe of its initial visible set.
 
 **Elimination lifecycle:** losing a home base **kills production** but does not
-remove the player's units — **remnant ships fight on** on the fuel they carry (a
-doomed, dangerous last stand, `00-vision.md` §Elimination), which is just the
-normal sim with that player's production and spawning disabled; when the remnant
-is gone (or fuel-stranded and destroyed) the player **transitions to spectator.**
-No special-case simulation is needed — elimination is a flag on production, not a
-change to physics.
+remove the player's units — **remnant ships fight on** on the fuel/energy they
+carry (a doomed, dangerous last stand, `00-vision.md` §Elimination), which is
+just the normal sim with that player's production and spawning disabled; a
+lost base is also the fuel/energy *source* (§3.5), so remnants are cut off
+from mesh relay, base recharge, and tanker refill alike — no special case, the
+same "empty tank coasts, doesn't get resupplied" rule (§3.5) already covers
+it. When the remnant is gone (or fuel-stranded and destroyed) the player
+**transitions to spectator.** No special-case simulation is needed —
+elimination is a flag on production, not a change to physics.
 
 **Player count — infrastructure vs. balance validation (reconciled with
 gameplay `02`).** The engine supports up to 8 players in any composition
@@ -1422,11 +1607,13 @@ doc, cross-referenced.
   cost.
 - **L4/L5 stability (§3.7).** The spike outcome and whether Lagrange fortresses
   are included in the design. Blocks the gameplay `02` §2.8 positioning mechanic.
-- **Fuel-as-cargo scope (§3.5).** Whether full tanker micro is part of the
-  design or intentionally simplified to depots-only propellant shipping is
-  gameplay's call (`02` §3.4) — flagged here because it was previously
-  resolved as a milestone cut, and removing that framing surfaces it as a
-  still-open scope decision, not a settled one.
+- **[RESOLVED, superseded 2026-07-12] Fuel model.** Fuel-as-cargo is retired;
+  replaced by the per-unit Δv gauge + per-faction distribution model (§3.5).
+  The fuel-transfer primitive (mesh/tanker, §3.5.1) and base recharge (§3.5.2)
+  are both confirmed deterministic and cheap. Open only in the sense that
+  gameplay still sets the actual rates/ranges/eligibility rules (`02` §3.4)
+  within the bounds §3.5.1/§3.5.2 require (rate-bounded per tick, fixed
+  selection order) — not a design-shape question anymore, a tuning one.
 - **[NEW, OPEN — architect-owned] Unit-ceiling spike (§5.1).** Re-opened
   2026-07-12: highest netcode-survivable count under mutual gravity + this
   netcode model, and whether caps are per-faction or uniform. Provisional

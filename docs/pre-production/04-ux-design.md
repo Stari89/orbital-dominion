@@ -20,8 +20,9 @@ entire job is to make **"where will things be, and when, and what will it cost"*
 legible at a glance rather than computed in the player's head — in hard real-time,
 with no pause to lean on, at up to 8 players' worth of state.
 
-**Cross-doc dependencies.** gameplay `02` owns the resource model, fuel-as-cargo
-mechanics, signature verbs, and the extraction-pulse mechanic; architect `03`
+**Cross-doc dependencies.** gameplay `02` owns the resource model, the per-unit
+Δv fuel model and its three faction-specific refueling mechanisms, signature
+verbs, and the extraction-pulse mechanic; architect `03`
 owns interest management / fog culling, the projectile/particle caps, per-frame
 field data, and what the client can compute; loremaster `01` owns faction
 silhouettes, material treatments, and naming. Live cross-owned threads carried in
@@ -323,8 +324,7 @@ the browser eats. Core verbs:
   previewed arc to accept or adjust.
 - **Deploy-to-rally** — drag a destination from a production source (base/outpost)
   to set where newly-built units go; the rally point is a persistent, editable
-  target. This is the build-side companion to the burn gesture and the host for
-  the hauler signature verb below.
+  target. This is the build-side companion to the burn gesture.
 
 **Queued / planned burn orders are the primary "thinking room" verb.** In a
 no-pause game, skill must live in planning rather than twitch, so the player
@@ -598,12 +598,12 @@ this is *how a fleet of tens of units per player stays legible*, whatever the
 exact ceiling architect's spike lands on (§1, §2):
 
 - **Aggregate by default.** The persistent HUD shows fleet-level and empire-level
-  summaries: your bases and their status, your economy at a glance (tracking
-  gameplay's resolved resource model — Drift / minerals / propellant stocks and
-  flow, per gameplay `02` §3.1, OQ1 resolved), your fleet count and overall fuel
-  state, and the alert stack (§7). The HUD architecture (aggregate stocks + flow
-  per resource) is resource-count-agnostic. The player
-  reads the whole situation without opening anything.
+  summaries: your bases and their status, your economy at a glance (Drift and
+  minerals stocks and flow, per gameplay `02` §3.1 — propellant is retired from
+  the resource model along with fuel-as-cargo), your fleet count and aggregate
+  Δv health (§10), and the alert stack (§7). The HUD architecture (aggregate
+  stocks + flow per resource) is resource-count-agnostic. The player reads the
+  whole situation without opening anything.
 - **Drill down on selection.** Selecting a unit or fleet opens a **selected-unit /
   selected-fleet panel**: owner, faction, HP, **delta-v budget remaining**, current
   order and order queue, and (for a fleet) its composition and aggregate fuel. This
@@ -629,37 +629,106 @@ anchor for the free-roaming camera (§2): it shows the whole system, your assets
 active fronts, and alerts, and is the primary tool for jumping attention across an
 8-player board.
 
-### 10. Fuel & logistics readability
+### 10. Fuel readability: the Δv gauge and faction refueling
 
-**Fuel-as-cargo is a named pillar** (`00-vision.md`; gameplay `02` §3.4), so the UI
-must make propellant a **visible, spatial thing**, not a hidden number:
+**Fuel is a per-unit Δv gauge, not cargo** (`00-vision.md` §Locked gameplay
+decisions; the fuel-as-cargo pillar is retired). Every ship carries a delta-v
+reserve, spent 1:1 by its burns; empty means it coasts on its current
+trajectory, unable to maneuver, until refueled. There is no depot network, no
+shipped propellant, and no universal tanker-routing UI — refueling is instead
+**a faction identity**, visualized three different ways below. Economy is
+Drift + minerals (gameplay `02`); it no longer funds a fuel commodity.
 
-- **Delta-v budget reads before commitment.** The burn gesture (§6) shows, live,
-  the delta-v the drag will spend against the unit's remaining budget — so the
-  player never commits a burn they cannot afford. A burn that would strand the unit
-  is flagged *before* release.
-- **"Empty tank = drifting sitting duck" is an unmistakable state.** A stranded
-  unit (fuel exhausted, unable to burn) gets a distinct, high-salience state
-  (badge + alert), because it is a tactically decisive condition and must never be
+**The core gauge and burn preview (all factions, baseline).**
+
+- **The selected-unit panel (§9) shows the Δv gauge as a plain number** —
+  e.g. `Δv 30.0` — next to HP and the order queue. No units-of-cargo framing,
+  no icon implying a physical tank: it's a budget, read the same way a mana or
+  stamina bar reads in other genres, just numeric rather than a bar (so
+  precise values are legible at a glance, which matters for planning burns
+  against an exact cost).
+- **The burn gesture (§6) previews the spend live.** While dragging a burn,
+  the readout updates continuously as a **before → after** pair — e.g.
+  `Δv 3.2 → 26.8 after` — so the player sees the exact cost and the resulting
+  balance before releasing. A drag that would leave the gauge at zero or
+  below is flagged before release, the same "don't let the player accidentally
+  strand themselves" rule the old cargo model had.
+- **"Empty gauge = drifting sitting duck" is an unmistakable state.** A unit at
+  zero Δv (unable to burn, still able to shoot) gets a distinct, high-salience
+  badge + alert (§7) — a tactically decisive condition that must never be
   discovered by surprise.
-- **Logistics is spatial.** Depot stocks, tanker routes, supply lines, and "this
-  fleet is beyond its fuel reach" are shown on the board and in the aggregate HUD
-  (§9): a fleet's reachable envelope, a depot's stock and draw, a supply line's
-  health. The player manages logistics by reading the map, not a spreadsheet.
-- **Depots are the baseline; full tanker-routing UI is a known complexity
-  risk, not a settled cut.** Forward depots and shipped propellant are the
-  core of the design — a fleet's reach envelope and a depot's stock/draw
-  render regardless. A full tanker-routing UI (individual tanker assignment,
-  route editing, supply-line micromanagement) is genuinely harder to keep
-  legible without turning logistics into a second, fiddly mini-game on top of
-  the trajectory-commitment core loop — whether gameplay `02`'s fuel model ends
-  up needing that much manual routing, or whether depots-with-automatic-draw is
-  enough, is still open on gameplay's side. **Fallback if full tanker-routing
-  proves too complex to keep legible:** the simplified depot-only
-  visualization (stock, draw, reach envelope, no per-tanker routing UI) stands
-  on its own as a complete design, not a stopgap. Exact aggregate/exception
-  scheme for fuel and orbital-depth state is OQ5, depending on gameplay `02`'s
-  fuel model.
+- **Aggregate/exception signaling still applies at the fleet level (§9).** The
+  aggregate HUD shows fleet-wide Δv health (e.g., "12 units low, 3 stranded")
+  rather than 200 individual gauges; exception badges surface only the units
+  that need attention, per the same aggregate-and-exception doctrine as fuel
+  had under the retired cargo model.
+
+**Three faction-specific refueling visualizations.** The home base is the fuel
+source for all three; what differs is how reserve reaches the front — and each
+needs its own legible read, distinct from the other two and from the
+owner-color channel:
+
+- **The Collective — peer-to-peer mesh.** Ships relay Δv to their neighbors;
+  reserve flows out from base through the connected swarm, and a ship cut off
+  from the mesh is **stranded** even with allies nearby. Visualized as thin
+  connective **mesh links** between in-range ships, carrying a slow animated
+  pulse in the direction reserve is flowing (base outward) so "supply is
+  reaching me" reads as motion, not a static line. **Legible at swarm scale
+  without clutter:** literal link-by-link rendering across a 120–200-unit
+  roster (architect `03` §5.1's provisional envelope) would be exactly the
+  spaghetti this document exists to prevent, so mesh links render only for the
+  unit(s) currently selected/hovered (reusing the selective-path-display
+  precedent, §5) — at system/fleet-marker scale, a collapsed marker instead
+  shows an aggregate **connectivity read** (e.g., a marker dims or gets a
+  broken-link badge once some fraction of its member ships are stranded),
+  the same collapse-preserves-a-live-signal pattern §8a already establishes
+  for attrition counts. A **stranded ship** gets its own high-salience badge
+  (broken-link icon), on the same footing as the empty-gauge badge above.
+  **Color:** mesh links and the flow pulse render in the Collective's own
+  fixed green terminal-glow (§8) — the bloom/brightness dimension, not a
+  saturated hull hue — so the mesh reads as Collective *material*, never as
+  or competing with any of the 8 owner hues on the same ships.
+- **Hegemony Corp — one shared pool, triple draw, tethered recharge.** A
+  single energy pool per unit covers move, shoot, *and* shield — the player
+  triages three uses of one bar — and it does **not self-regenerate**;
+  recharge only happens on a long-range tether to the home base, **one unit at
+  a time**. Visualized as: (1) **the pool itself** rendered like the Δv gauge
+  above but with three small use-icons (burn/weapon/shield) beside it that
+  highlight whichever draw is currently active, so a player triaging "can I
+  still shield after this burn" reads it in the same glance as the number;
+  (2) **the recharge tether** — a visible beam from the home base to whichever
+  unit is currently charging, rendered as a neutral white/grey pulse (matching
+  Hegemony's achromatic, no-emission material identity, §8 — never a colored
+  or owner-hued beam); (3) **the charge queue** — since recharge is
+  strictly one-at-a-time, the base shows a short queue readout (who's
+  charging now, how many are waiting, roughly how long) so a player with
+  several low-pool units gets an at-a-glance answer to "when is my fleet
+  whole again," not just a per-unit mystery. This level of per-unit and
+  per-queue detail is affordable specifically *because* Hegemony Corp's
+  roster is small (~15–25/player, architect's envelope) — the same
+  legibility-budget-matches-faction-scale principle §8a uses for the
+  Collective in reverse: a small roster earns a richer, more literal readout
+  where a swarm needs an aggregated one.
+- **The Dominion — dedicated tankers, thirsty overclock.** Mobile tanker units
+  top up frontline ships directly; the Dominion is the only faction with
+  tankers. Visualized as a transient **transfer beam** between a tanker and
+  the ship it's fueling, rendered as a neutral bright utility-beam effect (the
+  same "not owner-colored, not faction-RGB'd" treatment already established
+  for projectiles, §8 — a distinct third visual class: units, ownership-tinted;
+  faction material, its own fixed treatment; utility beams/projectiles,
+  neutral) with the receiving ship's Δv gauge ticking up live as transfer
+  happens. **Overclock's drain is shown alongside the existing overclock
+  affordance (§6, §9):** overclocking already renders a self-damage-risk
+  exception meter on the unit; that same readout gains a second element for
+  the accelerated Δv drain while overclocked, so a player sees both costs of
+  "burn hot" — self-damage risk *and* a fuel gauge falling faster than
+  normal — on one already-established piece of HUD real estate, not a new
+  affordance.
+
+**Numbers are gameplay's.** Mesh relay range/rate, the pool's per-use draw
+split, recharge time and tether range, and tanker transfer rate/range are all
+gameplay `02`'s to tune; this section specifies what each is visualized *as*,
+not the values. See OQ5.
 
 ### 11. Combat readability
 
@@ -750,15 +819,21 @@ readable by both attacker and defender.
 
 **The remnant-fleet last stand** (`00-vision.md` §Elimination) needs its own read:
 when a player loses their home base, production dies but surviving ships fight on
-using the fuel each still carries (fuel is a **per-unit carried budget** — architect
-`03` §3.5). The UI must make this state legible — the fleet is visibly in a
-**terminal, no-production** condition, and each ship's dwindling **per-ship delta-v
-budget** (§9, §10) reads as the clock running out on the last stand — through to the
-**spectate transition** when the last ship is gone. Whether remnant ships can still
-refuel at a surviving depot or tanker (extending the stand) is a **gameplay ruling**
-(gameplay `02` §6.5 / fuel-as-cargo), not decided here; the UI presents whatever
-resupply policy gameplay sets. Spectator hand-off is a clear, non-abrupt screen
-change (§13).
+using the Δv each still carries (fuel is a **per-unit gauge** — §10). The UI must
+make this state legible — the fleet is visibly in a **terminal, no-production**
+condition, and each ship's dwindling **Δv gauge** (§9, §10) reads as the clock
+running out on the last stand — through to the **spectate transition** when the
+last ship is gone. Since the home base is each faction's refueling source (§10),
+losing it plausibly ends **Hegemony Corp's** tethered recharge outright (no base
+to tether to) and may cut **the Collective's** mesh off from new reserve at the
+root (though ships already relaying to each other might keep redistributing what's
+left); **the Dominion's** tankers, being separate mobile units, could keep
+supplying a remnant fleet if the tankers themselves survive. Whether and how each
+mechanism degrades after base loss is a **gameplay ruling** (gameplay `02` §6.5),
+not decided here; the UI presents whatever per-faction resupply policy gameplay
+sets, using the same visualizations §10 already specifies (mesh links, recharge
+tether, tanker beam) rather than a new affordance for the last-stand case.
+Spectator hand-off is a clear, non-abrupt screen change (§13).
 
 ### 13. Screens & front-end flow
 
@@ -800,10 +875,11 @@ core loop.
   (`00-vision.md` §Time control), so the teaching surfaces use pause to let a
   concept land; the live multiplayer game then leans entirely on the planning-aid
   toolkit (§7). This is the honest bridge: learn with pause, play without it.
-- **Layered introduction.** Verbs, then overlays, then logistics: first the burn
-  gesture and coast (§6), then the gravity field and transfer windows (§3), then
-  fuel-as-cargo and sieges (§10, §12). The evolving-field concept is introduced
-  last and reinforced, because it is the hardest (OQ1).
+- **Layered introduction.** Verbs, then overlays, then fuel and sieges: first
+  the burn gesture and coast (§6), then the gravity field and transfer windows
+  (§3), then the Δv gauge and faction refueling and sieges (§10, §12). The
+  evolving-field concept is introduced last and reinforced, because it is the
+  hardest (OQ1).
 - **A single practice-mode scenario is the fallback if the fuller teaching
   suite doesn't land.** Teaching a player to read a field that keeps *changing*
   is a genuinely hard design problem (OQ1) that will need iteration — richer
@@ -937,9 +1013,18 @@ their current status.
    implementation pass (exact hex/bloom-intensity values) against the real
    starfield, not a cross-doc dependency any longer.*
 
-5. **Fuel & altitude signaling (OQ5).** The exact aggregate/exception scheme for
-   fuel-as-cargo and orbital-depth state at few-pixel scale. **Depends on gameplay
-   `02` §3.4 fuel model.**
+5. **Fuel & altitude signaling (OQ5) — REOPENED for the new Δv fuel model.**
+   The fuel half of this OQ is rewritten: the fuel-as-cargo aggregate/exception
+   scheme is retired along with the pillar (§10). What's now open is the
+   **numeric tuning behind the three faction refueling visualizations** §10
+   specifies — mesh relay range/rate and the stranded-threshold (the
+   Collective), the pool's per-use draw split and recharge time/tether range
+   (Hegemony Corp), tanker transfer rate/range (the Dominion) — all **gameplay
+   `02`'s to set**; this doc's visualizations (mesh pulse, triple-draw bar +
+   tether + queue, transfer beam) hold regardless of the exact values. The
+   orbital-depth half is unrelated to fuel and unaffected: the exact
+   aggregate/exception scheme for siege low-orbit-exposure state (§12) still
+   depends on gameplay `02`'s siege model.
 
 6. **Signature-verb inputs (OQ6) — REOPENED under high asymmetry.** The retired
    "all three verbs reuse an existing gesture" finding no longer holds: high
@@ -1007,7 +1092,8 @@ their current status.
 ---
 
 *Dependencies summary — this document relies on: gameplay `02` (resource model,
-fuel-as-cargo cut, doctrine-hook specs for overclock/modular-construction/roster
+the per-unit Δv fuel model and its three faction refueling mechanisms'
+numeric tuning, doctrine-hook specs for overclock/modular-construction/roster
 composition, extraction-pulse mechanic, scouting/fog state, combat clustering);
 architect `03` (per-frame field data, the per-faction unit-ceiling envelope,
 projectile/particle caps, interest management, preview-horizon bounds, spectator

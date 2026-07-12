@@ -3,9 +3,12 @@
 > **Status: current, 2026-07-12.** This bible's faction section (§3) and all
 > faction-dependent naming and visual-fiction content were rewritten to match
 > `00-vision.md`'s restored three-faction Linux/Mac/PC premise, per director
-> call (`notes/faction-revert-brief.md`). Everything that rewrite didn't
-> touch — the Spindle/Claim setting, Drift/slush canon, the body archetypes,
-> the bounded-board and no-body-moving guardrails — carries over unchanged.
+> call (`notes/faction-revert-brief.md`). Resource canon (§2) reflects the
+> director-locked fuel model: fuel is an abstract per-unit Δv gauge, not
+> shipped cargo, and **slush is retired** — the economy is Drift and minerals
+> only, and refueling is a distinct fiction per faction. Everything neither
+> change touched — the Spindle/Claim setting, the body archetypes, the
+> bounded-board and no-body-moving guardrails — carries over unchanged.
 > Cross-references to `02`/`03`/`04` use their own current section numbers
 > where those docs have landed matching updates; expect drift until the next
 > cross-consistency pass reconciles them.
@@ -32,8 +35,9 @@ Where the fiction and a shipped mechanic disagree, the mechanic wins and the
 fiction is rewritten to cover it. This rule is not a disclaimer — it is the
 method. The whole setting below was reverse-engineered from the fixed
 constraints (one gravity field, up-to-8 any-composition play, a live mutually
-gravitating board, an unshareable resource, fuel as physical cargo), so that
-each pillar of the world is load-bearing for something a player sees or does.
+gravitating board, an unshareable resource, fuel as a finite per-unit budget),
+so that each pillar of the world is load-bearing for something a player sees
+or does.
 
 ---
 
@@ -103,7 +107,7 @@ the way miners everywhere name the kind of thing, not the individual:
   salvage from (§3.4).
 
 The **home base** each player is anchored to is itself a named place in this set —
-your foothold and refinery, the stake that says the ground is yours (§5.2). The
+your foothold and your works, the stake that says the ground is yours (§5.2). The
 proper names of a given Claim's bodies are generated or player-supplied flavor,
 not canon; the archetypes above are canon. Cross-ref **`04`** (gravity-field
 visualization, home-base landmarks) and **`03`** (system generator, body
@@ -150,8 +154,8 @@ on rails**, falling through the gravity field exactly as physics dictates (`02
 over the world; it is what flying *is* in a world where fuel is real and gravity
 is the only thing moving you for free.
 
-That same finiteness is why an empty tank is a death sentence (§5.3, `02 §2.1`),
-and why fuel is a cargo you ship rather than a number you spend (§2.3).
+That same finiteness is why an empty tank is a death sentence (§5.3, `02 §2.1`)
+— and why refueling is where the three outfits stop looking alike (§2.3).
 Cross-ref **`02`** (core loop, delta-v as master currency).
 
 ### 2. Drift (resource canon)
@@ -206,24 +210,33 @@ countdown, and not something anyone's mining accelerates or relieves). This
 respects both guardrails in §1.3: the liveliness is a fixed backstory fact, and
 no digging shifts a body. Cross-ref **`03`** (bounded-stability regime).
 
-#### 2.3 Drift and propellant
+#### 2.3 Fuel and the shape of refueling
 
-Two different substances move the economy, and keeping them distinct is what
-makes the fuel-as-cargo pillar legible. **Drift** is the high-value ore you
-fight for. **Slush** — the miners' word for the commonplace cryogenic reaction
-mass that ordinary engines burn — is the fuel you must physically ship to the
-front (§7.3). Per gameplay's resolved three-resource economy (`02 §3.1`), slush
-is **refined from bulk minerals** at a refinery (§4.2), not from Drift; it is
-cheap and abundant relative to the ore, but it is *heavy* and *finite in the
-field*, so getting it where your fleet needs it is itself an orbital-mechanics
-problem: tankers ferry it, depots cache it forward, and cutting a rival's slush
-line is real gameplay (`02 §3.4` fuel-as-cargo).
+The Spindle's economy runs on **two** substances, not three. **Drift** is the
+rare ore everyone fights for (§2.1–2.2). **Minerals** are the common ore every
+outfit digs up and spends directly on hulls and structures — no refining
+step, no third resource in between. The director's fuel model retired the old
+propellant pillar entirely: the
+substance once canonized here as **slush** — a cryogenic reaction mass,
+refined and physically shipped to the front — no longer exists. Neither does
+the idea that fuel is cargo a rival can intercept mid-flight.
 
-No outfit burns Drift itself, and none cuts its slush with the ore. All three
-factions fly on the same slush, refined the same way — what distinguishes them
-is what each does with the tank it's given. The Dominion's overclock hook
-spends thrust and hull integrity past the rated limit (`02 §5`); that is a
-hardware risk, not a fuel grade. Cross-ref **`02 §3.1`**.
+A ship's fuel is now an abstract **Δv gauge**: a tank that drains as it burns
+and has to be topped up, never a good that moves on a trajectory of its own.
+This keeps the core fiction of §1.4 intact — you spend a finite thrust budget
+and coast between burns — but *how the tank gets refilled* stopped being one
+shared system the moment slush left canon. It is now the single most
+character-revealing thing about how an outfit operates, because refueling is a
+**faction identity**, not an economy mechanic, and the three powers do it in
+three completely different ways, detailed with each faction below (§3.2–3.4):
+the Collective relays fuel hull-to-hull across its own swarm, Hegemony Corp
+recharges one ship at a time on a tether back to its home base, and the
+Dominion — the only outfit with anything that still resembles a fuel-hauling
+unit — runs dedicated tanker rigs out to the front.
+
+No outfit burns Drift itself or cuts fuel with the ore (§2.2); that heresy
+belonged to the retired cult concept and has no home in this canon. Cross-ref
+**`02 §3.1`** (resource model), **`02`** (fuel/Δv mechanics).
 
 ### 3. The powers (faction identity — not mechanics)
 
@@ -281,6 +294,13 @@ command ship).
   adjusting — but the swarm in aggregate reads as fluid, a school of fish
   rather than a formation. The eye reads them as *the ones who never stop
   tinkering, even mid-flight.*
+- **Refueling:** a peer-to-peer mesh, not a supply line. Every hull relays Δv
+  to its neighbors, so fuel flows outward from the Root through however much
+  of the swarm is still connected — no tanker, no single line to cut, only the
+  mesh itself. The Collective calls the network **the Mirror**, the way a
+  software mirror serves the same thing from wherever it's asked; a hull that
+  drifts out of relay range hasn't been rationed, it's **gone dark** — cut off
+  from the Mirror and running down alone (§2.3).
 
 Their hull lines take names in the spirit of the old joke — short, faintly
 nerdy, distro-flavored — but shipped copy must use **invented parody names**,
@@ -306,6 +326,12 @@ self-contained ships).
 - **Motion (shared spec, §4.3):** smooth, confident, minimal correction —
   Hegemony hulls move like the trajectory was already solved before the burn.
   The eye reads them as *the ones who never look like they're trying.*
+- **Refueling:** a leash, not a line. Every hull draws off one shared reserve
+  at the Campus, and that reserve does not travel — a ship burns down and
+  returns, one at a time, along a long-range tether to the one place that can
+  recharge it. Hegemony's product-clean name for this is **the Valet**: proud
+  self-containment with a cord nobody in the marketing department mentions
+  (§2.3).
 
 Hegemony's linguistic skin (§4.2) is corporate product-naming: clean,
 singular, capitalized nouns presented like trademarks. "Hegemony doesn't need
@@ -335,6 +361,12 @@ self-damage).
   visibly strain and shudder under thrust, with the occasional stutter or
   backfire that reads as the overclock costing something. The eye reads them
   as *the ones running hotter than they should, right up until they don't.*
+- **Refueling:** brute-force logistics, and the one faction that still has
+  anything like it. Dedicated tanker rigs — **the Reload** (§4.2) — loud,
+  oversized, built to carry more reserve than they should, physically haul
+  fuel out to hungry, overclocking hardware that burns through everything it's
+  given. The Dominion is the one outfit where "cut the supply line" still
+  means exactly what it always meant: kill the tanker (§2.3).
 
 The Wakes' derelicts and dead comets (§1.2) are where the Dominion does its
 actual shopping — the graveyard-salvage register once carried by a retired
@@ -368,10 +400,10 @@ shorter and cheekier.
 
 | On-tone | Off-tone (do not ship) |
 | --- | --- |
-| "Tank's dry. You're a rock now." | "Propellant reserves have been depleted." |
+| "Tank's dry. You're a rock now." | "Fuel reserves have been depleted." |
 | "Somebody's digging out past the Baron. Rude." | "Mining activity detected in sector 7." |
 | "Somebody forked the hull again. It's uglier. It's faster. Ship it." | "The engineering department filed a design change." |
-| "You lost the yard. Ships fly till the slush runs out — make it count." | "Your home base is destroyed. Remaining units will operate autonomously." |
+| "You lost the yard. Ships fly till the tank runs dry — make it count." | "Your home base is destroyed. Remaining units will operate autonomously." |
 | "That Dominion tank just cooked its own capacitor bank showing off. Worth it." | "Dominion unit sustained self-inflicted damage from overclocking." |
 
 Rule of thumb: if a line could appear in a spreadsheet, it is off-tone. If it
@@ -389,8 +421,10 @@ know anything else.
 **The locked names** (these replace the `00-vision.md` working names everywhere):
 
 - **The region / setting:** the **Spindle** (frontier belt); a **Claim** (one
-  struck system = one match); **Drift** (the ore); **slush** (propellant); and
-  the body archetypes of §1.2 (the Cinder, the Baron, Lodes, Slagworlds, Wakes).
+  struck system = one match); **Drift** (the ore); **minerals** (the common
+  ore, no special name); and the body archetypes of §1.2 (the Cinder, the
+  Baron, Lodes, Slagworlds, Wakes). *(Retired: "slush," the mined/refined/
+  shipped propellant resource — cut with the fuel-as-cargo pillar, §2.3.)*
 - **The three powers:** **The Collective** (open-source swarm), **Hegemony
   Corp** (premium integration), **The Dominion** (overclocked brute force).
   *(Supersedes the Trammel Guild / Grubstake Haulage / the Lambent / the
@@ -422,22 +456,41 @@ Gameplay (`02`) owns the stable, faction-agnostic *role*; this bible owns the
 *flavor name* each outfit gives that role. One role = one gameplay concept,
 worn by up to **three** faction-flavored names (down from four — the Longview
 row is retired). The table below maps the **role list gameplay locked** (`02
-§8`: home base, outpost, extractor, refinery, depot, tanker, strike craft,
-lance craft, sensor picket) into each faction's linguistic skin. Note the flavor names deliberately avoid gameplay's
-functional words — the energy unit's *role* is "lance craft," so no faction's
-flavor name is "Lance."
+§8`: home base, outpost, extractor, tanker, strike craft, lance craft, sensor
+picket, missile craft, interceptor) into each faction's linguistic skin. Note
+the flavor names deliberately avoid gameplay's functional words — the energy
+unit's *role* is "lance craft," so no faction's flavor name is "Lance."
 
 | Functional role (owned by `02`) | The Collective | Hegemony Corp | The Dominion |
 | --- | --- | --- | --- |
 | Home base | the Root | the Campus | the Rig |
 | Outpost | the Fork | the Store | the Tower |
 | Extractor | the Daemon | the Harvest | the Miner |
-| Refinery | the Pipeline | the Studio | the Furnace |
-| Depot | the Cache | the Vault | the Stack |
-| Tanker | the Mirror | the Valet | the Reload |
+| Tanker *(Dominion only)* | — no equivalent unit | — no equivalent unit | the Reload |
 | Strike craft *(kinetic)* | the Patch | the Prime | the Frag |
 | Lance craft *(energy)* | the Kernel | the Halo | the Overclock |
 | Sensor picket | the Grep | the Genius | the Ping |
+| Missile craft | the Spawn | the Salvo | the Rocket |
+| Interceptor *(PD craft)* | the Trap | the Aegis | the Firewall |
+
+*(Missile craft and interceptor are newly locked in gameplay's `02` §8 role
+list — named here for the first time while closing out the row below; flag if
+this should've waited for a separate pass.)*
+
+**Refinery, depot, and tanker under the fuel model — resolved.** Gameplay
+confirmed refinery and depot are cut from the structure roster entirely: with
+the two-resource economy and no propellant, neither building has anything
+left to hold or produce, and the home base is the sole fuel source for all
+three factions (`02 §8`). Their table rows are dropped along with them. Their
+flavor names retire too — "the Pipeline"/"the Studio"/"the Furnace" (refinery)
+and "the Cache"/"the Vault"/"the Stack" (depot) — though the words themselves
+stay live in each faction's linguistic-skin word bank (above) for barks and
+flavor text; no natural next role needed them the way the Mirror/Valet reuse
+(for Tanker, below) did, so they're retired clean rather than forced into a
+new fit. Tanker
+stays confirmed Dominion-exclusive: the Collective's old Tanker name "the
+Mirror" and Hegemony's "the Valet" are repurposed as their refuel-mesh and
+recharge-tether names (§3.2–3.3).
 
 **Signature-verb flavor names.** The mechanical verbs behind each faction's
 doctrine hook are owned by `02 §5` and are being locked there in parallel with
@@ -537,7 +590,7 @@ This keeps the fiction honest about what the game actually does.
 #### 5.2 The home base as your claim
 
 Your **home base** is the stake that makes the ground yours: your foothold, your
-refinery, and the fixed anchor that marks the field as claimed (§1.2; `02 §6.5`;
+works, and the fixed anchor that marks the field as claimed (§1.2; `02 §6.5`;
 `04 §12`). It is the one place on a restless board that does not move — the mental
 landmark players navigate by, the heart of your economy, and the target every
 siege is aimed at. Fictionally it is where an outfit *plants its flag*: to hold
@@ -548,19 +601,21 @@ the Claim is to hold your base, and to lose it is to lose the ground.
 To take the Claim is to be the last power with a foothold; that is why the win
 condition is elimination (`00-vision` Win condition; `02 §6.5`). When your home
 base falls, you lose your production and your claim to the ground — but your
-ships in the black do not vanish. They **fight on** on the slush already in their
-tanks (§2.3): a doomed, dangerous last run whose clock is set by the fact that
-*nothing is refining more* — no base, no new slush, and no resupply, because when
-the base dies the forward stock is stranded with it (`02 §6.5`, carried-fuel-only).
-What each hull carries only ever runs down, until the fuel is gone and you drift
-(§1.4). Then you spectate.
+ships in the black do not vanish. They **fight on** on whatever is left in the
+tank (§2.3): a doomed, dangerous last run whose clock is set by the fact that
+*nothing is refueling them anymore* — and each outfit loses that lifeline in
+its own way, true to its own fiction (§3.2–3.4): the Collective's Mirror has no
+Root left to relay from, Hegemony's tether has nowhere left to return to, the
+Dominion's tankers have no yard left to haul from. What each hull carries only
+ever runs down, until the fuel is gone and you drift (§1.4). Then you spectate.
 
 The fiction owns the *feel* of this — the last stand is meant to read as a crew
 that lost the yard and decided to make the survivors pay for it — while the
 mechanics (remnant behavior, fuel bound, spectate transition) are owned by **`02
 §6.5`** and its readability by **`04 §12`**. Kingmaking, in FFA, is accepted
-frontier texture: a dying outfit spending its last slush to settle a grudge is
-exactly the register "The Claim" is written in — bounded, in the end, by the tank.
+frontier texture: a dying outfit spending its last reserve to settle a grudge
+is exactly the register "The Claim" is written in — bounded, in the end, by
+the tank.
 
 ---
 
@@ -582,13 +637,17 @@ just where the writing effort has and hasn't gone so far.
   Baron, Lodes, Slagworlds, Wakes) — enough named character that a generated
   system reads as a place, without a fixed atlas the generator can't honor.
 - **Drift canon** at minimum depth (§2): finite-and-unsharable, the extraction
-  pulse, the intrinsic glow, and the slush-vs-Drift distinction that the
-  fuel-as-cargo pillar needs (`02 §3.4`).
+  pulse, the intrinsic glow, and the Drift-vs-minerals two-resource economy
+  (`02 §3.1`).
 - **Tone and naming applied to all shipping content** (§4.1–4.2): faction and unit
   flavor-names for the shipped roles, HUD alert voice, victory/defeat lines.
 - **The two fixed emission signatures** (§4.3): the Collective's dim
   phosphor-green terminal-glow and the Dominion's cycling multicolor rig —
   cleared against the revert's owner-hue set with ux (§7.6).
+- **The three refuel identities** (§2.3, §3.2–3.4): the Collective's mesh
+  relay (the Mirror), Hegemony Corp's home-base tether (the Valet), and the
+  Dominion's tanker rigs (the Reload) — each faction's fuel fiction is fully
+  specified.
 
 ### 6.2 Not yet detailed
 
@@ -635,9 +694,12 @@ Explicit and owned; nothing vague hides in the prose above.
   bible cites (e.g. `02 §5.x`) may drift until those passes land and get
   reconciled at the next cross-consistency pass.
 
-- **7.3 — Drift's in-world nomenclature.** *(Resolved, revert 2026-07-12.)*
-  "Drift" is the universal miners' slang and the canonical term (§2.1); "slush"
-  is propellant (§2.3). Each outfit's private name for Drift follows its
+- **7.3 — Drift's in-world nomenclature.** *(Resolved, revert 2026-07-12;
+  updated for the fuel-model retirement of slush, same date.)* "Drift" is the
+  universal miners' slang and the canonical term (§2.1); the economy's only
+  other resource is plain **minerals** (§2.3), with no special slang of their
+  own. There is no propellant resource anymore — "slush" is retired along with
+  the fuel-as-cargo pillar. Each outfit's private name for Drift follows its
   linguistic skin (§4.2) — Collective "the source," Hegemony Corp "the asset,"
   Dominion "the loot" — as flavor, with "Drift" as the shared word everyone
   actually uses.
@@ -677,13 +739,27 @@ Explicit and owned; nothing vague hides in the prose above.
   bible owns the *flavor* name and per-faction linguistic skin layered on top
   (§4.2). One role = one gameplay concept with up to **three** faction-flavored
   names (down from four — the process, not just the Longview row, survives the
-  revert). The role list (`02 §8`: home base, outpost,
-  extractor, refinery, depot, tanker, strike craft, lance craft, sensor
-  picket) is now fully re-skinned for the three restored factions in the §4.2
-  table. Checked against gameplay's parallel `02` revert: strike craft and
+  revert). The role list (`02 §8`: home base, outpost, extractor, tanker,
+  strike craft, lance craft, sensor picket, missile craft, interceptor — post
+  fuel-model, refinery and depot cut, §7.9) is now fully re-skinned for the
+  three restored factions in the §4.2 table. Checked against gameplay's
+  parallel `02` revert: strike craft and
   lance craft remain **two shared functional roles across all three
   factions** — Hegemony and the Dominion field them as fixed hulls, the
   Collective assembles them as modular recipes on the same chassis (`02 §5.4`,
   `02` combat roster table) — so the high-asymmetry model (§3.1) does not
   break the two-combat-role structure or this bible's per-faction naming
   table. Closed.
+
+- **7.9 — Depot (and refinery) under the new fuel model.** *(Resolved
+  2026-07-12.)* Gameplay confirmed both refinery and depot are cut from the
+  structure roster entirely (`02 §8`) — with the two-resource economy and no
+  propellant, neither building has anything left to hold or produce, and the
+  home base is the sole fuel source for all three factions. Tanker remains
+  the one confirmed exception, Dominion-only. Their functional-naming table
+  rows (§4.2) are dropped along with the roles; the flavor names themselves
+  ("the Pipeline"/"the Studio"/"the Furnace" for refinery, "the Cache"/"the
+  Vault"/"the Stack" for depot) stay available in each faction's
+  linguistic-skin word bank for barks and flavor text, since no natural next
+  role needed them the way the Mirror/Valet reuse did for Tanker — retired
+  clean rather than forced. Closed.

@@ -83,12 +83,15 @@ between burns, and are exactly predictable while coasting.
   production; surviving ships keep flying on the fuel they carry — a doomed
   but dangerous last stand — then you spectate. Kingmaking is accepted FFA
   texture, bounded by dwindling fuel.
-- **Fuel-as-cargo is a named pillar.** Propellant is mined/refined and
-  physically shipped; tankers, depots, and supply-line raiding are real
-  gameplay. **How deep the tanker layer goes is UNDECIDED** — full tanker micro
-  vs. automated set-and-forget routes vs. bulk depot-to-depot flow — deferred to
-  a dedicated fuel/logistics pass (gameplay `02` OQ10). The pillar (logistics is
-  a real orbital problem; supply lines are raidable) holds regardless of which.
+- **Fuel is a per-unit Δv budget.** Every ship carries a delta-v reserve, spent
+  1:1 by its burns; empty means it coasts on its current trajectory until
+  refueled. Fuel is not cargo and not an economy resource — **refueling is a
+  faction identity**: the Collective relays Δv ship-to-ship across its connected
+  swarm; Hegemony Corp recharges one unit at a time on a long-range tether to its
+  home base (one shared energy pool per ship covers moving, firing, and
+  shielding); the Dominion runs dedicated tanker rigs out to its thirsty,
+  overclocking hulls. The home base is the fuel source; factions differ in how it
+  reaches the front. (Fuel-as-cargo was considered and rejected as a pillar.)
 - **Win condition: elimination** — destroy every opposing home base; last
   team standing wins. Home bases are fixed anchors: spawn, economy heart,
   siege target, and the board's persistent visual landmarks.
@@ -136,6 +139,10 @@ indicators. The CRT-radar/command-screen look is discarded.
 - Bodies on fixed Keplerian rails (team's joint recommendation; overridden by
   director for emergent primary-body drama).
 - Faction color as ownership color (collides at 8 players + mirror matches).
+- *(Rejected 2026-07-12)* Fuel-as-cargo (mined/refined/shipped propellant,
+  tankers/depots/supply-line raiding as a game-wide pillar) — collapsed to a
+  per-unit Δv budget with faction-specific refueling; the "slush" propellant
+  resource retired with it (economy is Drift + minerals).
 - *(Reversed 2026-07-12)* The prior rejection of legacy's Linux/Mac/PC faction
   joke — the director reinstated it as the game's three-faction model. The
   four-faction moderate-asymmetry model (Trammel/Grubstake/Lambent/Longview) it
@@ -143,8 +150,8 @@ indicators. The CRT-radar/command-screen look is discarded.
 
 ## Open questions (by owner)
 
-- **gameplay:** resource model made explicit (Drift + propellant? refining?),
-  extraction-pulse mechanics, fairness-under-drift rework **now with asymmetric
+- **gameplay:** resource model settled at **Drift + minerals** (fuel is a
+  per-unit Δv budget, not a resource — slush retired), extraction-pulse mechanics, fairness-under-drift rework **now with asymmetric
   unit counts**, the three faction hooks specced (Collective modular
   construction, Hegemony high-quality few, Dominion overclocking), signature verb
   specs, anti-stall pacing numbers. Unit-count budget defers to architect's

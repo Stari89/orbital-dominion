@@ -17,9 +17,12 @@ below: commit-to-trajectory is the core verb; **mutual gravity** among primaries
 (the board itself drifts — `00-vision` §Physics); fleets in the **tens per
 player, an architect-owned spike sizes the ceiling and it is no longer uniform
 across factions** (`00-vision` §Scope — the prior fixed ~50–60 ceiling is
-retired); hard real-time, **no pause**; elimination win; fuel-as-cargo is a
-named pillar; **high faction asymmetry** — three literal doctrines (Collective
-/ Hegemony Corp / Dominion), not a shared toolkit with a doctrine dial.
+retired); hard real-time, **no pause**; elimination win; **fuel is a per-unit
+delta-v gauge, not cargo** (§2.1 — the prior fuel-as-cargo pillar is retired,
+director call 2026-07-12); **high faction asymmetry** — three literal
+doctrines (Collective / Hegemony Corp / Dominion), not a shared toolkit with a
+doctrine dial, now expressed across construction, roster, combat verb, **and
+refueling mechanism** (§5).
 
 **What the faction revert changed.** This document retires the four-faction
 moderate-asymmetry model (Trammel Guild / Grubstake Haulage / the Lambent /
@@ -55,28 +58,37 @@ gravity field deterministically), which is what makes the preview honest (§2.3)
 and the netcode sparse (architecture doc §3.5).
 
 **1.3 The macro loop.** Wrapped around the moment-to-moment is the strategic
-cycle: **extract** resources from bodies → **refine and ship propellant** to the
-front → **produce** units and structures → **expand** to new bodies as deposits
-deplete → **force the siege** of enemy home bases. Each turn of this loop
-escalates board contact: expansion is not optional (deposits are finite, §3.2),
-so players are pushed into each other's paths whether or not they seek a fight.
-The two loops interlock — the macro loop decides *what forces exist and where the
-fuel is*, the minute-to-minute loop decides *where they go and who wins the
-exchange*.
+cycle: **extract** Drift and minerals from bodies → **produce** units and
+structures at the home base → **expand** to new bodies as deposits deplete →
+**force the siege** of enemy home bases. Each turn of this loop escalates board
+contact: expansion is not optional (deposits are finite, §3.2), so players are
+pushed into each other's paths whether or not they seek a fight. The two loops
+interlock — the macro loop decides *what forces exist and how far from home
+they can operate before refueling matters* (§2.1, §5), the minute-to-minute
+loop decides *where they go and who wins the exchange*.
 
 ### 2. Orbital Movement & the Command Model
 
-**2.1 Delta-v as master currency.** Every unit carries a finite delta-v budget
-(a function of its propellant load and engine efficiency); every burn spends it;
-a unit with an empty tank is a drifting, near-helpless object that can still
-shoot but can no longer choose where it goes. Burns are **discrete impulse
-events, not held continuous thrust.** This is both a legibility rule (a
-trajectory is a sequence of coasts punctuated by instantaneous kicks, not a
-smear of continuous acceleration) and a netcode rule (it lets the server
-broadcast sparse burn-events rather than streaming positions — architecture doc
-§3.5, §7.2). Delta-v is the resource every other decision is denominated in:
-a "cheaper" transfer means fewer delta-v spent, and a stranded fleet is a fleet
-that ran its budget to zero.
+**2.1 Delta-v as master currency (per-unit gauge, director-locked 2026-07-12).**
+Every unit type carries a **fixed delta-v budget** — a gauge, not a resource
+derived from mass or propellant load. A burn of magnitude `|Δv|` costs exactly
+that much, **1:1, no rocket equation, no mass term**: this is deliberately the
+simplest possible model, matching what legacy actually shipped and proved out
+(`legacy/packages/shared/src/physics/delta-v.ts`, `ecs/burn.ts`, `ecs/units.ts`)
+rather than a fuel-mass fantasy legacy never built. Burns are **discrete
+impulse events, not held continuous thrust** — a legibility rule (a trajectory
+is a sequence of coasts punctuated by instantaneous kicks) and a netcode rule
+(sparse burn-events, not streamed positions — architecture doc §3.5, §7.2).
+**An empty gauge means the unit coasts on its current trajectory and cannot
+maneuver — it is not destroyed** and can still fight with whatever weapons
+don't require repositioning (a stationary gun arc, or simply waiting for a
+target to come to it). Delta-v is the currency every movement decision is
+denominated in: a "cheaper" transfer spends less of the gauge, and a stranded
+unit is one that ran its gauge to zero far from where it can refuel. **Fuel is
+not cargo, not mined, not refined, and not purchased** — refueling is instead
+about **time and positioning**, and it is where the three factions diverge
+hardest (§5): the home base is the universal fuel source, and each faction has
+its own mechanism for getting a recharge from base to the front.
 
 **2.2 Command grammar.** The verbs a player issues, all of which the UX input
 scheme must express (ux `04` §6):
@@ -191,37 +203,33 @@ with ux (`04` §14, the moving-and-evolving-board tutorialization).
 
 ### 3. Economy
 
-**3.1 Resource model (resolved — three resources; propellant refined).** The
-economy runs on **three resources**, chosen so each pays for a distinct strategic
-tension:
+**3.1 Resource model (two resources — propellant retired 2026-07-12).** The
+economy runs on **Drift and minerals only**. The prior three-resource model's
+propellant/"slush" resource is **retired outright** along with the fuel-as-cargo
+pillar (§2.1): fuel is a per-unit delta-v gauge, not a mined-refined-shipped
+commodity, so there is nothing left for a fuel resource to *be*.
 
 - **Drift** — the high-value, contested ore. Finite and unsharable (lore `01`
-  §2.1). It gates the advanced edge: high-grade propellant (below), advanced
-  unit classes (missiles, point defense — §4.1), and faction upgrades. **Drift
-  extraction is the loud one** — it
-  emits the detectable pulse (§3.3). Drift is scarce and concentrated, so its
-  deposits are the map's natural contested objectives.
+  §2.1). It gates the advanced edge: advanced unit classes (missiles, point
+  defense — §4.1) and faction upgrades (§3.6), including any per-unit
+  delta-v-budget upgrades a faction's tech tree offers. **Drift extraction is
+  the loud one** — it emits the detectable pulse (§3.3). Drift is scarce and
+  concentrated, so its deposits are the map's natural contested objectives.
 - **Minerals** — the bulk construction material, mined from many bodies and
   comparatively common. Feeds hull and structure production. **Mineral extraction
   emits no pulse** — the pulse is a property of cracking dark-energy Drift
   specifically (lore `01` §2.1), so a mineral economy is genuinely silent and can
   be grown in concealment. (This is the deliberate design contrast: the *valuable*
   ore is the *loud* one.)
-- **Propellant** — the fuel, and the subject of the fuel-as-cargo pillar (§3.4).
-  **Propellant is refined, not mined.** A refinery converts minerals into
-  standard-grade propellant; a **Drift-boosted high grade** (higher specific
-  impulse → more delta-v per unit mass) is available to those willing to spend
-  scarce Drift on it, open to every faction rather than tied to one doctrine —
-  it is a general lever any faction can pull to buy operational range or feed
-  the Dominion's overclock draw (§5.5). Propellant is then physically shipped
-  to the front.
 
 The strategic spine this creates: **you must mine Drift to stay competitive on
-tech and high-performance fuel, but mining Drift broadcasts your position.** A
-quiet mineral-only economy is survivable but falls behind. Economy growth
-genuinely fights concealment, exactly as the pillar demands. Residual tuning
-(deposit sizes, refine ratios, high-grade delta-v premium) is balancing work,
-tracked in Open Questions.
+tech and unit classes, but mining Drift broadcasts your position.** A quiet
+mineral-only economy is survivable but falls behind. Economy growth genuinely
+fights concealment. What this model no longer has to do: pay for fuel — with
+propellant gone, delta-v is a gauge every unit carries by design (§2.1), and
+getting a recharge to the front is a matter of time and positioning (§5), not
+an economy output. Residual tuning (deposit sizes and Drift-upgrade costs) is
+balancing work, tracked in Open Questions.
 
 **3.2 Extraction and expansion pressure.** Bodies hold a finite number of mine
 sites; a player builds an **extractor** on a site to draw the resource, and
@@ -271,31 +279,32 @@ Exact numbers (radius-per-rate curve, ping cadence, decay time) are balancing
 work (Open Questions), but the mechanic is fully specified above and its
 visualization is owned by ux `04` §3a/§9.
 
-**3.4 Fuel-as-cargo (named pillar).** Propellant is refined (§3.1) and then
-**physically shipped** across the system — it is a cargo with mass and a location,
-never a global pool that teleports to where it is spent. Three structural pieces:
+**3.4 Refueling: the home base as fuel source (director-locked 2026-07-12,
+replaces the retired fuel-as-cargo pillar).** Fuel is a per-unit delta-v gauge
+(§2.1), not a resource, so there is no propellant to mine, refine, ship, store,
+or buy. What replaces the old cargo pillar is a **unifying frame plus a
+faction fork**: the **home base is the universal fuel/energy source** for
+every faction, and the three factions differ entirely in *how* a recharge gets
+from base to the front — this is now a first-class asymmetry axis, specced in
+full per faction in §5 (§5.3 the Collective's mesh, §5.4 Hegemony Corp's
+tethered energy pool, §5.5 the Dominion's tanker rigs). Two consequences follow
+for every faction alike:
 
-- **Depots** — forward caches of propellant. A depot holds a stock at a body or
-  station; units refuel from a depot within range. Depots let a player *stage*
-  fuel ahead of an operation instead of flying every unit home to tank up.
-- **Tankers** — units that ferry propellant from refineries/depots to the front,
-  or directly to a fleet in the field. Tanker routing is itself an orbital
-  problem: a tanker is a slow, valuable, delta-v-spending unit on a readable arc.
-- **Supply-line raiding** — because fuel physically moves on trajectories, cutting
-  an enemy's tanker or destroying a forward depot is a real, high-value play. A
-  fleet that out-ran its fuel line is a fleet you can strand (§2.7 delta-v denial
-  at the logistical scale).
-
-Getting fuel to the front is an orbital-mechanics problem, not an accounting one.
-**The tanker routing model is genuinely undecided (see OQ10) — deferred to a
-dedicated fuel-and-logistics pass, not resolved here.** Depots and shipped
-propellant are settled as part of the design either way; what's open is *how*
-a tanker gets fuel from a refinery/depot to where it's needed. Three options
-are on record with no lean toward any of them: full player-directed tanker
-micro, automated set-and-forget standing routes, or bulk depot-to-depot
-movement with no player-directed tanker entity at all. Each has a materially
-different UI, sim, and pacing footprint (ux `04` §10), which is exactly why
-this is being deferred to its own pass rather than decided in passing here.
+- **Refueling costs time and positioning, never resources.** There is no
+  accounting problem to solve (no fuel to budget against Drift/minerals) — the
+  problem is entirely orbital: how close is a unit to whatever its faction's
+  delivery mechanism requires (mesh contact, base tether range, a tanker's
+  position), and how long does the recharge take.
+- **Supply-line raiding is no longer a general pillar — it survives only where
+  a faction's mechanism creates a raidable target.** The Dominion's tanker
+  rigs are physical units on readable arcs, so hunting one down to strand a
+  frontline force is a real, high-value play (§2.7 delta-v denial at the
+  logistical scale) — the direct descendant of the old convoy-raiding idea,
+  now scoped to one faction rather than the whole economy. The Collective has
+  an analogous but distinct vulnerability: picking off the ships that relay
+  its mesh can sever a forward detachment from base (§5.3). Hegemony Corp has
+  neither a convoy nor a mesh to attack — its vulnerability is structural
+  range limitation (§5.4), not a target to raid.
 
 **3.5 Production and construction.** The home base and outposts build units and
 structures. Build costs and times are tuned so that fielding **up to a
@@ -425,8 +434,15 @@ few-pixel scale. Kinetic damage is `base × f(closing_velocity)` (a monotonic
 scaling, curve TBD in balancing); energy and missile damage are fixed per hit.
 There are no critical hits or randomness in resolution: the same geometry
 produces the same outcome, which the deterministic sim requires and which keeps
-the "commit to a trajectory" bet honest. Exact HP values and the closing-velocity
-curve are balancing work (Open Questions).
+the "commit to a trajectory" bet honest. **One faction-specific exception:**
+Hegemony Corp ships carry a **shield layer that absorbs damage before hull HP**,
+drawn from the same shared energy pool as movement and weapons (§5.4) — this
+is the one place damage resolution isn't uniform across factions, and it's a
+direct consequence of Hegemony Corp's refueling identity, not a separate combat
+system bolted on. Exact HP values and the closing-velocity curve are balancing
+work (Open Questions); the shield-vs-hull HP split and its HUD representation
+are named dependencies (architect for the data model, ux for the readout —
+§5.4, OQ11).
 
 **4.4 Targeting and fleet commands.** Units **auto-target** by a default rule —
 **the highest-threat in-range enemy** (the most dangerous target their weapons can
@@ -500,20 +516,22 @@ still holds every faction to a common frame, so the game stays one game and not
 three: the **same economy resources** (§3.1), the **same physics** (mutual
 gravity, delta-v, discrete impulse burns), the **same movement command grammar**
 (§2.2 — point-burn, planned transfer, queued burn are universal input verbs, not
-faction-specific), and the **same win condition** (§6.5). What is **not** shared
-— and is exactly where the high asymmetry lives — is each faction's
-**construction system, roster shape, and one signature combat mechanic**:
+faction-specific), the **same fuel model** (a per-unit delta-v gauge, §2.1),
+and the **same win condition** (§6.5). What is **not** shared — and is exactly
+where the high asymmetry lives — is each faction's **construction system,
+roster shape, one signature combat mechanic, and refueling mechanism**:
 
 | Faction | Diverges at | This document's section |
 | --- | --- | --- |
-| The Collective | **construction time** — how ships are built | §5.3 |
-| Hegemony Corp | **roster shape** — how many ships, at what cost | §5.4 |
-| The Dominion | **combat time** — an activated verb on existing units | §5.5 |
+| The Collective | **construction time** — how ships are built; **and refueling** — peer-to-peer delta-v mesh | §5.3 |
+| Hegemony Corp | **roster shape** — how many ships, at what cost; **and refueling** — tethered shared energy pool | §5.4 |
+| The Dominion | **combat time** — an activated verb on existing units; **and refueling** — dedicated tanker rigs | §5.5 |
 
-Three different layers, not three positions on one dial, is *why* this is high
+Four different layers, not four positions on one dial, is *why* this is high
 rather than moderate asymmetry: no shared parameter table can express "build
-custom ships from modules" and "few expensive inflexible ships" and "overclock
-for burst power at self-damage risk" as the same kind of knob. Hard invariants
+custom ships from modules," "few expensive inflexible ships," "overclock for
+burst power at self-damage risk," and three unrelated refueling mechanisms as
+the same kind of knob. Hard invariants
 that still bind all three, carried over because they are good hygiene
 independent of the asymmetry model: all factions are **mirror-matchable** (the
 balance baseline, §5.7); **no faction may depend on a single irreplaceable unit
@@ -572,6 +590,30 @@ self-repairing swarm is the faction most likely to strain ux's
 local-legibility cap and the projectile-budget assumptions (§4.2), flagged
 there for recheck.
 
+**Refueling: peer-to-peer delta-v mesh.** A Collective ship transfers delta-v
+to nearby friendly Collective ships in range; the home base's reserve
+**propagates outward through the connected swarm as an emergent relay**, hop
+by hop, rather than the player micromanaging any single transfer. The transfer
+itself is **rate-bounded, not instant equalization** (a fixed amount per
+tick, confirmed feasible by architect `03` §3.5.1) — a newly connected ship
+ramps up rather than snapping full, which keeps "how charged is my mesh right
+now" a legible, gradual read rather than a step function. This is not a
+tanker system — there is no dedicated logistics unit, any ship can relay to
+any other in range, which is consistent with the doctrine's "no vulnerable
+command ship" trait (no single relay is a point of failure the way a lone
+tanker would be). The trade: **a cohesive, connected swarm stays fueled; a
+ship that gets cut off from the mesh is stranded** exactly like any other
+faction's stranded unit (§2.1), just reached by a different failure mode —
+isolation instead of range; "connected" is a reachability question (some
+chain of proximate friendlies back to a base-linked source, architect `03`
+§3.5.1), not simple pairwise proximity. This gives the Collective a
+distinctive vulnerability that mirrors the Dominion's raidable tankers (§3.4,
+§5.5): picking off the ships that bridge a forward detachment to the rest of
+the mesh can sever its fuel supply without ever touching a dedicated
+logistics unit. Mesh transfer range and rate are tuning numbers (OQ11);
+architect has already confirmed the underlying transfer-and-reachability
+primitive as feasible and cheap (`03` §3.5.1).
+
 **5.4 Hegemony Corp — premium integrated.** Archetype: Mac.
 Personality: premium, proud, inflexible (lore `01`). Doctrine: integrated
 quality — few expensive, powerful, **self-contained** ships, each a
@@ -591,6 +633,30 @@ distinct hull roles** (§8) with power spread across them, so that losing any
 one ship is a real loss but never a full defeat. This is a hard constraint on
 however the ~15–25 budget is finally tuned, not a nice-to-have.
 
+**Refueling: one shared energy pool, tethered to base, no self-regen.** Every
+Hegemony Corp ship carries **one energy pool that powers movement, weapons,
+and shields simultaneously — a triple triage**, not three separate gauges: a
+ship that burned hard to reposition has that much less energy left for
+shooting and shielding, and a ship that shielded through an engagement has
+that much less delta-v left to disengage. There is **no self-regeneration**
+— the pool only refills via a **long-range tether to the home base**, and the
+recharge is **serialized: one Hegemony Corp ship at a time**, a deliberate
+bottleneck that reads directly off the doctrine (few, precious, individually
+maintained ships, never a fleet-wide refuel). This is also why Hegemony Corp
+has no logistics chain to raid (§3.4) — there is no convoy or mesh, only a
+straight-line dependency on being close enough to base, so the faction's
+vulnerability is **structural range limitation**, not a target. The one-pool
+model itself is **legacy-proven, not new**: legacy already shipped a single
+`energy` field spent by both thrust and weapon fire (`ecs/burn.ts`,
+`ecs/combat/attack.ts`) — this design reuses that shape rather than inventing
+a new resource split. The serialized recharge queue is architect-confirmed
+feasible as a small server-owned state machine (`03` §3.5.2), not a new
+simulation subsystem. Recharge rate, tether range, and the one-at-a-time queue
+timing are tuning numbers (OQ11); the shield/weapon/movement pool split is a
+named dependency with ux (a HUD that reads as one resource under triple
+pressure, not three separate bars — §4.3, §5.5's overclock meter is the
+nearest existing precedent).
+
 **5.5 The Dominion — overclocking heavies.** Archetype: PC.
 Personality: brash, brute-force, maximalist (lore `01`). Doctrine: overwhelming
 mixed old-and-new tech, backwards-compatible weapons across a roster that spans
@@ -600,22 +666,47 @@ Collective's single modular chassis and Hegemony Corp's minimal set.
 **Signature hook: overclocking** — heavy, durable units carry an
 **activated burst ability**: push a unit past its safe operating limit for a
 temporary boost (candidate axis: thrust, fire rate, or weapon damage — which
-axis, or a mix, is a tuning open question) at the cost of
-**self-damage** (HP loss, temporary system lockout, or both — tuning TBD),
-echoing the shape of the old heat-meter concept but framed as genuine risk
-rather than a soft cooldown. **This is the one faction whose signature hook is
-a combat-time verb**, not a construction-time or roster-shape divergence: the
-player triggers overclock on a unit or group mid-engagement, and it needs a
-HUD/exception-signaling affordance to make the "burn hot and pay for it" trade
-legible (co-owned with ux, analogous to the old heat-meter's home in ux's
-exception-signaling set, `04` §9). **Unit-count budget: ~40–60 per player**
+axis, or a mix, is a tuning open question) at **two costs, not one**:
+**self-damage** (HP loss, temporary system lockout, or both — tuning TBD), and
+**an elevated delta-v burn rate** — "engines are thirsty," a director-locked
+trait (2026-07-12) that ties the signature verb directly to the faction's
+refueling identity below. Both costs echo the shape of the old heat-meter
+concept but framed as genuine risk rather than a soft cooldown. **This is the
+one faction whose signature hook is a combat-time verb**, not a
+construction-time or roster-shape divergence: the player triggers overclock on
+a unit or group mid-engagement, and it needs a HUD/exception-signaling
+affordance to make the "burn hot and pay for it" trade legible (co-owned with
+ux, analogous to the old heat-meter's home in ux's exception-signaling set,
+`04` §9) — that affordance now has to read *two* depleting quantities (HP risk
+and delta-v burn), not one, which is a slightly heavier ux ask than the
+original single-meter concept. **Unit-count budget: ~40–60 per player**
 (architecture doc §5.1 — close to the old flat baseline; this faction was
 never the reason the ceiling reopened), traded for durability (heavy, tanky
-hulls) rather than count. Named balance risk: the self-damage cost must be
-tuned as a real
-constraint, not a free burst — otherwise the Dominion gets the old Lambent's
+hulls) rather than count. Named balance risk: both costs must be tuned as real
+constraints, not a free burst — otherwise the Dominion gets the old Lambent's
 "highest raw thrust" identity without its cost, breaking the non-hard-counter
 principle (§5.7).
+
+**Refueling: dedicated tanker rigs, big tanks, thirsty engines.** The Dominion
+is the **only faction with a dedicated tanker unit** (§8) — a big, mobile
+delta-v reserve that transfers charge to frontline ships in the field and
+returns to the home base to refill itself; frontline ships may also fly home
+directly, the same fallback every faction has. This is faction flavor, not a
+game-wide pillar (§3.4) — no other faction has anything like it. The doctrine
+runs hot on both ends: **overclocking burns fuel faster than normal operation**
+(above), so the Dominion's baseline delta-v budgets skew toward **big tanks**
+to compensate, and its tankers exist specifically to keep that thirsty,
+overclocking roster topped up far from home. The direct consequence: **Dominion
+tankers are high-value, raidable targets** (§3.4, §2.7 delta-v denial at the
+logistical scale) — strand a Dominion force by killing its tanker before it
+lands, and its self-damage-hungry heavies run dry faster than any other
+faction's units would in the same position. The tanker's transfer is the
+**same underlying primitive as the Collective's mesh** — a proximity-triggered,
+rate-bounded delta-v transfer between two units — architect-confirmed feasible
+and cheap (`03` §3.5.1), differing only in topology (Dominion: concentrated in
+one dedicated hull; Collective: any two nearby friendlies). Tanker capacity,
+transfer rate, and the overclock fuel-burn multiplier are tuning numbers
+(OQ11).
 
 **5.6 Faction fairness rules.** Mirror matches are the balance baseline
 (identical faction on both sides). Factions must stay **non-hard-countering** —
@@ -743,18 +834,30 @@ a structural consequence of orbital mechanics.
 
 **6.5 Win condition and remnant fleets.** **Elimination**: destroy every opposing
 home base; last team standing wins. Losing your home base **kills your production
-and all resupply**: no new units, no refining, and **no refueling whatsoever —
-including from your own surviving forward depots** (a depot's stock is stranded
-without the home base to authorize and dispense it). **Surviving ships fight on**
-using only the fuel already in their tanks — a doomed, dangerous last stand that
-ends when they run dry, after which the player **spectates** (this carried-fuel-
-only rule is what bounds the last stand; architecture doc §10. Lore `01` §5.3 and
-ux `04` §12 deferred the ruling to gameplay; it's ruled here, and those docs
-tighten their wording to match). **Kingmaking** — an eliminated-but-not-yet-spectating
-player's remnant fleet tipping a fight between others — is accepted FFA texture,
-**bounded by dwindling fuel** (a remnant cannot sustain a campaign, only a final
-strike or two). Home bases are fixed anchors: spawn, economy heart, siege target,
-and persistent board landmark (ux `04` §12).
+and cuts off every faction's refueling mechanism at the root**: the home base is
+the universal fuel source (§3.4), so its destruction leaves every faction's
+delivery mechanism with nothing left to deliver — **no new units, and no more
+delta-v reaching the front**, full stop. **Surviving ships fight on** using
+only the delta-v already in their gauge (§2.1) — a doomed, dangerous last
+stand that ends when they run dry, after which the player **spectates** (this
+carried-charge-only rule is what bounds the last stand; architecture doc §10.
+Lore `01` §5.3 and ux `04` §12 deferred the ruling to gameplay; it's ruled
+here, and those docs tighten their wording to match). This plays out with a
+faction-flavored difference in *how* the last stand winds down, though never
+in whether it ends: a Collective swarm's mesh keeps relaying whatever charge
+already exists among its connected ships a little longer, since the mesh
+itself doesn't need the base once fuel is already in the field, but the
+supply is fixed and only drains; a Hegemony Corp ship, already unable to
+self-regen, is simply stuck with whatever's left the instant the tether is
+cut; a Dominion tanker that survives the base's fall still holds its own
+onboard reserve and can keep serving frontline ships until *that* runs dry, a
+small, faction-flavored extension of the last stand — but it can no longer
+refill itself, so it is a one-way spend, not a reprieve. **Kingmaking** — an
+eliminated-but-not-yet-spectating player's remnant fleet tipping a fight
+between others — is accepted FFA texture, **bounded by dwindling fuel** (a
+remnant cannot sustain a campaign, only a final strike or two). Home bases are
+fixed anchors: spawn, economy heart, siege target, and persistent board
+landmark (ux `04` §12).
 
 **6.6 FFA vs. team texture.** The same rules produce different *feel* across
 compositions. In **team play**, contiguous arcs (§6.2) create shared frontiers and
@@ -800,11 +903,15 @@ stable, load-bearing for the tables here; **lore owns the flavor name +
 per-faction linguistic skin** layered on top (one role = one gameplay concept,
 up to three faction-flavored names, one per restored faction — lore `01` §4.2).
 
-**Economy/production structures are faction-agnostic** (home base through
-tanker, below) — all three factions build the same structures, tuned only by
-cost/build-time, because logistics is part of the shared frame (§5.1), not the
-asymmetry. **Combat unit roles diverge in how each faction expresses them, not
-in whether they exist:**
+**Economy/production structures are faction-agnostic** (home base, outpost,
+extractor — below); with propellant retired (§3.1, §3.4), that's the entire
+structure list — **no refinery, no depot**, since there is no cargo for either
+to hold. All three factions build the same three structures, tuned only by
+cost/build-time. **The tanker is the one exception: a Dominion-only unit**
+(§5.5), not part of the shared frame — the Collective and Hegemony Corp field
+no tanker-equivalent at all, because their refueling mechanisms (mesh, tether)
+don't use one. **Combat unit roles diverge in how each faction expresses them,
+not in whether they exist:**
 
 - **Hegemony Corp and the Dominion** field roles as **whole hulls** off a build
   menu — a ship *is* a strike craft or a lance craft, built as such (§5.4, §5.5).
@@ -825,12 +932,10 @@ modularity substitutes combinatorial recipes for a long hull list.
 
 | Role | Class | Function |
 | --- | --- | --- |
-| **home base** | structure | Fixed anchor: spawn, primary production, economy heart, siege target. One per player, the win-condition target (§6.5). |
+| **home base** | structure | Fixed anchor: spawn, primary production, economy heart, siege target, universal fuel source (§3.4). One per player, the win-condition target (§6.5). |
 | **outpost** | structure | Forward production/expansion base on a claimed body; extends production and presence outward (§3.5). |
 | **extractor** | structure | Mining installation worked on a single deposit (Drift or minerals); depletes the deposit (§3.2). Distinct from outpost. |
-| **refinery** | structure | Converts minerals (+ optional Drift for high grade) into propellant (§3.1). May be a home-base/outpost capability rather than a standalone build — tuning. |
-| **depot** | structure | Forward propellant cache; units refuel within range (§3.4). |
-| **tanker** | unit | Ferries propellant to depots/fleets. The role and depot-tier logistics are settled; its routing model (full player micro / automated routes / bulk depot-to-depot) is **undecided**, deferred to a dedicated fuel-and-logistics pass (§3.4, OQ10). |
+| **tanker** | unit — **Dominion-only** | Big, mobile delta-v reserve; transfers charge to frontline ships and refills at the home base (§5.5). The Collective and Hegemony Corp have no equivalent unit — their refueling mechanisms (mesh, tether) don't use one. |
 | **strike craft** | unit (hull for Hegemony/Dominion; module for Collective) | Baseline **kinetic** combatant — closing-velocity ballistics, must lead the target (§4.1). |
 | **lance craft** | unit (hull for Hegemony/Dominion; module for Collective) | **Energy/hitscan** combatant — LOS-required, fixed damage, countered by breaking LOS behind a body (§4.1). |
 | **sensor picket** | unit (hull for Hegemony/Dominion; module for Collective) | Scout / mobile sensor-coverage unit; extends fog-of-war vision and pulse-detection reach (§4.6). |
@@ -838,12 +943,13 @@ modularity substitutes combinatorial recipes for a long hull list.
 | **interceptor (PD craft)** | unit | Point defense vs. missiles; arrives *with* the missile craft (§4.5) — shipping one without the other is pointless. |
 
 **The combat roster is five functional roles**, expressed per faction per the
-split above. Two of them — strike craft and lance craft — exercise the two
-signature orbital-combat ideas (lead-the-target vs. break-LOS) at zero
-projectile-budget cost beyond the kinetic round itself (§4.2); missile craft
-and interceptor add the guided/counter-guided layer as a paired system.
-Everything else is economy/logistics structures, the sensor picket, and the
-home base.
+split above, **plus the Dominion's tanker as a sixth, faction-exclusive
+role**. Two of the five shared roles — strike craft and lance craft —
+exercise the two signature orbital-combat ideas (lead-the-target vs.
+break-LOS) at zero projectile-budget cost beyond the kinetic round itself
+(§4.2); missile craft and interceptor add the guided/counter-guided layer as
+a paired system. Everything else is the three faction-agnostic structures,
+the sensor picket, and the home base.
 
 ---
 
@@ -851,10 +957,11 @@ home base.
 
 Explicit; nothing vague hides in prose. Cross-referenced to owners.
 
-1. **Resource model (§3.1) — RESOLVED.** Three resources (Drift high-value+loud,
-   minerals bulk+quiet, propellant refined+shipped); propellant is refined from
-   minerals with a Drift-boosted high grade. Residual: deposit sizes, refine
-   ratios, and the high-grade delta-v premium are balancing numbers.
+1. **Resource model (§3.1) — RESOLVED, revised 2026-07-12.** Two resources
+   (Drift high-value+loud, minerals bulk+quiet); the prior third resource,
+   propellant, is retired along with the fuel-as-cargo pillar (§2.1, §3.4) —
+   fuel is a per-unit delta-v gauge, not a mined/refined/shipped commodity.
+   Residual: deposit sizes and Drift-upgrade costs are balancing numbers.
 2. **Extraction-pulse mechanics (§3.3).** Mechanic resolved: Drift-only (minerals
    silent), radius scales with extraction rate, periodic + time-decaying, reveals
    position not composition, and **range-limited + occlusion-respecting** (a body
@@ -921,23 +1028,30 @@ Explicit; nothing vague hides in prose. Cross-referenced to owners.
 9. **Home-base defense model (§4.7).** Ground-defense strength and range,
    bombardment rules, and base HP tuning for a legible but non-trivial multi-minute
    siege. Gameplay-owned; interacts with ux `04` §12 siege readability.
-10. **Fuel-as-cargo: tanker routing model (§3.4) — UNDECIDED, deferred to a
-    dedicated fuel-and-logistics pass.** Depots and shipped propellant are
-    settled either way; what's genuinely open is how a tanker gets fuel from
-    a refinery/depot to where it's needed. Three options are on record, **none
-    chosen**:
-    - **Full tanker micro** — the player directs individual tankers, plans
-      rendezvous, and routes them by hand, same as any other unit.
-    - **Automated set-and-forget routes** — the player configures a standing
-      route (source, destination, trigger conditions) once, and tankers run it
-      unattended until told otherwise.
-    - **Bulk depot-to-depot** — propellant simply moves between depots without
-      a player-directed tanker entity to manage at all.
-    Each has a materially different UI, sim, and pacing footprint (ux `04`
-    §10's tanker-routing UI and depot-network visualization would look
-    different under each), so none is implied as a default here — this is
-    explicitly deferred, not leaning toward the first-listed or any other
-    option, pending a dedicated fuel-and-logistics design pass.
+10. **Fuel-as-cargo / tanker routing model — CLOSED (director call, 2026-07-12).**
+    The pillar this question depended on is retired outright (§2.1, §3.4): fuel
+    is a per-unit delta-v gauge, not shipped cargo, so the three-way fork this
+    open question tracked (full tanker micro / automated routes / bulk
+    depot-to-depot) **no longer exists** — there is no cargo to route between
+    depots that no longer exist either. The Dominion's tanker (§5.5, §8) is a
+    faction-specific unit that transfers delta-v directly to ships and refills
+    at base; it is fully specced there, not an open fork. Superseded by OQ11.
+11. **Fuel-model tuning numbers (§2.1, §3.4, §5.3–5.5) — mechanic RESOLVED
+    (director-locked 2026-07-12) and feasibility CONFIRMED, numbers open.**
+    The per-unit delta-v gauge and all three per-faction refueling mechanisms
+    are specced in full, and architect has already confirmed the underlying
+    sim/netcode primitives feasible and cheap — the shared proximity-triggered,
+    rate-bounded transfer behind both the Collective's mesh and the Dominion's
+    tanker (`03` §3.5.1), and Hegemony Corp's serialized base-recharge queue
+    as a small server-owned state machine (`03` §3.5.2). What's left is purely
+    tuning: **per-unit-type delta-v budgets**; the **Collective's** mesh
+    transfer rate and range between ships; the **Hegemony Corp** shared pool's
+    tether recharge rate, tether range, and one-at-a-time queue timing, plus
+    how the movement/weapon/shield split is weighted within one pool; the
+    **Dominion's** tanker capacity and transfer rate, and the overclock
+    fuel-burn multiplier ("thirsty engines," §5.5). ux owns the HUD dependency
+    for Hegemony Corp's triple-pool readout (§4.3) and the Dominion's
+    two-quantity overclock meter (§5.5).
 
 ---
 
@@ -945,13 +1059,18 @@ Explicit; nothing vague hides in prose. Cross-referenced to owners.
 (`03`: mutual-gravity determinism/drift budget §3.3, system-stability validator +
 symmetric generator §3.4, evaluate-vs-solve prediction §3.6, L4/L5 spike §3.7,
 **the per-faction unit-ceiling spike (provisional envelope landed, Collective
-top end pending — OQ4) and the modular-ship-construction data model
-(feasibility confirmed — §5.3, OQ5)**, projectile budget §5.2, fog/visibility
-§6, networking §7); the UX doc (`04`: zoom-level fleet abstraction §2,
-gravity-field and trajectory visualization §3/§5, extraction-pulse
-visualization §3a, input grammar §6, HUD/aggregate signaling §9 (**including
-the Dominion overclock affordance, pending — §5.5, OQ5**), fuel readability
-§10, combat/hot-zone density §11, siege readability §12); the lore bible
-(`01`: Drift canon §2, faction fiction §3, naming ownership §7.8, the restored
-Collective/Hegemony Corp/Dominion identities). Cross-references above point to
-the relevant sections.*
+top end pending — OQ4), the modular-ship-construction data model
+(feasibility confirmed — §5.3, OQ5), and the fuel-transfer/base-recharge
+primitives (feasibility confirmed, `03` §3.5.1–3.5.2 — OQ11)**, projectile
+budget §5.2, fog/visibility §6, networking §7); the UX doc (`04`: zoom-level
+fleet abstraction §2, gravity-field and trajectory visualization §3/§5,
+extraction-pulse visualization §3a, input grammar §6, HUD/aggregate signaling
+§9 (**including the Dominion overclock affordance, pending — §5.5, OQ5**;
+**and the Hegemony Corp triple-pool readout and Dominion two-quantity overclock
+meter, pending — §4.3, §5.5, OQ11**), fuel readability §10 (**now the
+per-faction refueling HUD, not tanker-routing/depot-network UI — §3.4, §5**),
+combat/hot-zone density §11, siege readability §12); the lore bible (`01`:
+Drift canon §2, faction fiction §3, naming ownership §7.8, the restored
+Collective/Hegemony Corp/Dominion identities, and the retired "slush"
+propellant fiction — §3.1). Cross-references above point to the relevant
+sections.*
